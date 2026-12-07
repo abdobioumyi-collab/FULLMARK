@@ -2761,6 +2761,28 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 </style>
 <script>(function(){var h=document.documentElement;h.classList.add('mz-boot-anim');setTimeout(function(){h.classList.remove('mz-boot-anim');},1500);})();</script>
 <script>(function(){try{var h=location.hash+location.search;if(localStorage.getItem('mz_oauth_pending')||/[#&?](access_token|code)=/.test(h)||sessionStorage.getItem('mz_entering')){document.documentElement.classList.add('mz-cover-on');setTimeout(function(){if(!window.__mzKeepCover&&!window.__mzGoing&&window.mzCoverOff)mzCoverOff();},15000);}window.addEventListener('pageshow',function(e){if(e.persisted&&window.mzCoverOff)mzCoverOff();});}catch(e){}})();</script>
+<style id="mz-ai-prompt-css">
+/* ===== أزرار «اكتب بالذكاء الاصطناعي» فوق صندوق الكلمات وفوق صندوق البراجرافات ===== */
+.ai-prompt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;}
+.ai-prompt-btn.btn-small{
+  background:linear-gradient(135deg,var(--purple),var(--purple-deep));
+  box-shadow:0 10px 22px rgba(91,68,127,.30),inset 0 1px 0 rgba(255,255,255,.25);
+  display:inline-flex;align-items:center;gap:10px;
+  min-height:52px;padding:13px 18px;border-radius:14px;
+  border:1.5px solid rgba(255,255,255,.20);
+  font-size:.9rem;font-weight:800;line-height:1.25;
+}
+.ai-prompt-btn.btn-small:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(91,68,127,.36),inset 0 1px 0 rgba(255,255,255,.30);}
+.ai-prompt-btn.btn-small:active{transform:translateY(0);}
+.ai-gem{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:rgba(255,255,255,.96);
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(44,34,48,.20);}
+.ai-gem svg{width:20px;height:20px;display:block;}
+.ai-prompt-note{font-size:.72rem;font-weight:800;color:var(--teal-deep);opacity:0;transition:opacity .25s ease;line-height:1.45;}
+.ai-prompt-note.show{opacity:1;}
+.ai-prompt-note.warn{color:var(--danger);}
+.ai-prompt-fallback{display:none;width:100%;min-height:120px;margin:0 0 10px;padding:10px 12px;border-radius:13px;border:1.5px solid var(--line);
+  font-family:'Poppins',monospace;font-size:.72rem;font-weight:700;background:rgba(255,255,255,.7);color:var(--ink);resize:vertical;}
+</style>
 </head>
 <body>
 <script id="mz-inapp-guard">
@@ -3745,6 +3767,11 @@ html.mz-dark .bxf-bar{background:rgba(14,5,34,.6);border-color:rgba(194,87,122,.
           <b>#</b> عنوان = <b>مميز قوي</b> (زي Unit 1)، <b>##</b> عنوان = <b>متوسط</b> (زي Day 1)، <b>###</b> عنوان = <b>بسيط</b> (زي key vocabulary).
           الحفظ هنا يستبدل محتوى الوحدة بالكامل بنفس الترتيب المكتوب.
         </div>
+        <div class="ai-prompt-row">
+          <button type="button" class="btn-small ai-prompt-btn" onclick="aiPromptButtonClick('words')"><span class="ai-gem" aria-hidden="true"><svg viewBox="-1 -1 26 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><linearGradient id="aiGemWords" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285F4"/><stop offset=".52" stop-color="#9B72CB"/><stop offset="1" stop-color="#D96570"/></linearGradient></defs><path fill="url(#aiGemWords)" d="M12 0c0 6.627 5.373 12 12 12-6.627 0-12 5.373-12 12 0-6.627-5.373-12-12-12 6.627 0 12-5.373 12-12z"/></svg></span><span>اكتب الكلمات بالذكاء الاصطناعي</span></button>
+          <span class="ai-prompt-note" id="aiWordsNote" role="status" aria-live="polite"></span>
+        </div>
+        <textarea class="ai-prompt-fallback" id="aiWordsFallback" readonly aria-label="البرومبت الجاهز"></textarea>
         <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
           <button type="button" class="btn-small" style="background:var(--purple);" onclick="toggleBlockEditorSize()"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> تكبير/تصغير المحرر</button>
         </div>
@@ -3808,6 +3835,11 @@ window | شباك"></textarea>
             البراجرافات دي للعرض والحفظ فقط عند الطالب، ومش بتدخل في توليد أسئلة الاختبار.<br>
             لعمل عنوان/فاصل داخل القصة بدل سطر عادي، ابدأي السطر بـ <b>#</b>: <b>#</b> = مميز قوي، <b>##</b> = متوسط، <b>###</b> = بسيط. مثال: <b>##Chapter 2</b>
           </div>
+          <div class="ai-prompt-row">
+            <button type="button" class="btn-small ai-prompt-btn" onclick="aiPromptButtonClick('paragraphs')"><span class="ai-gem" aria-hidden="true"><svg viewBox="-1 -1 26 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><linearGradient id="aiGemPara" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285F4"/><stop offset=".52" stop-color="#9B72CB"/><stop offset="1" stop-color="#D96570"/></linearGradient></defs><path fill="url(#aiGemPara)" d="M12 0c0 6.627 5.373 12 12 12-6.627 0-12 5.373-12 12 0-6.627-5.373-12-12-12 6.627 0 12-5.373 12-12z"/></svg></span><span>اكتب البراجراف بالذكاء الاصطناعي</span></button>
+            <span class="ai-prompt-note" id="aiParaNote" role="status" aria-live="polite"></span>
+          </div>
+          <textarea class="ai-prompt-fallback" id="aiParaFallback" readonly aria-label="البرومبت الجاهز"></textarea>
           <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
             <button type="button" class="btn-small" style="background:var(--purple);" onclick="toggleEditorSize('paragraphsEditorInput')"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> تكبير/تصغير المحرر</button>
           </div>
@@ -11391,6 +11423,179 @@ async function saveBlockEditor(){
     const msg = (e && (e.message || e.details || e.hint)) || 'خطأ غير معروف';
     showToast('❌ فشل الحفظ: ' + msg);
     alert('تفاصيل الخطأ (للمطور):\n' + JSON.stringify(e, null, 2));
+  }
+}
+
+/* ============================================================
+   AI PROMPT BUTTONS — «اكتب الكلمات بالذكاء الاصطناعي» / «اكتب البراجراف بالذكاء الاصطناعي»
+   زر فوق صندوق الكلمات (بلوك تحرير الوحدة كاملة) وفوق صندوق البراجرافات:
+   بيبني برومبت جاهز فيه المرحلة واسم الوحدة (من نفس الـ state اللي الصفحة شغالة بيه)
+   + صيغة السطور اللي المنصة بتقراها بالظبط، بينسخه على الكليبورد (وبديل لو الصفحة
+   مش secure context)، بيفتح Gemini في تاب جديد، وبيوري تأكيد صغير إن البرومبت اتنسخ.
+
+   الصيغة هنا مطابقة للبارسرات الموجودة فعلاً في الملف:
+     saveBlockEditor()       -> سطر يبدأ بـ # = عنوان (عدد الـ # = مستوى الوضوح،
+                                راجع classifyHashtagTier)، وأي سطر تاني =
+                                الكلمة | المعنى | جملة انجليزي | جملة عربي
+     saveParagraphsEditor()  -> النص بالإنجليزي | الترجمة بالعربي
+============================================================ */
+function aiPromptContext(kind){
+  const isPara = kind === 'paragraphs';
+  const st = STAGES.find(s => s.key === adminSelectedStage);
+  let stageLabel = (st && st.label) || '';
+  if(!stageLabel){
+    const pill = document.querySelector('#' + (isPara ? 'paraAdminStageRow' : 'adminStageRow') + ' .stage-pill.active');
+    stageLabel = pill ? pill.innerText.trim() : (adminSelectedStage || '');
+  }
+  const units = unitsCache[adminSelectedStage] || [];
+  const unit = units.find(u => u.id === adminSelectedUnitId);
+  let unitTitle = unit ? (unit.title || ('Unit ' + unit.unit_number)) : '';
+  if(!unitTitle){
+    const pill = document.querySelector('#' + (isPara ? 'paraAdminUnitsRow' : 'adminUnitsRow') + ' .unit-pill.active');
+    unitTitle = pill ? pill.innerText.trim() : '';
+  }
+  const stageEn = (st && st.labelEn) || '';
+  return { stageLabel: (stageLabel || 'غير محدد') + (stageEn ? (' (' + stageEn + ')') : ''), unitTitle: unitTitle || 'غير محددة' };
+}
+
+function buildAiWordsPrompt(){
+  const c = aiPromptContext('words');
+  return [
+    'انت بتكتب محتوى دروس إنجليزي لمدرّس إنجليزي مصري، ومهمتك تجهّز مفردات الدرس بصيغة منصة تعليمية معيّنة.',
+    '',
+    'المرحلة: ' + c.stageLabel,
+    'الوحدة: ' + c.unitTitle,
+    '',
+    'المطلوب:',
+    'هكتب في آخر الرسالة كلمات وتعبيرات إنجليزي، وانت تحوّلها لسطور جاهزة ألزقها في المنصة على طول.',
+    '',
+    'صيغة سطر الكلمة — سطر واحد لكل كلمة، 4 أعمدة بينهم علامة | (خط عمودي):',
+    'الكلمة | المعنى بالعربي | جملة إنجليزي | ترجمة الجملة بالعربي',
+    'مثال لسطر كامل:',
+    'apple | تفاحة | I ate an apple yesterday. | أكلت تفاحة أمس.',
+    '',
+    'صيغة العناوين — العنوان في سطر لوحده من غير علامة |، وعدد علامات # هو اللي بيحدد مستواه:',
+    '#Unit 1 = مستوى قوي (عنوان رئيسي، زي اسم الوحدة)',
+    '##Day 1 = مستوى متوسط (عنوان فرعي، زي اسم الدرس)',
+    '###Key Vocabulary = مستوى بسيط (عنوان صغير، زي اسم مجموعة كلمات)',
+    '',
+    'مثال للشكل النهائي بالظبط (ده مثال للشكل بس — متنسخش محتواه):',
+    '#Unit 1',
+    '##Day 1',
+    'apple | تفاحة | I ate an apple yesterday. | أكلت تفاحة أمس.',
+    'banana | موزة | I like bananas. | أنا بحب الموز.',
+    '###Key Vocabulary',
+    'window | شباك | Open the window, please. | افتح الشباك من فضلك.',
+    '',
+    'قواعد لازم تلتزم بيها:',
+    '- سطر واحد لكل كلمة، والأعمدة الأربعة كلها موجودة: الكلمة، المعنى بالعربي، جملة إنجليزي، ترجمة الجملة بالعربي.',
+    '- ممنوع تستخدم علامة | جوه أي عمود.',
+    '- ممنوع ترقيم (1. 2. 3.) ولا نقط ولا شرطات في أول السطر، ومفيش أي كلام زيادة جوه السطر.',
+    '- الجمل قصيرة وبسيطة ومناسبة لمستوى المرحلة.',
+    '- رتّب الكلمات بشكل منطقي، وقسّمها بعناوين ## لو العدد كبير.',
+    '',
+    'ردّك يكون السطور دي بس: من غير أي مقدمة ولا شرح ولا تعليق ولا خاتمة ولا علامات تنسيق، وجاهزة للّزق في المنصة على طول.',
+    '',
+    'الكلمات المطلوبة:'
+  ].join('\n');
+}
+
+function buildAiParagraphsPrompt(){
+  const c = aiPromptContext('paragraphs');
+  return [
+    'انت بتكتب محتوى دروس إنجليزي لمدرّس إنجليزي مصري، ومهمتك تكتب براجرافات ونصوص قصيرة بصيغة منصة تعليمية معيّنة.',
+    '',
+    'المرحلة: ' + c.stageLabel,
+    'الوحدة: ' + c.unitTitle,
+    '',
+    'المطلوب:',
+    'هكتب في آخر الرسالة موضوع أو نص، وانت تكتب عنه براجرافات قصيرة جاهزة ألزقها في المنصة على طول.',
+    '',
+    'صيغة السطر — جملة إنجليزي وبعدها ترجمتها بالعربي بينهم علامة | (خط عمودي)، سطر واحد لكل جملة:',
+    'النص بالإنجليزي | الترجمة بالعربي',
+    'مثال لسطر كامل:',
+    'Technology plays a great role in our life. | تلعب التكنولوجيا دوراً كبيراً في حياتنا.',
+    '',
+    'صيغة العناوين — العنوان في سطر لوحده من غير علامة |، وعدد علامات # هو اللي بيحدد مستواه:',
+    '#Unit 1 = مستوى قوي (عنوان رئيسي)',
+    '##Chapter 1 = مستوى متوسط (عنوان فرعي، زي اسم الشابتر)',
+    '###Key Vocabulary = مستوى بسيط (عنوان صغير)',
+    '',
+    'مثال للشكل النهائي بالظبط (ده مثال للشكل بس — متنسخش محتواه):',
+    '##Chapter 1',
+    'Technology plays a great role in our life. | تلعب التكنولوجيا دوراً كبيراً في حياتنا.',
+    'Reading books helps us learn new things. | قراءة الكتب تساعدنا على تعلم أشياء جديدة.',
+    '',
+    'قواعد لازم تلتزم بيها:',
+    '- سطر واحد لكل جملة، وكل سطر فيه النص الإنجليزي وبعده الترجمة العربية بينهم علامة |.',
+    '- ممنوع سطر إنجليزي من غير ترجمة، وممنوع ترجمة من غير إنجليزي.',
+    '- ممنوع تستخدم علامة | جوه النص الإنجليزي أو العربي.',
+    '- ممنوع ترقيم (1. 2. 3.) ولا نقط ولا شرطات في أول السطر.',
+    '- جمل بسيطة وسليمة، وترجمة عربية طبيعية مطابقة للنص الإنجليزي.',
+    '- قسّم النص بعناوين ## لو طويل ومحتاج تقسيم.',
+    '',
+    'ردّك يكون السطور دي بس: من غير أي مقدمة ولا شرح ولا تعليق ولا خاتمة ولا علامات تنسيق، وجاهزة للّزق في المنصة على طول.',
+    '',
+    'الموضوع أو النص المطلوب:'
+  ].join('\n');
+}
+
+async function aiPromptCopy(text){
+  try{
+    if(navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  }catch(e){ console.warn('aiPromptCopy: clipboard API failed', e); }
+  // بديل للمتصفحات/الصفحات اللي مش secure context (http أو file://) — clipboard API مش متاح فيها
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return !!ok;
+  }catch(e){ console.warn('aiPromptCopy: fallback failed', e); return false; }
+}
+
+function aiPromptNote(id, msg, warn){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.toggle('warn', !!warn);
+  el.classList.add('show');
+  clearTimeout(el._aiNoteTimer);
+  el._aiNoteTimer = setTimeout(() => { el.classList.remove('show'); }, 7000);
+}
+
+async function aiPromptButtonClick(kind){
+  const isPara = kind === 'paragraphs';
+  const noteId = isPara ? 'aiParaNote' : 'aiWordsNote';
+  const fallbackId = isPara ? 'aiParaFallback' : 'aiWordsFallback';
+  const text = isPara ? buildAiParagraphsPrompt() : buildAiWordsPrompt();
+
+  // جيمناي لازم يتفتح جوه نفس ضغطة الزرار، قبل أي await، عشان المتصفح ميعتبرهوش popup
+  try{ window.open('https://gemini.google.com/app', '_blank'); }
+  catch(e){ console.warn('aiPromptButtonClick: gemini tab failed', e); }
+
+  const ok = await aiPromptCopy(text);
+  const fb = document.getElementById(fallbackId);
+  if(ok){
+    if(fb) fb.style.display = 'none';
+    aiPromptNote(noteId, isPara ? '✅ البرومبت اتنسخ — الصقه في جيمناي وزوّد الموضوع' : '✅ البرومبت اتنسخ — الصقه في جيمناي وزوّد الكلمات', false);
+  }else{
+    if(fb){
+      fb.value = text;
+      fb.style.display = 'block';
+      try{ fb.focus(); fb.select(); }catch(e){}
+    }
+    aiPromptNote(noteId, '⚠️ مقدرناش ننسخ تلقائيًا — البرومبت ظاهر تحت، انسخه بيدك', true);
   }
 }
 
