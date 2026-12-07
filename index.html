@@ -2787,29 +2787,40 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 /* ===== 🎬 زر «فيديو» جنب عنوان كل قسم في لوحة الإدارة + نافذة تشغيل الفيديو ===== */
 .mzv-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:2px 2px 0;}
 .mzv-title{font-weight:900;font-size:.92rem;line-height:1.35;color:var(--ink);display:inline-flex;align-items:center;gap:6px;min-width:0;}
-.mzv-pill{
-  display:inline-flex;align-items:center;gap:6px;flex:none;
-  padding:5px 11px 5px 9px;border-radius:999px;cursor:pointer;
-  font-family:inherit;font-weight:900;font-size:.7rem;line-height:1;white-space:nowrap;
-  color:var(--primary);
-  border:1.5px solid color-mix(in srgb,var(--primary) 34%,transparent);
-  background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 13%,var(--card)),color-mix(in srgb,var(--primary) 4%,var(--card)));
-  box-shadow:0 1px 0 rgba(255,255,255,.75) inset,0 5px 14px color-mix(in srgb,var(--primary) 16%,transparent);
+.mzv-slot{
+  display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;
+  margin:0 0 16px;padding:12px 14px;border-radius:18px;cursor:pointer;font-family:inherit;text-align:start;
+  color:var(--ink);
+  border:1.5px solid color-mix(in srgb,var(--primary) 26%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 13%,var(--card)),color-mix(in srgb,var(--primary) 3%,var(--card)) 62%);
+  box-shadow:0 8px 20px color-mix(in srgb,var(--primary) 12%,transparent),0 1px 0 rgba(255,255,255,.75) inset;
   transition:transform .28s cubic-bezier(.19,1,.22,1),box-shadow .28s ease,background .28s ease;
   -webkit-tap-highlight-color:transparent;
 }
-.mzv-pill i{
-  width:16px;height:16px;border-radius:50%;flex:none;font-style:normal;
+.mzv-slot:hover{transform:translateY(-2px);box-shadow:0 14px 28px color-mix(in srgb,var(--primary) 20%,transparent),0 1px 0 rgba(255,255,255,.85) inset;}
+.mzv-slot:active{transform:translateY(0) scale(.99);}
+.mzv-slot:focus-visible{outline:2.5px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px;}
+.mzv-slot-ic{
+  width:46px;height:46px;border-radius:15px;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
-  font-size:.5rem;line-height:1;color:#fff;
+  font-size:1rem;line-height:1;color:#fff;padding-inline-start:2px;
   background:linear-gradient(140deg,var(--primary),var(--primary-deep));
-  box-shadow:0 2px 5px color-mix(in srgb,var(--primary) 40%,transparent);
-  padding-inline-start:1px;
+  box-shadow:0 8px 18px color-mix(in srgb,var(--primary) 38%,transparent);
 }
-.mzv-pill span{transform:translateY(.5px);}
-.mzv-pill:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 10px 20px color-mix(in srgb,var(--primary) 24%,transparent);}
-.mzv-pill:active{transform:translateY(0) scale(.96);}
-.mzv-pill:focus-visible{outline:2.5px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px;}
+.mzv-slot-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.mzv-slot-txt b{font-size:.94rem;font-weight:900;line-height:1.35;color:var(--ink);}
+.mzv-slot-txt small{font-size:.74rem;font-weight:700;line-height:1.5;color:var(--ink-soft);}
+.mzv-slot-go{
+  flex:none;display:inline-flex;align-items:center;gap:4px;
+  padding:8px 13px;border-radius:999px;white-space:nowrap;
+  font-size:.74rem;font-weight:900;color:var(--primary);
+  background:color-mix(in srgb,var(--primary) 14%,transparent);
+}
+.mzv-slot.is-empty{border-color:color-mix(in srgb,var(--ink-soft) 26%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--ink-soft) 8%,var(--card)),color-mix(in srgb,var(--ink-soft) 2%,var(--card)) 62%);
+  box-shadow:0 6px 16px rgba(44,34,48,.07),0 1px 0 rgba(255,255,255,.7) inset;}
+.mzv-slot.is-empty .mzv-slot-ic{background:linear-gradient(140deg,#bda9b8,#94818f);box-shadow:none;}
+.mzv-slot.is-empty .mzv-slot-go{color:var(--ink-soft);background:rgba(140,123,138,.14);}
 
 /* نافذة الفيديو */
 .mzv-ov{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;
@@ -2865,6 +2876,11 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
   .mzv-card{padding:9px;border-radius:18px;}
   .mzv-ttl{font-size:.8rem;}
   .mzv-title{font-size:.86rem;}
+  .mzv-slot{padding:11px 12px;gap:10px;margin-bottom:14px;}
+  .mzv-slot-ic{width:42px;height:42px;border-radius:14px;}
+  .mzv-slot-txt b{font-size:.87rem;}
+  .mzv-slot-txt small{font-size:.7rem;}
+  .mzv-slot-go{padding:7px 11px;font-size:.7rem;}
   .mzv-empty{aspect-ratio:auto;min-height:190px;padding:22px 14px;}
   .mzv-card:fullscreen{padding:6px 8px 8px;}
   .mzv-card:fullscreen .mzv-frame{width:min(100%,calc((100vh - 66px) * 16 / 9));}
@@ -15610,6 +15626,16 @@ function mzPtsCfg(){
    file) instead of silently losing the record. */
 async function logCertificate(phone, studentName, certType, certId, unitId){
   try{
+    /* شهادة من الإدارة/الفريق من غير طالب مسجّل (زي «شهادات إضافية»): مفيش نتيجة لعبة
+       تتأكد ولا وحدة تتحسب، فبنكتبها في السجل على الطول. دالة log_certificate في الداتابيز
+       بترفض أي طلب من غير رقم طالب وبترجع bad_request، فكانت الشهادات دي بتتحمل ومبتتسجلش. */
+    if(!phone){
+      const r0 = await _supabase.from('certificate_log').insert({
+        student_phone: null, student_name: studentName || '', cert_type: certType, cert_id: certId
+      });
+      if(r0.error) throw r0.error;
+      return { ok:true, gained:0, admin:true };
+    }
     // التسجيل بقى من دالة آمنة في الداتابيز (بتتأكد من نتيجة اللعبة، ومرة واحدة لكل وحدة)
     const { data, error } = await _supabase.rpc('log_certificate', {
       p_phone: phone || null, p_name: studentName || '', p_type: certType, p_cert_id: certId,
@@ -35587,10 +35613,15 @@ const SECTION_VIDEOS = {
 
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'mzv-pill';
+    var hasLink = !!videoId(linkOf(key));
+    b.className = 'mzv-slot mzv-pill' + (hasLink ? '' : ' is-empty');
     b.setAttribute('data-mzv', key);
     b.setAttribute('aria-label', 'فيديو شرح: ' + titleOf(key));
-    b.innerHTML = '<i aria-hidden="true">▶</i><span>فيديو</span>';
+    b.innerHTML =
+      '<span class="mzv-slot-ic" aria-hidden="true">\u25B6</span>' +
+      '<span class="mzv-slot-txt"><b>فيديو شرح القسم</b>' +
+        '<small>' + (hasLink ? 'اتفرج على طريقة استخدام القسم ده خطوة بخطوة' : 'فيديو الشرح هيتضاف قريب') + '</small></span>' +
+      '<span class="mzv-slot-go">' + (hasLink ? 'اتفرج \u203A' : 'قريب\u064Bا') + '</span>';
     b.addEventListener('click', function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
@@ -35598,8 +35629,8 @@ const SECTION_VIDEOS = {
     });
 
     head.appendChild(t);
-    head.appendChild(b);
-    p.insertBefore(head, p.firstChild);
+    p.insertBefore(b, p.firstChild);
+    p.insertBefore(head, b);
   }
 
   function install() {
