@@ -35852,34 +35852,37 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
 const SECTION_VIDEOS = {
   /* 👩‍🎓 الطلاب */
   'students':      'https://youtu.be/Mi4cbfMT5kU',   // 👩‍🎓 الطلاب والاشتراكات
-  'analytics':     '',   // 📊 إحصائيات الطلاب
+  'analytics':     'https://www.youtube.com/watch?v=vc8FjMOycUs',   // 📊 إحصائيات الطلاب
   'results':       'https://youtu.be/-9ftav42U8s',   // 🏆 النتائج والشهادات
-  'notifs':        '',   // 🔔 إشعارات الطلاب
-  'honor':         '',   // 🏅 لوحة الشرف
-  'gchat':         '',   // 💬 شات الصف
-  'feedback':      '',   // 💡 الاقتراحات والمشكلات
+  'notifs':        'https://www.youtube.com/watch?v=dZumUy1U_xA',   // 🔔 إشعارات الطلاب
+  'honor':         'https://www.youtube.com/watch?v=vNKvB2sCUos',   // 🏅 لوحة الشرف
+  'gchat':         'https://www.youtube.com/watch?v=JW4nR3gSYlQ',   // 💬 شات الصف
+  'feedback':      'https://www.youtube.com/watch?v=gNTZ6P-HNVI',   // 💡 الاقتراحات والمشكلات
+  'parents':       'https://www.youtube.com/watch?v=IULUf-HzmbM',   // 👨‍👩‍👦 أولياء الأمور
+  'reviews':       'https://www.youtube.com/watch?v=YYsMzubZ8bg',   // ⭐ التقييمات
   /* 📚 المحتوى */
   'content':       'https://youtu.be/-RlgDirRcfc',   // 📚 الكلمات والوحدات
   'stages':        'https://youtu.be/v2_q4F947Gc',   // 🚦 التحكم في الصفوف
-  'units-control': 'https://youtu.be/xxfKVkbgIGo',   // 🧩 التحكم في الوحدات
+  'units-control': 'https://www.youtube.com/watch?v=0f19GYyuOY0',   // 🧩 التحكم في الوحدات
   'videos':        'https://youtu.be/LbBoZ8C3AMQ',   // 🎥 الفيديوهات
-  'paragraphs':    '',   // 📖 البراجرافات
+  'paragraphs':    'https://www.youtube.com/watch?v=X94tfKTbcIQ',   // 📖 البراجرافات
   'quiz':          'https://youtu.be/-yFV5_5jJKY',   // 📝 الاختبارات
-  'appstats':      '',   // 📊 إحصائيات البرنامج
-  'wordgame':      '',   // 🎯 لعبة صائد الكلمات
+  'appstats':      'https://www.youtube.com/watch?v=gE8JLaRn4Es',   // 📊 إحصائيات البرنامج
+  'wordgame':      'https://www.youtube.com/watch?v=tKqISpgPtkM',   // 🎯 لعبة صائد الكلمات
   /* 🎨 المظهر والمنصة */
-  'look':          '',   // 🎨 المظهر
-  'fonts':         '',   // 🔤 الخطوط
-  'home':          '',   // 🏠 الرئيسية
+  'look':          'https://www.youtube.com/watch?v=ILLQWc5zlVw',   // 🎨 المظهر
+  'dock':          'https://www.youtube.com/watch?v=xEGnst8WWpE',   // 🫧 البار العائم
+  'fonts':         'https://www.youtube.com/watch?v=pBWuoPMyaQY',   // 🔤 الخطوط
+  'home':          'https://www.youtube.com/watch?v=r1J9gaMC-eo',   // 🏠 الرئيسية
   'stories':       'https://www.youtube.com/watch?v=vYB7UwrhOpE',   // 📸 Stories
-  'sizes':         '',   // 📐 مقاس الكروت
-  'levels':        '',   // 🏆 الألقاب
+  'sizes':         'https://www.youtube.com/watch?v=yWqSoGA_4Ms',   // 📐 مقاس الكروت
+  'levels':        'https://www.youtube.com/watch?v=Wd21mdt7__8',   // 🏆 الألقاب
   'settings':      'https://youtu.be/mLJp8YDc0jo',   // ⚙️ الإعدادات
   /* 🛠️ أدوات + 🔒 خاص بالمدرس */
   'admins':        '',   // 🛡️ Master
-  'pm':            '',   // 💳 مستحقات المنصة
-  'subject':       '',   // 📚 مادتي التعليمية
-  'teammon':       ''    // ⚠️ مراقبة التيم
+  'pm':            'https://www.youtube.com/watch?v=UJQmZWgYdw0',   // 💳 مستحقات المنصة
+  'subject':       'https://www.youtube.com/watch?v=qp4NpdAcBSY',   // 📚 مادتي التعليمية
+  'teammon':       'https://www.youtube.com/watch?v=yToTd21ZRDU'    // ⚠️ مراقبة التيم
 };
 /* ============================================================================
    فيديوهات تبويب «إزاي تستخدم المنصة» — بتتولّد من نفس المصدر
@@ -36137,6 +36140,21 @@ const TUTORIAL_VIDEOS = [["لوحة الإدارة: نظرة عامة على م�
   setTimeout(install, 400);
   setTimeout(install, 1500);
   setTimeout(install, 3200);
+
+  /* بانل التبويب اللي بيتولد بعد الفتح، أو بيعيد رسم نفسه (أولياء الأمور،
+     التقييمات، البار العائم)، لازم يفضل عليه زراره، فبنراجع البانلات مع كل
+     تغيير ونحط الزرار الناقص على طول. */
+  var mzvKeys = Object.keys(SECTION_VIDEOS);
+  try {
+    new MutationObserver(function () {
+      for (var i = 0; i < mzvKeys.length; i++) {
+        var p = document.getElementById('panel-' + mzvKeys[i]);
+        if (p && !p.querySelector('.mzv-head')) {
+          try { ensure(mzvKeys[i]); } catch (e) {}
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
 
   window.openSectionVideo = open;
   /* فتح فيديو بلينك جاهز + عنوان — بيستخدمه دليل المنصة (كارت لكل تبويب
