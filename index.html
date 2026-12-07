@@ -2803,9 +2803,9 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 .mzv-slot-ic{
   width:46px;height:46px;border-radius:15px;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
-  font-size:1rem;line-height:1;color:#fff;padding-inline-start:2px;
-  background:linear-gradient(140deg,var(--primary),var(--primary-deep));
-  box-shadow:0 8px 18px color-mix(in srgb,var(--primary) 38%,transparent);
+  font-size:1.15rem;line-height:1;color:#fff;padding-inline-start:3px;
+  background:linear-gradient(160deg,#FF3B3B,#D0021B);
+  box-shadow:0 8px 18px rgba(208,2,27,.34);
 }
 .mzv-slot-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 .mzv-slot-txt b{font-size:.94rem;font-weight:900;line-height:1.35;color:var(--ink);}
@@ -2813,19 +2813,21 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 .mzv-slot-go{
   flex:none;display:inline-flex;align-items:center;gap:4px;
   padding:8px 13px;border-radius:999px;white-space:nowrap;
-  font-size:.74rem;font-weight:900;color:var(--primary);
-  background:color-mix(in srgb,var(--primary) 14%,transparent);
+  font-size:.74rem;font-weight:900;color:#fff;
+  background:linear-gradient(180deg,#FF3B3B,#D0021B);box-shadow:0 4px 10px rgba(208,2,27,.3);
 }
 .mzv-slot.is-empty{border-color:color-mix(in srgb,var(--ink-soft) 26%,transparent);
   background:linear-gradient(135deg,color-mix(in srgb,var(--ink-soft) 8%,var(--card)),color-mix(in srgb,var(--ink-soft) 2%,var(--card)) 62%);
   box-shadow:0 6px 16px rgba(44,34,48,.07),0 1px 0 rgba(255,255,255,.7) inset;}
 .mzv-slot.is-empty .mzv-slot-ic{background:linear-gradient(140deg,#bda9b8,#94818f);box-shadow:none;}
-.mzv-slot.is-empty .mzv-slot-go{color:var(--ink-soft);background:rgba(140,123,138,.14);}
+.mzv-slot.is-empty .mzv-slot-go{color:var(--ink-soft);background:rgba(140,123,138,.14);box-shadow:none;}
 
 /* نافذة الفيديو */
 .mzv-ov{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;
   background:rgba(18,12,30,.62);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);}
 .mzv-ov.show{display:flex;animation:mzvFade .2s ease both;}
+.mzv-ov.show .mzv-card{animation:mzvPop .26s cubic-bezier(.2,.9,.3,1.05) both;}
+@keyframes mzvPop{from{opacity:0;transform:translateY(10px) scale(.965);}to{opacity:1;transform:none;}}
 @keyframes mzvFade{from{opacity:0}to{opacity:1}}
 .mzv-card{position:relative;width:100%;max-width:880px;box-sizing:border-box;padding:12px;border-radius:22px;
   background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);
@@ -2885,6 +2887,45 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
   .mzv-card:fullscreen{padding:6px 8px 8px;}
   .mzv-card:fullscreen .mzv-frame{width:min(100%,calc((100vh - 66px) * 16 / 9));}
 }
+  .atg-guide .admin-tab-btn{background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 16%,#fff),#fff);border-color:color-mix(in srgb,var(--primary) 34%,transparent);font-weight:900;}
+  .bx-support{position:fixed;inset-inline-end:16px;bottom:16px;z-index:1150;display:inline-flex;align-items:center;justify-content:center;gap:0;
+    width:48px;height:48px;padding:0;border-radius:50%;overflow:hidden;text-decoration:none;font-family:inherit;font-weight:900;font-size:.8rem;color:#fff;
+    background:linear-gradient(140deg,#2BB673,#128C4A);box-shadow:0 10px 22px rgba(18,140,74,.32),0 1px 0 rgba(255,255,255,.3) inset;
+    transition:transform .22s ease,box-shadow .22s ease,width .22s ease,padding .22s ease,gap .22s ease,opacity .22s ease;opacity:.9;}
+  .bx-support:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(18,140,74,.44);opacity:1;}
+  .bx-support:active{transform:translateY(0) scale(.98);}
+  .bx-support i{font-size:1.05rem;line-height:1;flex:none;}
+  .bx-support-lbl{display:none;white-space:nowrap;}
+  @media (min-width:760px){
+    .bx-support:hover{width:auto;padding:0 15px;gap:9px;border-radius:999px;}
+    .bx-support:hover .bx-support-lbl{display:inline-flex;}
+  }
+  .bx-support.is-scrolling{opacity:0;transform:translateY(14px) scale(.88);pointer-events:none;}
+  @media (max-width:560px){ .bx-support{inset-inline-end:12px;bottom:12px;width:44px;height:44px;} }
+  .gd-wrap{padding:2px 0 26px;}
+  .gd-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:20px;margin:0 0 18px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 13%,#fff),#fff 62%);border:1px solid color-mix(in srgb,var(--primary) 22%,transparent);box-shadow:0 12px 26px color-mix(in srgb,var(--primary) 12%,transparent);}
+  .gd-hero-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.5rem;background:linear-gradient(140deg,var(--primary),color-mix(in srgb,var(--primary) 60%,#7a2f4d));color:#fff;box-shadow:0 8px 18px color-mix(in srgb,var(--primary) 32%,transparent);}
+  .gd-hero-txt{display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .gd-hero-txt b{font-size:1.02rem;font-weight:900;color:var(--ink);}
+  .gd-hero-txt small{font-size:.8rem;font-weight:700;line-height:1.8;color:var(--ink-soft);}
+  .gd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;}
+  .gd-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+  .gd-d{font-size:.74rem;font-weight:600;line-height:1.75;color:var(--ink-soft);}
+  .gd-card{display:flex;align-items:flex-start;gap:12px;text-align:right;cursor:pointer;font-family:inherit;padding:13px 14px;border-radius:16px;background:#fff;border:1px solid color-mix(in srgb,var(--ink-soft) 18%,transparent);box-shadow:0 2px 0 rgba(255,255,255,.85) inset,0 8px 18px rgba(60,30,50,.06);transition:transform .16s ease,box-shadow .16s ease;}
+  .gd-card:hover{transform:translateY(-2px);box-shadow:0 14px 26px color-mix(in srgb,var(--primary) 18%,transparent);}
+  .gd-card:active{transform:translateY(0) scale(.99);}
+  .gd-play{flex:none;width:58px;height:41px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:1rem;line-height:1;padding-inline-start:3px;background:linear-gradient(180deg,#FF3B3B,#D0021B);box-shadow:0 7px 16px rgba(208,2,27,.32);}
+  .gd-n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:.7rem;color:var(--ink-soft);background:rgba(140,123,138,.14);}
+  .gd-t{flex:1;min-width:0;font-size:.86rem;font-weight:800;line-height:1.55;color:var(--ink);}
+  .gd-go{flex:none;font-size:.72rem;font-weight:900;color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent);padding:6px 10px;border-radius:999px;}
+  .gd-card.is-soon{opacity:.55;cursor:default;}
+  .gd-card.is-soon .gd-go{color:var(--ink-soft);background:rgba(140,123,138,.14);}
+  .gd-card.is-soon .gd-play{background:linear-gradient(180deg,#cfc3cc,#a293a0);box-shadow:none;}
+  @media (max-width:560px){
+    .gd-grid{grid-template-columns:1fr;}
+    .gd-hero{padding:14px;}
+    .gd-hero-txt b{font-size:.95rem;}
+  }
 </style>
 </head>
 <body>
@@ -3480,7 +3521,14 @@ html.mz-dark .bxf-bar{background:rgba(14,5,34,.6);border-color:rgba(194,87,122,.
       <div style="text-align:center;">
         <button class="db-brief-open-btn" onclick="dbOpenManually()"><i class="fa-solid fa-list-check"></i> ملخص اليوم <span class="db-brief-dot" id="dbBriefBtnDot" style="display:none;"></span></button>
       </div>
+      <a class="bx-support" href="https://wa.me/201553080300?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D9%85%D8%AD%D8%AA%D8%A7%D8%AC%20%D8%AF%D8%B9%D9%85%20%D9%81%D9%8A%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D8%A3%D9%83%D8%A7%D8%AF%D9%8A%D9%85%D9%8A%D8%A9" target="_blank" rel="noopener" aria-label="دعم المنصة على واتساب" title="دعم المنصة">
+        <i class="fa-solid fa-headset" aria-hidden="true"></i>
+        <span class="bx-support-lbl">دعم المنصة</span>
+      </a>
       <div class="admin-tab-groups">
+        <div class="atg atg-guide"><div class="atg-title">🎓 ابدأ من هنا</div><div class="atg-row">
+          <button class="admin-tab-btn" data-tab="guide" onclick="switchAdminTab('guide')">🎓 إزاي تستخدم المنصة</button>
+        </div></div>
         <div class="atg"><div class="atg-title">👩‍🎓 الطلاب</div><div class="atg-row">
           <button class="admin-tab-btn active" data-tab="students" onclick="switchAdminTab('students')">👩‍🎓 الطلاب والاشتراكات</button>
           <button class="admin-tab-btn" data-tab="analytics" onclick="switchAdminTab('analytics')">📊 إحصائيات الطلاب</button>
@@ -3519,6 +3567,9 @@ html.mz-dark .bxf-bar{background:rgba(14,5,34,.6);border-color:rgba(194,87,122,.
           <button class="admin-tab-btn pm-danger" data-tab="teammon" id="tmTabBtn" onclick="switchAdminTab('teammon')" style="display:none;">⚠️ مراقبة التيم (منطقة خطر)</button>
         </div></div>
       </div>
+
+      <!-- GUIDE TAB -->
+      <div class="admin-panel" id="panel-guide"></div>
 
       <!-- SETTINGS TAB -->
       <div class="admin-panel" id="panel-settings">
@@ -10146,6 +10197,41 @@ function switchAdminTab(tab){
   if(tab === 'levels') renderPointsLevelsEditor();
   if(tab === 'admins') renderAdminAdminsTab();
   if(tab === 'teammon') tmRender();
+  if(tab === 'guide') renderGuideTab();
+}
+
+/* ============================================================
+   ADMIN — GUIDE TAB (إزاي تستخدم المنصة)
+============================================================ */
+function renderGuideTab(){
+  var box = document.getElementById('panel-guide');
+  if(!box || box.dataset.built === '1') return;
+  var list = (typeof TUTORIAL_VIDEOS !== 'undefined' && TUTORIAL_VIDEOS) ? TUTORIAL_VIDEOS : [];
+  var cards = list.map(function(t, i){
+    var n = i + 1;
+    var has = !!(t && t[1]);
+    var oc = has ? ' onclick="openSectionVideo(\'tut-' + n + '\', this)"' : ' disabled';
+    return '<button type="button" class="gd-card' + (has ? '' : ' is-soon') + '"' + oc + '>' +
+             '<span class="gd-play" aria-hidden="true">▶</span>' +
+             '<span class="gd-body">' +
+               '<span class="gd-t">' + (t && t[0] ? t[0] : '') + '</span>' +
+               '<span class="gd-d">' + (t && t[2] ? t[2] : '') + '</span>' +
+             '</span>' +
+             '<span class="gd-n">' + n + '</span>' +
+           '</button>';
+  }).join('');
+  box.innerHTML =
+    '<div class="gd-wrap">' +
+      '<div class="gd-hero">' +
+        '<div class="gd-hero-ic">🎓</div>' +
+        '<div class="gd-hero-txt">' +
+          '<b>إزاي تستخدم المنصة</b>' +
+          '<small>كل حاجة في المنصة مشروحة فيديو، بالترتيب من أول ما تفتح لوحة الإدارة لحد آخر أداة. اضغط على أي فيديو يتفرج عليه في نافذة صغيرة، وكبّرها وقت ما تحب.</small>' +
+        '</div>' +
+      '</div>' +
+      '<div class="gd-grid">' + cards + '</div>' +
+    '</div>';
+  box.dataset.built = '1';
 }
 
 /* ============================================================
@@ -35378,36 +35464,40 @@ const SECTION_VIDEOS = {
   /* 👩‍🎓 الطلاب */
   'students':      'https://youtu.be/Mi4cbfMT5kU',   // 👩‍🎓 الطلاب والاشتراكات
   'analytics':     '',   // 📊 إحصائيات الطلاب
-  'results':       '',   // 🏆 النتائج والشهادات
+  'results':       'https://youtu.be/-9ftav42U8s',   // 🏆 النتائج والشهادات
   'notifs':        '',   // 🔔 إشعارات الطلاب
   'honor':         '',   // 🏅 لوحة الشرف
   'gchat':         'https://youtu.be/pblKT4w3AQ8',   // 💬 شات الصف
   'feedback':      '',   // 💡 الاقتراحات والمشكلات
   /* 📚 المحتوى */
   'content':       'https://youtu.be/-RlgDirRcfc',   // 📚 الكلمات والوحدات
-  'stages':        '',   // 🚦 التحكم في الصفوف
-  'units-control': '',   // 🧩 التحكم في الوحدات
-  'videos':        '',   // 🎥 الفيديوهات
+  'stages':        'https://youtu.be/v2_q4F947Gc',   // 🚦 التحكم في الصفوف
+  'units-control': 'https://youtu.be/xxfKVkbgIGo',   // 🧩 التحكم في الوحدات
+  'videos':        'https://youtu.be/LbBoZ8C3AMQ',   // 🎥 الفيديوهات
   'paragraphs':    '',   // 📖 البراجرافات
-  'quiz':          '',   // 📝 الاختبارات
+  'quiz':          'https://youtu.be/-yFV5_5jJKY',   // 📝 الاختبارات
   'appstats':      '',   // 📊 إحصائيات البرنامج
   'wordgame':      '',   // 🎯 لعبة صائد الكلمات
   /* 🎨 المظهر والمنصة */
-  'look':          '',   // 🎨 المظهر
+  'look':          'https://youtu.be/ik8T429Ic8E',   // 🎨 المظهر
   'fonts':         '',   // 🔤 الخطوط
   'home':          'https://youtu.be/IKr9eQ69klI',   // 🏠 الرئيسية
-  'stories':       '',   // 📸 Stories
+  'stories':       'https://youtu.be/vYB7Uwrh0pE',   // 📸 Stories
   'sizes':         '',   // 📐 مقاس الكروت
   'levels':        '',   // 🏆 الألقاب
-  'settings':      '',   // ⚙️ الإعدادات
+  'settings':      'https://youtu.be/mLJp8YDc0jo',   // ⚙️ الإعدادات
   /* 🛠️ أدوات + 🔒 خاص بالمدرس */
-  'admins':        '',   // 🛡️ Master
+  'admins':        'https://youtu.be/SFADIH42XJl',   // 🛡️ Master
   'pm':            '',   // 💳 مستحقات المنصة
   'subject':       '',   // 📚 مادتي التعليمية
   'teammon':       ''    // ⚠️ مراقبة التيم
 };
 /* ============================================================================
-   مفيش حاجة تحت السطر ده محتاجة تعديل — كل اللينكات فوق في SECTION_VIDEOS
+   فيديوهات تبويب «إزاي تستخدم المنصة» — بتتولّد من نفس المصدر
+   ============================================================================ */
+const TUTORIAL_VIDEOS = [["لوحة الإدارة: نظرة عامة على منصة الأكاديمية","https://youtu.be/IKr9eQ69klI","جولة على لوحة الإدارة: التبويبات، والملخص اليومي، وإزاي توصل لأي حاجة بسرعة."],["إضافة طالب جديد على المنصة (رابط التسجيل والإضافة اليدوية)","https://youtu.be/Mi4cbfMT5kU","إزاي تضيف طالب: لينك التسجيل اللي تبعتله، أو الإضافة اليدوية من عندك."],["تفعيل اشتراك الطالب: مراجعة إيصال التحويل والتفعيل","https://youtu.be/v0En_-38Mng","مراجعة إيصال التحويل، والتأكد من البيانات، وتفعيل الاشتراك للطالب."],["إضافة كلمات الدرس والوحدات على المنصة","https://youtu.be/-RlgDirRcfc","إضافة كلمات الدرس والوحدات، وترتيبها، وتحديد الوحدة والدرس."],["عمل كويز وإضافة الأسئلة للطلاب","https://youtu.be/-yFV5_5jJKY","عمل كويز من الأول: الإعدادات، وعدد الأسئلة، وإضافة سؤال باختياراته والإجابة الصح."],["الستوريز: شكلها وإزاي تحفظها لكل الطلاب","https://youtu.be/vYB7Uwrh0pE","شكل الستوري عند الطالب، وإزاي تحفظها لكل الطلاب مرة واحدة."],["المساعد الذكي: كل الأزرار ووظيفة كل واحد","https://youtu.be/pblKT4w3AQ8","المساعد الذكي: كل زرار فيه ووظيفته، وإزاي تستخدمه في شغلك."],["الشهادات: إصدار شهادة لطالب","https://youtu.be/-9ftav42U8s","إصدار شهادة لطالب من تبويب النتائج والشهادات."],["فيديو شرح القسم: مكانه وإزاي يظهر للطالب","https://youtu.be/LbBoZ8C3AMQ","مكان فيديو شرح القسم، وإزاي يظهر للطالب جوه القسم."],["الوحدات: تشغيل وحدة أو إيقافها عن الطلاب","https://youtu.be/xxfKVkbgIGo","تشغيل وحدة أو إيقافها عن الطلاب، وإزاي تتحكم في ظهورها."],["الصفوف والأقسام: إضافة صف جديد والتحكم في ظهوره","https://youtu.be/v2_q4F947Gc","إضافة صف جديد، والتحكم في ظهوره للطلاب."],["رابط الأكاديمية وتغيير اسمه","https://youtu.be/Q1KWtxcuXEk","رابط الأكاديمية اللي بتبعته للطلاب، وإزاي تغيّر اسمه."],["إعدادات الاشتراك والتواصل: الواتساب وفودافون كاش والسعر","https://youtu.be/mLJp8YDc0jo","إعدادات الاشتراك: رقم الواتساب، وفودافون كاش، وسعر الاشتراك."],["روابط التواصل الاجتماعي على صفحة الطالب","https://youtu.be/ik8T429Ic8E","روابط التواصل الاجتماعي اللي بتظهر للطالب على صفحته."],["شهادات الفريق والإدارة","https://youtu.be/SFADIH42XJl","شهادات الفريق والإدارة."]];
+/* ============================================================================
+   مفيش حاجة تحت السطر ده محتاجة تعديل
    ============================================================================ */
 (function () {
   'use strict';
@@ -35426,13 +35516,22 @@ const SECTION_VIDEOS = {
     return '';
   }
 
+  function tutOf(key) {
+    if (!key || key.indexOf('tut-') !== 0) return null;
+    var i = parseInt(key.slice(4), 10) - 1;
+    return (TUTORIAL_VIDEOS && TUTORIAL_VIDEOS[i]) ? TUTORIAL_VIDEOS[i] : null;
+  }
   function linkOf(key) {
+    var t = tutOf(key);
+    if (t) return (t[1] || '').trim();
     var v = SECTION_VIDEOS[key];
     return (typeof v === 'string') ? v.trim() : '';
   }
 
   /* عنوان القسم = نفس اسم زرار التبويب بتاعه */
   function titleOf(key) {
+    var t = tutOf(key);
+    if (t) return t[0];
     var b = document.querySelector('.admin-tab-btn[data-tab="' + key + '"]');
     var s = b ? (b.textContent || '').replace(/\s+/g, ' ').trim() : '';
     return s || key;
@@ -35571,9 +35670,7 @@ const SECTION_VIDEOS = {
     ov.classList.add('show');
     fsSync();
 
-    /* الفيديو بيفتح على ملء الشاشة على طول — النداء جوه نفس ضغطة الزرار
-       عشان المتصفح يسمح بيه، ولو رفض النافذة العادية فاضلة شغالة تمامًا */
-    if (hasPlayer) requestFs(card);
+    /* الفيديو بيفتح عائم صغير في نص الشاشة، والتكبير بس لما هو يضغط ⛶ */
 
     setTimeout(function () {
       var x = ov.querySelector('#mzvX');
@@ -35655,6 +35752,17 @@ const SECTION_VIDEOS = {
   window.openSectionVideo = open;
   window.closeSectionVideo = close;
   window.mzvInstall = install;
+})();
+</script>
+<script>
+(function(){
+  var b=document.querySelector('.bx-support'); if(!b) return;
+  var t=null;
+  function hide(){ b.classList.add('is-scrolling'); }
+  function show(){ b.classList.remove('is-scrolling'); }
+  window.addEventListener('scroll', function(){
+    hide(); clearTimeout(t); t=setTimeout(show, 650);
+  }, {passive:true});
 })();
 </script>
 </body>
