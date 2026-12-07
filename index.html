@@ -2762,7 +2762,7 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 <script>(function(){var h=document.documentElement;h.classList.add('mz-boot-anim');setTimeout(function(){h.classList.remove('mz-boot-anim');},1500);})();</script>
 <script>(function(){try{var h=location.hash+location.search;if(localStorage.getItem('mz_oauth_pending')||/[#&?](access_token|code)=/.test(h)||sessionStorage.getItem('mz_entering')){document.documentElement.classList.add('mz-cover-on');setTimeout(function(){if(!window.__mzKeepCover&&!window.__mzGoing&&window.mzCoverOff)mzCoverOff();},15000);}window.addEventListener('pageshow',function(e){if(e.persisted&&window.mzCoverOff)mzCoverOff();});}catch(e){}})();</script>
 <style id="mz-ai-prompt-css">
-/* ===== أزرار «اكتب بالذكاء الاصطناعي» فوق صندوق الكلمات وفوق صندوق البراجرافات ===== */
+/* ===== أزرار «اكتب بالذكاء الاصطناعي» فوق صندوق الكلمات وفوق صندوق البراجرافات وفوق محرر الأسئلة ===== */
 .ai-prompt-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;}
 .ai-prompt-btn.btn-small{
   background:linear-gradient(135deg,var(--purple),var(--purple-deep));
@@ -2921,6 +2921,19 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
   .gd-card.is-soon{opacity:.55;cursor:default;}
   .gd-card.is-soon .gd-go{color:var(--ink-soft);background:rgba(140,123,138,.14);}
   .gd-card.is-soon .gd-play{background:linear-gradient(180deg,#cfc3cc,#a293a0);box-shadow:none;}
+  /* ===== دليل المنصة: قسمين «البداية» و«التبويبات» ===== */
+  .gd-sec{margin:0 0 26px;}
+  .gd-sec-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px;padding:0 2px;}
+  .gd-sec-n{flex:none;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:.8rem;color:#fff;background:linear-gradient(140deg,var(--primary),color-mix(in srgb,var(--primary) 55%,#7a2f4d));}
+  .gd-sec-h b{font-size:.95rem;font-weight:900;color:var(--ink);}
+  .gd-sec-h small{font-size:.73rem;font-weight:700;color:var(--ink-soft);line-height:1.7;}
+  .gd-card{display:flex;flex-direction:column;gap:7px;}
+  .gd-main{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:right;font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
+  .gd-step .gd-main{cursor:default;}
+  .gd-step .gd-d{font-size:.78rem;line-height:1.95;}
+  .gd-more{display:flex;flex-wrap:wrap;gap:6px;padding-inline-start:70px;}
+  .gd-more button{font-family:inherit;font-size:.68rem;font-weight:800;color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,transparent);border:1px solid color-mix(in srgb,var(--primary) 24%,transparent);border-radius:999px;padding:4px 9px;cursor:pointer;line-height:1.5;}
+  .gd-more button:hover{background:color-mix(in srgb,var(--primary) 20%,transparent);}
   @media (max-width:560px){
     .gd-grid{grid-template-columns:1fr;}
     .gd-hero{padding:14px;}
@@ -4115,6 +4128,15 @@ Reading books helps us learn new things. | قراءة الكتب تساعدنا 
           </div>
 
           <div class="quiz-subpanel" id="quizSub-editor">
+            <div class="field-hint" style="background:color-mix(in srgb, var(--gold) 12%, var(--glass-bg));border:1.5px solid color-mix(in srgb, var(--gold) 35%, transparent);line-height:2;">
+              <b>❓ الأسئلة بتيجي منين؟ عندك طريقتين، والاتنين بيتحفظوا في نفس بنك أسئلة الوحدة:</b><br>
+              <b>1) تلقائي (أسئلة الكلمات):</b> المنصة بتولّد أسئلة الكلمات من مفردات الوحدة نفسها بضغطة زرار
+              <b>«ولّد أسئلة كلمات صعبة من مفردات الوحدة»</b> — تحت في محرر الأسئلة — وبيتملا بيها قسم
+              <b># أسئلة الكلمات</b> في المحرر. <b>أسئلة الجرامر مش بتتولّد تلقائي</b> — دي بتتكتب بيدك.<br>
+              <b>2) يدوي:</b> تكتبها بنفسك، إما سؤال سؤال من <b>«إضافة سؤال جديد»</b> في بنك الأسئلة،
+              أو تلزق دفعة كبيرة مرة واحدة في <b>محرر الأسئلة الموحّد</b> بنفس صيغة المنصة.<br>
+              <b>والاختبار نفسه</b> بيسحب <b>عشوائيًا</b> من البنك حسب <b>عدد أسئلة الكلمات</b> و<b>عدد أسئلة الجرامر</b> اللي تحددهم فوق — كل مرة يدخل فيها طالب، ولو البنك فيه أسئلة أكتر من العدد ده الباقي بيفضل مخزّن ومش بيتحسب.
+            </div>
             <label class="field-label">🔢 عدد أسئلة الاختبار النهائي</label>
             <div class="quiz-count-row">
               <div class="quiz-count-field">
@@ -4184,6 +4206,11 @@ Reading books helps us learn new things. | قراءة الكتب تساعدنا 
               أي سطر يبدأ بعلامة <b>#</b> بيتجاهله النظام تمامًا (مش سؤال) — استخدمه كملاحظة أو عنوان فرعي، مثل: <b># أسئلة الجرامر للوحدة الأولى</b><br>
               العناوين <b># أسئلة الكلمات</b> و <b># أسئلة الجرامر</b> بتتحط تلقائيًا لتقسيم الأسئلة عند التوليد — سيبها زي ما هي عشان العدّاد يعرف يفرّق بين النوعين.
             </div>
+            <div class="ai-prompt-row">
+              <button type="button" class="btn-small ai-prompt-btn" onclick="aiPromptButtonClick('questions')"><span class="ai-gem" aria-hidden="true"><svg viewBox="-1 -1 26 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><linearGradient id="aiGemQuiz" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4285F4"/><stop offset=".52" stop-color="#9B72CB"/><stop offset="1" stop-color="#D96570"/></linearGradient></defs><path fill="url(#aiGemQuiz)" d="M12 0c0 6.627 5.373 12 12 12-6.627 0-12 5.373-12 12 0-6.627-5.373-12-12-12 6.627 0 12-5.373 12-12z"/></svg></span><span>اكتب الأسئلة بالذكاء الاصطناعي</span></button>
+              <span class="ai-prompt-note" id="aiQuizNote" role="status" aria-live="polite"></span>
+            </div>
+            <textarea class="ai-prompt-fallback" id="aiQuizFallback" readonly aria-label="البرومبت الجاهز"></textarea>
             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
               <button type="button" class="btn-small" style="background:var(--teal);" onclick="regenerateWordQuestions()"><i class="fa-solid fa-wand-magic-sparkles"></i> ولّد أسئلة كلمات صعبة من مفردات الوحدة</button>
               <button type="button" class="btn-small" style="background:var(--purple);" onclick="toggleEditorSize('unifiedQuizEditorInput')"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> تكبير/تصغير المحرر</button>
@@ -4194,6 +4221,7 @@ What does 'apple' mean? | *تفاحة | موزة | برتقالة | عنب
 # أسئلة الجرامر
 He --- playing football. | *is | are | am | be"></textarea>
             <button class="btn-save" onclick="saveUnifiedQuizEditor()">💾 حفظ كل الأسئلة</button>
+            <div class="field-hint" id="quizSaveWarn" style="display:none;margin:10px 0 0;background:color-mix(in srgb, var(--danger) 10%, var(--glass-bg));border:1.5px solid color-mix(in srgb, var(--danger) 40%, transparent);line-height:1.9;"></div>
           </div>
         </div>
       </div>
@@ -10203,35 +10231,282 @@ function switchAdminTab(tab){
 /* ============================================================
    ADMIN — GUIDE TAB (إزاي تستخدم المنصة)
 ============================================================ */
+/* ============================================================================
+   دليل المنصة — تبويب «🎓 إزاي تستخدم المنصة»
+   قسمين:
+     ١) «البداية» — خطوات من أول ما المدرس يفتح اللينك لحد أول ٥ دقايق.
+     ٢) «التبويبات» — كارت لكل تبويب، بنفس ترتيب شريط التبويبات نفسه.
+   كل كارت عليه بادج يوتيوب أحمر (نفس شكل .gd-play)، وبيعمل لينك لفيديوه.
+   لينكات الفيديوهات كلها في الجداول اللي تحت — مفيش أي id مكتوب جوه الكود.
+============================================================================ */
+
+/* خطوات «البداية» — الترتيب هنا هو اللي بيتعرض */
+const GUIDE_START_STEPS = [
+  { key:'start-link', t:'اللينك اللي معاك إيه؟',
+    d:'ده لينك منصتك انت، وطلابك هيدخلوا منه. آخره اسم انت اللي اخترته (زي /sama)، وكل مدرس له لينك مختلف. مفيش أي برنامج تنزّله — أي متصفح، موبايل أو لابتوب، بيفتحه على طول.' },
+  { key:'start-signin', t:'أول دخول على الجهاز',
+    d:'أول مرة على جهاز جديد هتسجّل دخولك: بحساب جوجل اللي عملت بيه منصتك، أو برقمك وكلمة السر لو داخل كعضو فريق. بعد كده الجهاز بيفضل فاكرك.' },
+  { key:'start-open', t:'افتح لوحة الإدارة',
+    d:'تحت الصفوف هتلاقي زرار «دخول لوحة الإدارة»، ومن القائمة ☰ فوق هتلاقي «لوحة الإدارة». الاتنين بيفتحوا نفس اللوحة، وبضغطة واحدة من غير كلمة سر.' },
+  { key:'start-screen', t:'أول شاشة هتشوفها',
+    d:'لوحة الإدارة: قائمة فيها كل التبويبات، وفوقها زرار «ملخص اليوم» اللي بيجمع لك اللي محتاج قرار — طالب مستني تفعيل، تحويل، أو حاجة محتاجة مراجعة.' },
+  { key:'start-first5', t:'أول ٥ دقايق — بالترتيب',
+    d:'١) الإعدادات: اسمك وصورتك ورقم الواتساب.  ٢) الكلمات والوحدات: ضيف أول وحدة.  ٣) التحكم في الصفوف: رتّب صفوفك.  ٤) ابعت لينك الطلاب لطلابك.  ٥) الطلاب والاشتراكات: فعّل أول اشتراك.' }
+];
+
+/* فيديو كل خطوة من خطوات «البداية» — مفتاح الخطوة → لينك يوتيوب.
+   سيبها فاضية '' لحد ما الفيديو يبقى موجود، والكارت هيظهر بالخطوات بس. */
+const GUIDE_START_VIDEOS = {
+  'start-link':    '',
+  'start-signin':  '',
+  'start-open':    '',
+  'start-screen':  '',
+  'start-first5':  ''
+};
+
+/* فيديو كل تبويب في قسم «التبويبات» — المفتاح = data-tab بتاع زرار التبويب.
+   سيبها فاضية '' لحد ما فيديو التبويب يخلص؛ والكارت هيستخدم الفيديوهات
+   القديمة (GUIDE_TAB_EXTRA) لو موجودة. */
+const GUIDE_TAB_VIDEOS = {
+  'guide':         '',
+  'students':      '',
+  'analytics':     'https://www.youtube.com/watch?v=vc8FjMOycUs',
+  'results':       '',
+  'notifs':        'https://www.youtube.com/watch?v=dZumUy1U_xA',
+  'honor':         'https://www.youtube.com/watch?v=vNKvB2sCUos',
+  'gchat':         'https://www.youtube.com/watch?v=JW4nR3gSYlQ',
+  'feedback':      'https://www.youtube.com/watch?v=gNTZ6P-HNVI',
+  'parents':       'https://www.youtube.com/watch?v=IULUf-HzmbM',
+  'reviews':       'https://www.youtube.com/watch?v=YYsMzubZ8bg',
+  'content':       '',
+  'stages':        '',
+  'units-control': 'https://www.youtube.com/watch?v=0f19GYyuOY0',
+  'videos':        '',
+  'paragraphs':    'https://www.youtube.com/watch?v=X94tfKTbcIQ',
+  'quiz':          '',
+  'appstats':      'https://www.youtube.com/watch?v=gE8JLaRn4Es',
+  'wordgame':      'https://www.youtube.com/watch?v=tKqISpgPtkM',
+  'look':          'https://www.youtube.com/watch?v=ILLQWc5zlVw',
+  'dock':          'https://www.youtube.com/watch?v=xEGnst8WWpE',   /* 🫧 البار العائم — الزرار بيتضاف بالسكريبت بعد المظهر */
+  'fonts':         'https://www.youtube.com/watch?v=pBWuoPMyaQY',
+  'home':          'https://www.youtube.com/watch?v=r1J9gaMC-eo',
+  'stories':       '',
+  'sizes':         'https://www.youtube.com/watch?v=yWqSoGA_4Ms',
+  'levels':        'https://www.youtube.com/watch?v=Wd21mdt7__8',
+  'settings':      '',
+  'ai':            '',
+  'admins':        '',
+  'pm':            'https://www.youtube.com/watch?v=UJQmZWgYdw0',   /* التيم بيسمي الفيديو ده pd — نفس الكارت */
+  'subject':       'https://www.youtube.com/watch?v=qp4NpdAcBSY',
+  'teammon':       'https://www.youtube.com/watch?v=yToTd21ZRDU'
+};
+
+/* الفيديوهات القديمة اللي اترفعت على يوتيوب قبل فيديوهات التبويبات:
+   الأرقام دي هي نفس ترتيب TUTORIAL_VIDEOS (1 = أول فيديو في القايمة).
+   أول فيديو في كل تبويب بيبقى هو اللينك الأساسي للكارت، والباقي بيظهر
+   كروابط صغيرة تحته. أول ما فيديو التبويب الجديد يتحدد في GUIDE_TAB_VIDEOS،
+   هو اللي يبقى الأساسي والقديمة كلها تنزل روابط صغيرة. */
+const GUIDE_TAB_EXTRA = {
+  'guide':         [1],
+  'students':      [2, 3],
+  'results':       [8, 15],
+  'content':       [4],
+  'quiz':          [5],
+  'stories':       [6],
+  'ai':            [7],
+  'videos':        [9],
+  'units-control': [10],
+  'stages':        [11],
+  'settings':      [12, 13, 14]
+};
+
+/* وصف كل تبويب في الكارت — المفتاح = data-tab. التبويبات اللي مش هنا
+   بتظهر بعنوانها بس (الاسم نفسه اللي على الزرار). */
+const GUIDE_TAB_DESC = {
+  'guide':         'نظرة عامة على لوحة الإدارة: التبويبات، والملخص اليومي، وإزاي توصل لأي حاجة بسرعة.',
+  'students':      'الطلاب اللي سجّلوا، ومراجعة إيصالات التحويل، وتفعيل الاشتراكات، وإضافة طالب بيدك.',
+  'analytics':     'أرقام طلابك: الاشتراكات والنشاط وإحصائيات كل صف.',
+  'results':       'درجات الاختبارات، والشهادات، وعمل شهادة من الفريق أو الإدارة.',
+  'notifs':        'الإشعارات اللي بتوصل للطلاب، وإزاي تبعت إشعار لكل الطلاب.',
+  'honor':         'لوحة الشرف: مين بيظهر فيها وترتيب الطلاب.',
+  'gchat':         'شات الصف: رسايل الطلاب والرد عليهم، وتثبيت رسالة أو قفل الشات.',
+  'feedback':      'اقتراحات الطلاب والمشكلات اللي بيبلغوا عنها.',
+  'parents':       'أولياء الأمور: حساباتهم وربطهم بالطلاب.',
+  'reviews':       'تقييمات الطلاب اللي بتظهر على صفحتك.',
+  'content':       'الوحدات والكلمات: ضيف وحداتك وترتيب الكلمات والعناوين.',
+  'stages':        'صفوفك: إضافة صف جديد، وإخفاؤه أو إيقافه عن الطلاب.',
+  'units-control': 'تشغيل أو إيقاف أي وحدة للطلاب بضغطة، من غير ما تمسح محتواها.',
+  'videos':        'فيديوهات يوتيوب لكل وحدة، وفين تظهر للطالب جوه المنصة.',
+  'paragraphs':    'البراجرافات: النص الإنجليزي وترجمته، وإزاي تظهر للطالب.',
+  'quiz':          'إعدادات الاختبار، وعدد الأسئلة، وبنك الأسئلة، وزر توليد الأسئلة.',
+  'appstats':      'إحصائيات المنصة نفسها: الأرقام اللي بتتابع بيها الشغل.',
+  'wordgame':      'لعبة صائد الكلمات: إعدادات اللعبة ونقاطها.',
+  'look':          'ألوان المنصة وشكلها العام.',
+  'fonts':         'الخطوط اللي بتظهر بيها المنصة.',
+  'home':          'الشاشة الرئيسية: ترتيب الأقسام، وإظهارها أو إخفاؤها.',
+  'stories':       'Stories: شكلها عند الطالب، وإزاي تحفظها لكل الطلاب مرة واحدة.',
+  'sizes':         'مقاس كروت الصفوف والوحدات.',
+  'levels':        'الألقاب ومستويات النقاط.',
+  'settings':      'اسمك وصورتك، ورابط طلابك، وإعدادات الاشتراك والتواصل.',
+  'ai':            'المساعد الذكي: بيساعدك في الوحدات والكلمات والأسئلة.',
+  'admins':        'أجهزة الإدارة وصلاحيات الفريق.',
+  'pm':            'مستحقات المنصة.',
+  'subject':       'مادتك التعليمية (للمواد غير الإنجليزية).',
+  'teammon':       'متابعة نشاط التيم.',
+  'start':         'زرار سريع في شريط الإدارة، بيفتح الرئيسية.'
+};
+
+/* فيديوهات إضافية — كروت مش تابوهات: صفحة الهبوط، وتسجيل الطالب،
+   ورحلته على المنصة، وصفحة الطالب، وفيديو شرح القسم.
+   المفتاح هو اللي بيتكلم بيه التيم (en1/sg/en2/en3/section)، واللينك بيتحط هنا بس. */
+const GUIDE_EXTRA_VIDEOS = {
+  'en1':     'https://www.youtube.com/watch?v=iPSqgb_3TSU',
+  'sg':      'https://www.youtube.com/watch?v=FSOhPG6fKMo',
+  'en2':     'https://www.youtube.com/watch?v=7Q9SscJz93s',
+  'en3':     'https://www.youtube.com/watch?v=M2U44MXfQg8',
+  'section': 'https://www.youtube.com/watch?v=LbBoZ8C3AMQ'
+};
+
+/* كروت القسم الثالث — الترتيب هنا هو اللي بيتعرض */
+const GUIDE_EXTRA_CARDS = [
+  { key:'en1',     t:'لينك الأكاديمية: أول حاجة المعلم بيشوفها',
+    d:'اللينك اللي بتبعته للمدرس الجديد، وأول شاشة بيشوفها لما يفتحه.' },
+  { key:'sg',      t:'تسجيل طالب جديد من لينك التسجيل',
+    d:'طالب بيسجل بنفسه من لينك التسجيل: الخطوات من أول البيانات لحد ما الحساب يبقى جاهز.' },
+  { key:'en2',     t:'رحلة الطالب: من التسجيل لأول يوم شغل',
+    d:'إيه اللي بيحصل للطالب بعد ما يسجل، وامتى يبدأ يذاكر على المنصة.' },
+  { key:'en3',     t:'صفحة الطالب: شكل المنصة من عين الطالب',
+    d:'المنصة من عين الطالب: الصفحة الرئيسية، والوحدات، والاختبارات، والشهادة.' },
+  { key:'section', t:'فيديو شرح القسم: مكانه وإزاي يظهر للطالب',
+    d:'زرار «فيديو شرح القسم» اللي جوه كل تبويب: مكانه، وإزاي الفيديو يظهر للطالب.' }
+];
+
 function renderGuideTab(){
   var box = document.getElementById('panel-guide');
-  if(!box || box.dataset.built === '1') return;
-  var list = (typeof TUTORIAL_VIDEOS !== 'undefined' && TUTORIAL_VIDEOS) ? TUTORIAL_VIDEOS : [];
-  var cards = list.map(function(t, i){
-    var n = i + 1;
-    var has = !!(t && t[1]);
-    var oc = has ? ' onclick="openSectionVideo(\'tut-' + n + '\', this)"' : ' disabled';
-    return '<button type="button" class="gd-card' + (has ? '' : ' is-soon') + '"' + oc + '>' +
-             '<span class="gd-play" aria-hidden="true">▶</span>' +
-             '<span class="gd-body">' +
-               '<span class="gd-t">' + (t && t[0] ? t[0] : '') + '</span>' +
-               '<span class="gd-d">' + (t && t[2] ? t[2] : '') + '</span>' +
-             '</span>' +
-             '<span class="gd-n">' + n + '</span>' +
-           '</button>';
+  if(!box) return;
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
+    });
+  }
+  function tut(i){ return (TUTORIAL_VIDEOS && TUTORIAL_VIDEOS[i - 1]) || null; }
+  function attr(link, name){
+    return link ? (' data-glink="' + esc(link) + '" data-gname="' + esc(name) + '"') : '';
+  }
+
+  /* كارت واحد: بادج يوتيوب + عنوان + وصف + (روابط فيديوهات تانية) */
+  function card(o){
+    var has = !!o.link;
+    /* كارت مالوش فيديو أصلاً (خطوات البداية وكارت 🚀): من غير بادج ومن غير «قريب» */
+    var plain = !!o.plain;
+    var badge = plain ? '' : '<span class="gd-play" aria-hidden="true">▶</span>';
+    var body = '<span class="gd-body">' +
+                 '<span class="gd-t">' + esc(o.title) + '</span>' +
+                 (o.desc ? '<span class="gd-d">' + esc(o.desc) + '</span>' : '') +
+               '</span>';
+    var main = has
+      ? '<button type="button" class="gd-main"' + attr(o.link, o.title) + '>' + badge + body + '</button>'
+      : '<div class="gd-main">' + badge + body + '</div>';
+    var more = '';
+    if(o.extra && o.extra.length){
+      more = '<div class="gd-more">' + o.extra.map(function(x){
+        return '<button type="button"' + attr(x.link, x.title) + '>' + esc(x.title) + '</button>';
+      }).join('') + '</div>';
+    }
+    return '<div class="gd-card' + ((has || plain) ? '' : ' is-soon') + (o.step ? ' gd-step' : '') + '">' + main + more + '</div>';
+  }
+
+  /* ---------- ١) قسم البداية ---------- */
+  var stepsHTML = GUIDE_START_STEPS.map(function(s, i){
+    return card({
+      title: (i + 1) + '. ' + s.t,
+      desc: s.d,
+      link: (GUIDE_START_VIDEOS[s.key] || '').trim(),
+      step: true,
+      plain: true
+    });
   }).join('');
+
+  /* ---------- ٢) قسم التبويبات ----------
+     الترتيب بيتقرا من شريط التبويبات نفسه وقت العرض، فمستحيل يختلف عنه.
+     التبويبات المخفية على الجهاز ده (زي Master لمدرس مش master) مش بتظهر. */
+  var btns = document.querySelectorAll('.admin-tab-btn[data-tab]');
+  var keys = [], seen = {};
+  for(var i = 0; i < btns.length; i++){
+    var k = btns[i].getAttribute('data-tab');
+    if(!k || seen[k]) continue;
+    seen[k] = 1;
+    var hidden = false;
+    try{ hidden = (getComputedStyle(btns[i]).display === 'none'); }catch(e){}
+    if(hidden) continue;
+    keys.push(k);
+  }
+  var tabCards = keys.map(function(k){
+    var btn = document.querySelector('.admin-tab-btn[data-tab="' + k + '"]');
+    var title = btn ? (btn.textContent || '').replace(/\s+/g, ' ').trim() : k;
+    var main = (GUIDE_TAB_VIDEOS[k] || '').trim();
+    var old = (GUIDE_TAB_EXTRA[k] || []).map(function(n){
+      var t = tut(n);
+      return t ? { link: (t[1] || '').trim(), title: (t[0] || '') } : null;
+    }).filter(function(x){ return x && x.link; });
+    var primary = main || (old[0] ? old[0].link : '');
+    var rest = main ? old : old.slice(1);
+    return card({
+      title: title,
+      desc: GUIDE_TAB_DESC[k] || '',
+      link: primary,
+      extra: rest,
+      plain: (k === 'start')
+    });
+  }).join('');
+
+  /* ---------- ٣) قسم فيديوهات إضافية ---------- */
+  var extraCards = GUIDE_EXTRA_CARDS.map(function(c){
+    return card({
+      title: c.t,
+      desc: c.d,
+      link: (GUIDE_EXTRA_VIDEOS[c.key] || '').trim()
+    });
+  }).join('');
+
   box.innerHTML =
     '<div class="gd-wrap">' +
       '<div class="gd-hero">' +
         '<div class="gd-hero-ic">🎓</div>' +
         '<div class="gd-hero-txt">' +
           '<b>إزاي تستخدم المنصة</b>' +
-          '<small>كل حاجة في المنصة مشروحة فيديو، بالترتيب من أول ما تفتح لوحة الإدارة لحد آخر أداة. اضغط على أي فيديو يتفرج عليه في نافذة صغيرة، وكبّرها وقت ما تحب.</small>' +
+          '<small>دليل من أول ما تفتح اللينك لحد آخر تبويب: قسم «البداية» فيه الخطوات بالترتيب، وقسم «التبويبات» فيه كارت لكل تبويب بفيديو شرحه، وقسم «فيديوهات إضافية» فيه صفحة الهبوط وصفحة الطالب وشرح القسم. اضغط على أي كارت يتفرج على الفيديو في نافذة صغيرة، وكبّرها وقت ما تحب.</small>' +
         '</div>' +
       '</div>' +
-      '<div class="gd-grid">' + cards + '</div>' +
+      '<section class="gd-sec">' +
+        '<div class="gd-sec-h"><span class="gd-sec-n">١</span><b>البداية</b><small>من أول ما يوصلك اللينك لحد أول ٥ دقايق على المنصة</small></div>' +
+        '<div class="gd-grid">' + stepsHTML + '</div>' +
+      '</section>' +
+      '<section class="gd-sec">' +
+        '<div class="gd-sec-h"><span class="gd-sec-n">٢</span><b>التبويبات</b><small>كارت لكل تبويب في لوحة الإدارة، بنفس ترتيب القائمة</small></div>' +
+        '<div class="gd-grid">' + tabCards + '</div>' +
+      '</section>' +
+      '<section class="gd-sec">' +
+        '<div class="gd-sec-h"><span class="gd-sec-n">٣</span><b>فيديوهات إضافية</b><small>صفحة الهبوط، وتسجيل الطالب، ورحلته على المنصة، وصفحة الطالب، وفيديو شرح القسم</small></div>' +
+        '<div class="gd-grid">' + extraCards + '</div>' +
+      '</section>' +
     '</div>';
-  box.dataset.built = '1';
+
+  /* أي كارت فيه فيديو بيفتح في نفس نافذة التشغيل الموجودة */
+  if(!box.dataset.gbind){
+    box.dataset.gbind = '1';
+    box.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('[data-glink]') : null;
+      if(!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var link = b.getAttribute('data-glink');
+      if(!link) return;
+      var name = b.getAttribute('data-gname') || '';
+      if(typeof window.openGuideVideo === 'function') window.openGuideVideo(link, name, b);
+    });
+  }
 }
 
 /* ============================================================
@@ -11628,19 +11903,27 @@ async function saveBlockEditor(){
                                 الكلمة | المعنى | جملة انجليزي | جملة عربي
      saveParagraphsEditor()  -> النص بالإنجليزي | الترجمة بالعربي
 ============================================================ */
+/* أي صف مراحل/وحدات في الصفحة يقرا منه كل نوع برومبت: الكلمات والبراجرافات
+   لهم تبويباتهم، والأسئلة بتقرا من تبويب الاختبارات (quizAdmin*). */
+const AI_PROMPT_ROWS = {
+  words:      { stage: 'adminStageRow',     units: 'adminUnitsRow' },
+  paragraphs: { stage: 'paraAdminStageRow', units: 'paraAdminUnitsRow' },
+  questions:  { stage: 'quizAdminStageRow', units: 'quizAdminUnitsRow' }
+};
+
 function aiPromptContext(kind){
-  const isPara = kind === 'paragraphs';
+  const rows = AI_PROMPT_ROWS[kind] || AI_PROMPT_ROWS.words;
   const st = STAGES.find(s => s.key === adminSelectedStage);
   let stageLabel = (st && st.label) || '';
   if(!stageLabel){
-    const pill = document.querySelector('#' + (isPara ? 'paraAdminStageRow' : 'adminStageRow') + ' .stage-pill.active');
+    const pill = document.querySelector('#' + rows.stage + ' .stage-pill.active');
     stageLabel = pill ? pill.innerText.trim() : (adminSelectedStage || '');
   }
   const units = unitsCache[adminSelectedStage] || [];
   const unit = units.find(u => u.id === adminSelectedUnitId);
   let unitTitle = unit ? (unit.title || ('Unit ' + unit.unit_number)) : '';
   if(!unitTitle){
-    const pill = document.querySelector('#' + (isPara ? 'paraAdminUnitsRow' : 'adminUnitsRow') + ' .unit-pill.active');
+    const pill = document.querySelector('#' + rows.units + ' .unit-pill.active');
     unitTitle = pill ? pill.innerText.trim() : '';
   }
   const stageEn = (st && st.labelEn) || '';
@@ -11685,7 +11968,9 @@ function buildAiWordsPrompt(){
     '',
     'ردّك يكون السطور دي بس: من غير أي مقدمة ولا شرح ولا تعليق ولا خاتمة ولا علامات تنسيق، وجاهزة للّزق في المنصة على طول.',
     '',
-    'الكلمات المطلوبة:'
+    'الكلمات المطلوبة:',
+    '',
+    aiPromptImagesNote()
   ].join('\n');
 }
 
@@ -11725,7 +12010,62 @@ function buildAiParagraphsPrompt(){
     '',
     'ردّك يكون السطور دي بس: من غير أي مقدمة ولا شرح ولا تعليق ولا خاتمة ولا علامات تنسيق، وجاهزة للّزق في المنصة على طول.',
     '',
-    'الموضوع أو النص المطلوب:'
+    'الموضوع أو النص المطلوب:',
+    '',
+    aiPromptImagesNote()
+  ].join('\n');
+}
+
+/* آخر سطر في كل برومبت (كلمات / براجرافات / أسئلة): بيقول للمدرس يحط الصور
+   اللي عايز يضيفها في آخر الرسالة، سواء كانت صور براجرافات أو كلمات أو أسئلة. */
+function aiPromptImagesNote(){
+  return '📷 الصور: حطّ الصور اللي عايز تضيفها في آخر الرسالة — سواء كانت صور براجرافات أو صور كلمات أو صور أسئلة — وجيمناي هيقراها ويطلّعها بنفس الصيغة اللي فوق بالظبط.';
+}
+
+/* برومبت الأسئلة — نفس صيغة محرر الأسئلة الموحّد بالظبط (saveUnifiedQuizEditor):
+   سؤال | *الإجابة الصح | اختيار | اختيار | اختيار، والنجمة قبل الإجابة الصح،
+   وسطر # فيه «كلمات» أو «جرامر» بيحدد نوع الأسئلة اللي تحته. */
+function buildAiQuestionsPrompt(){
+  const c = aiPromptContext('questions');
+  return [
+    'انت بتكتب محتوى دروس إنجليزي لمدرّس إنجليزي مصري، ومهمتك تجهّز أسئلة اختيار من متعدد بصيغة منصة تعليمية معيّنة.',
+    '',
+    'المرحلة: ' + c.stageLabel,
+    'الوحدة: ' + c.unitTitle,
+    '',
+    'المطلوب:',
+    'هكتب في آخر الرسالة كلمات أو موضوع أو أسئلة، وانت تعمل منهم أسئلة اختيار من متعدد جاهزة ألزقها في المنصة على طول.',
+    '',
+    'صيغة السؤال — سطر واحد لكل سؤال، ونص السؤال والاختيارات بينهم علامة | (خط عمودي):',
+    'نص السؤال | *الإجابة الصحيحة | الاختيار الثاني | الاختيار الثالث | الاختيار الرابع',
+    'النجمة * بتتحط قبل الإجابة الصحيحة بس، وواحدة بس في السطر، ومكانها مش مهم (ممكن تكون أول اختيار أو في النص).',
+    'مثال لسطر كامل:',
+    'He --- playing football. | *is | are | am | be',
+    '',
+    'تقسيم الأسئلة — سطر عنوان لوحده قبل كل مجموعة، والمنصة بتعرف نوع الأسئلة من العنوان:',
+    '# أسئلة الكلمات = كل اللي تحته أسئلة كلمات',
+    '# أسئلة الجرامر = كل اللي تحته أسئلة جرامر',
+    '',
+    'مثال للشكل النهائي بالظبط (ده مثال للشكل بس — متنسخش محتواه):',
+    '# أسئلة الكلمات',
+    "What does 'apple' mean? | *تفاحة | موزة | برتقالة | عنب",
+    '',
+    '# أسئلة الجرامر',
+    'He --- playing football. | *is | are | am | be',
+    '',
+    'قواعد لازم تلتزم بيها:',
+    '- كل سؤال في سطر واحد، وبعده 4 اختيارات بالظبط: الإجابة الصح + 3 اختيارات غلط.',
+    '- النجمة * قبل الإجابة الصحيحة بس — سؤال من غير نجمة مش هيتحسب صح.',
+    '- إجابة واحدة صحيحة بس في السؤال، والباقي غلط فعلاً ومينفعش ينفع كإجابة.',
+    '- ممنوع تستخدم علامة | جوه نص السؤال ولا جوه أي اختيار.',
+    '- ممنوع ترقيم (1. 2. 3.) ولا نقط ولا شرطات في أول السطر، ومفيش أي كلام زيادة جوه السطر.',
+    '- الأسئلة بترتيب المنهج، ومستوى اللغة مناسب للمرحلة، ووزّع الإجابات الصح على الاختيارات.',
+    '',
+    'ردّك يكون السطور دي بس: من غير أي مقدمة ولا شرح ولا تعليق ولا خاتمة ولا علامات تنسيق، وجاهزة للّزق في المنصة على طول.',
+    '',
+    'الموضوع أو الكلمات المطلوبة:',
+    '',
+    aiPromptImagesNote()
   ].join('\n');
 }
 
@@ -11763,11 +12103,28 @@ function aiPromptNote(id, msg, warn){
   el._aiNoteTimer = setTimeout(() => { el.classList.remove('show'); }, 7000);
 }
 
+const AI_PROMPT_UI = {
+  words: {
+    note: 'aiWordsNote', fallback: 'aiWordsFallback',
+    okMsg: '✅ البرومبت اتنسخ — الصقه في جيمناي وزوّد الكلمات'
+  },
+  paragraphs: {
+    note: 'aiParaNote', fallback: 'aiParaFallback',
+    okMsg: '✅ البرومبت اتنسخ — الصقه في جيمناي وزوّد الموضوع'
+  },
+  questions: {
+    note: 'aiQuizNote', fallback: 'aiQuizFallback',
+    okMsg: '✅ البرومبت اتنسخ — الصقه في جيمناي وزوّد الكلمات أو الموضوع اللي عايز أسئلة عليه'
+  }
+};
+
 async function aiPromptButtonClick(kind){
-  const isPara = kind === 'paragraphs';
-  const noteId = isPara ? 'aiParaNote' : 'aiWordsNote';
-  const fallbackId = isPara ? 'aiParaFallback' : 'aiWordsFallback';
-  const text = isPara ? buildAiParagraphsPrompt() : buildAiWordsPrompt();
+  const ui = AI_PROMPT_UI[kind] || AI_PROMPT_UI.words;
+  const noteId = ui.note;
+  const fallbackId = ui.fallback;
+  const text = kind === 'paragraphs' ? buildAiParagraphsPrompt()
+             : kind === 'questions' ? buildAiQuestionsPrompt()
+             : buildAiWordsPrompt();
 
   // جيمناي لازم يتفتح جوه نفس ضغطة الزرار، قبل أي await، عشان المتصفح ميعتبرهوش popup
   try{ window.open('https://gemini.google.com/app', '_blank'); }
@@ -11777,7 +12134,7 @@ async function aiPromptButtonClick(kind){
   const fb = document.getElementById(fallbackId);
   if(ok){
     if(fb) fb.style.display = 'none';
-    aiPromptNote(noteId, isPara ? '✅ البرومبت اتنسخ — الصقه في جيمناي وزوّد الموضوع' : '✅ البرومبت اتنسخ — الصقه في جيمناي وزوّد الكلمات', false);
+    aiPromptNote(noteId, ui.okMsg, false);
   }else{
     if(fb){
       fb.value = text;
@@ -15403,7 +15760,9 @@ async function regenerateWordQuestions(){
       return it.q + ' | ' + order.map(i => (i === it.correct ? '*' : '') + it.choices[i]).join(' | ');
     });
     const editor = document.getElementById('unifiedQuizEditorInput');
-    const grammarMatch = editor.value.split(/\n?#[^\n]*جرامر[^\n]*\n?/i);
+    // العنوان ممكن يكون بالعربي «# أسئلة الجرامر» أو بالإنجليزي «# Grammar» —
+    // الاتنين لازم يتعرفوا، وإلا الضغط على «ولّد» يمسح قسم الجرامر كله.
+    const grammarMatch = editor.value.split(/\n?#[^\n]*(?:جرامر|grammar)[^\n]*\n?/i);
     const grammarSection = grammarMatch.length > 1 ? grammarMatch[grammarMatch.length - 1].trim() : '';
     editor.value = '# أسئلة الكلمات\n' + lines.join('\n') + '\n\n# أسئلة الجرامر\n' + grammarSection;
     const dropped = rejectedShape + rejectedVerify;
@@ -15421,12 +15780,28 @@ async function regenerateWordQuestions(){
    always skipped as questions. A header containing "كلمات"/"word" switches
    the running type to 'word'; one containing "جرامر"/"grammar" switches it
    to 'grammar'. Any other '#' line is just a note and doesn't change type. */
+/* تحذيرات حفظ الأسئلة — بتظهر في صندوق تحت زرار الحفظ، وبتفضل ظاهرة لحد
+   الحفظ الجاي. مفيش أي منع ولا تغيير في اللي بيتحفظ: بس بنكسر السكوت. */
+function quizEscHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function quizShowSaveWarnings(warns){
+  const box = document.getElementById('quizSaveWarn');
+  if(!box) return;
+  if(!warns || !warns.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.innerHTML = warns.map(w => '<div style="margin:0 0 8px;">' + w + '</div>').join('');
+  box.style.display = 'block';
+  try{ box.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
+}
+
 async function saveUnifiedQuizEditor(){
   if(!adminSelectedUnitId) return;
   const rawLines = document.getElementById('unifiedQuizEditorInput').value.split('\n');
   let currentType = 'grammar';
   const items = [];
   let order = 0;
+  let starredQuestions = 0;      // أسئلة فيها نجمة * (يعني إجابة صح محددة)
+  const skippedLines = [];       // أسطر اتجاهلت لأنها مش سؤال كامل — بنقولها للمدرس
   rawLines.forEach(rawLine => {
     const line = rawLine.trim();
     if(!line) return;
@@ -15437,16 +15812,30 @@ async function saveUnifiedQuizEditor(){
       return; // comment/header lines are never questions
     }
     const parts = line.split('|').map(p => p.trim()).filter(Boolean);
-    if(parts.length < 3) return; // need question + at least 2 choices
+    if(parts.length < 3){ skippedLines.push(line); return; } // need question + at least 2 choices
     const question_text = parts[0];
     const choices = [];
     let correct_index = 0;
+    let lineHasStar = false;
     parts.slice(1).forEach((choice, ci) => {
-      if(choice.startsWith('*')){ correct_index = ci; choices.push(choice.substring(1).trim()); }
+      if(choice.startsWith('*')){ correct_index = ci; lineHasStar = true; choices.push(choice.substring(1).trim()); }
       else choices.push(choice);
     });
+    if(lineHasStar) starredQuestions++;
     items.push({ unit_id: adminSelectedUnitId, question_text, choices, correct_index, correct_order: null, passage_text: null, question_type: currentType, points: 1, order_index: order++ });
   });
+  // تحذيرات قبل الحفظ (مش منع): بنظهر أي حاجة هتتحفظ بشكل مش اللي المدرس قصده،
+  // والحفظ بيكمل عادي — الهدف بس إنه ميشوفش نتيجة غلط من غير ما ياخد باله.
+  const warns = [];
+  if(items.length && !starredQuestions){
+    warns.push('⚠️ <b>مفيش أي سؤال فيه نجمة (*)</b> في اللي لزقته — يعني <b>أول اختيار في كل سؤال هيتحسب هو الإجابة الصح</b>. لو ده مش المقصود، حط النجمة قبل الإجابة الصح واحفظ تاني.');
+  }
+  if(skippedLines.length){
+    const head = skippedLines.slice(0, 5).map(l => '<code>' + quizEscHtml(l.length > 90 ? (l.slice(0, 90) + '…') : l) + '</code>').join('<br>');
+    warns.push('⚠️ <b>اتجاهل ' + skippedLines.length + ' سطر</b> مش مظبوط (أقل من: سؤال + اختيارين) — الأسطر دي مش هتتحفظ:' + '<br>' + head + (skippedLines.length > 5 ? '<br>…و ' + (skippedLines.length - 5) + ' سطر كمان' : ''));
+  }
+  quizShowSaveWarnings(warns);
+
   // المحرر الموحّد مش عارف أسئلة "كوّني الجملة" (construct) — لو مسحناها
   // هنا هتتفقد. بنحافظ عليها زي ما هي ونضيفها آخر القايمة قبل الحفظ:
   const existingConstructs = (quizQuestionsCache[adminSelectedUnitId] || [])
@@ -35467,7 +35856,7 @@ const SECTION_VIDEOS = {
   'results':       'https://youtu.be/-9ftav42U8s',   // 🏆 النتائج والشهادات
   'notifs':        '',   // 🔔 إشعارات الطلاب
   'honor':         '',   // 🏅 لوحة الشرف
-  'gchat':         'https://youtu.be/pblKT4w3AQ8',   // 💬 شات الصف
+  'gchat':         '',   // 💬 شات الصف
   'feedback':      '',   // 💡 الاقتراحات والمشكلات
   /* 📚 المحتوى */
   'content':       'https://youtu.be/-RlgDirRcfc',   // 📚 الكلمات والوحدات
@@ -35479,15 +35868,15 @@ const SECTION_VIDEOS = {
   'appstats':      '',   // 📊 إحصائيات البرنامج
   'wordgame':      '',   // 🎯 لعبة صائد الكلمات
   /* 🎨 المظهر والمنصة */
-  'look':          'https://youtu.be/ik8T429Ic8E',   // 🎨 المظهر
+  'look':          '',   // 🎨 المظهر
   'fonts':         '',   // 🔤 الخطوط
-  'home':          'https://youtu.be/IKr9eQ69klI',   // 🏠 الرئيسية
-  'stories':       'https://youtu.be/vYB7Uwrh0pE',   // 📸 Stories
+  'home':          '',   // 🏠 الرئيسية
+  'stories':       'https://www.youtube.com/watch?v=vYB7UwrhOpE',   // 📸 Stories
   'sizes':         '',   // 📐 مقاس الكروت
   'levels':        '',   // 🏆 الألقاب
   'settings':      'https://youtu.be/mLJp8YDc0jo',   // ⚙️ الإعدادات
   /* 🛠️ أدوات + 🔒 خاص بالمدرس */
-  'admins':        'https://youtu.be/SFADIH42XJl',   // 🛡️ Master
+  'admins':        '',   // 🛡️ Master
   'pm':            '',   // 💳 مستحقات المنصة
   'subject':       '',   // 📚 مادتي التعليمية
   'teammon':       ''    // ⚠️ مراقبة التيم
@@ -35495,7 +35884,7 @@ const SECTION_VIDEOS = {
 /* ============================================================================
    فيديوهات تبويب «إزاي تستخدم المنصة» — بتتولّد من نفس المصدر
    ============================================================================ */
-const TUTORIAL_VIDEOS = [["لوحة الإدارة: نظرة عامة على منصة الأكاديمية","https://youtu.be/IKr9eQ69klI","جولة على لوحة الإدارة: التبويبات، والملخص اليومي، وإزاي توصل لأي حاجة بسرعة."],["إضافة طالب جديد على المنصة (رابط التسجيل والإضافة اليدوية)","https://youtu.be/Mi4cbfMT5kU","إزاي تضيف طالب: لينك التسجيل اللي تبعتله، أو الإضافة اليدوية من عندك."],["تفعيل اشتراك الطالب: مراجعة إيصال التحويل والتفعيل","https://youtu.be/v0En_-38Mng","مراجعة إيصال التحويل، والتأكد من البيانات، وتفعيل الاشتراك للطالب."],["إضافة كلمات الدرس والوحدات على المنصة","https://youtu.be/-RlgDirRcfc","إضافة كلمات الدرس والوحدات، وترتيبها، وتحديد الوحدة والدرس."],["عمل كويز وإضافة الأسئلة للطلاب","https://youtu.be/-yFV5_5jJKY","عمل كويز من الأول: الإعدادات، وعدد الأسئلة، وإضافة سؤال باختياراته والإجابة الصح."],["الستوريز: شكلها وإزاي تحفظها لكل الطلاب","https://youtu.be/vYB7Uwrh0pE","شكل الستوري عند الطالب، وإزاي تحفظها لكل الطلاب مرة واحدة."],["المساعد الذكي: كل الأزرار ووظيفة كل واحد","https://youtu.be/pblKT4w3AQ8","المساعد الذكي: كل زرار فيه ووظيفته، وإزاي تستخدمه في شغلك."],["الشهادات: إصدار شهادة لطالب","https://youtu.be/-9ftav42U8s","إصدار شهادة لطالب من تبويب النتائج والشهادات."],["فيديو شرح القسم: مكانه وإزاي يظهر للطالب","https://youtu.be/LbBoZ8C3AMQ","مكان فيديو شرح القسم، وإزاي يظهر للطالب جوه القسم."],["الوحدات: تشغيل وحدة أو إيقافها عن الطلاب","https://youtu.be/xxfKVkbgIGo","تشغيل وحدة أو إيقافها عن الطلاب، وإزاي تتحكم في ظهورها."],["الصفوف والأقسام: إضافة صف جديد والتحكم في ظهوره","https://youtu.be/v2_q4F947Gc","إضافة صف جديد، والتحكم في ظهوره للطلاب."],["رابط الأكاديمية وتغيير اسمه","https://youtu.be/Q1KWtxcuXEk","رابط الأكاديمية اللي بتبعته للطلاب، وإزاي تغيّر اسمه."],["إعدادات الاشتراك والتواصل: الواتساب وفودافون كاش والسعر","https://youtu.be/mLJp8YDc0jo","إعدادات الاشتراك: رقم الواتساب، وفودافون كاش، وسعر الاشتراك."],["روابط التواصل الاجتماعي على صفحة الطالب","https://youtu.be/ik8T429Ic8E","روابط التواصل الاجتماعي اللي بتظهر للطالب على صفحته."],["شهادات الفريق والإدارة","https://youtu.be/SFADIH42XJl","شهادات الفريق والإدارة."]];
+const TUTORIAL_VIDEOS = [["لوحة الإدارة: نظرة عامة على منصة الأكاديمية","https://www.youtube.com/watch?v=lKr9eQ69IkI","جولة على لوحة الإدارة: التبويبات، والملخص اليومي، وإزاي توصل لأي حاجة بسرعة."],["إضافة طالب جديد على المنصة (رابط التسجيل والإضافة اليدوية)","https://youtu.be/Mi4cbfMT5kU","إزاي تضيف طالب: لينك التسجيل اللي تبعتله، أو الإضافة اليدوية من عندك."],["تفعيل اشتراك الطالب: مراجعة إيصال التحويل والتفعيل","https://youtu.be/v0En_-38Mng","مراجعة إيصال التحويل، والتأكد من البيانات، وتفعيل الاشتراك للطالب."],["إضافة كلمات الدرس والوحدات على المنصة","https://youtu.be/-RlgDirRcfc","إضافة كلمات الدرس والوحدات، وترتيبها، وتحديد الوحدة والدرس."],["عمل كويز وإضافة الأسئلة للطلاب","https://youtu.be/-yFV5_5jJKY","عمل كويز من الأول: الإعدادات، وعدد الأسئلة، وإضافة سؤال باختياراته والإجابة الصح."],["الستوريز: شكلها وإزاي تحفظها لكل الطلاب","https://www.youtube.com/watch?v=vYB7UwrhOpE","شكل الستوري عند الطالب، وإزاي تحفظها لكل الطلاب مرة واحدة."],["المساعد الذكي: كل الأزرار ووظيفة كل واحد","https://youtu.be/pblKT4w3AQ8","المساعد الذكي: كل زرار فيه ووظيفته، وإزاي تستخدمه في شغلك."],["الشهادات: إصدار شهادة لطالب","https://youtu.be/-9ftav42U8s","إصدار شهادة لطالب من تبويب النتائج والشهادات."],["فيديو شرح القسم: مكانه وإزاي يظهر للطالب","https://youtu.be/LbBoZ8C3AMQ","مكان فيديو شرح القسم، وإزاي يظهر للطالب جوه القسم."],["الوحدات: تشغيل وحدة أو إيقافها عن الطلاب","https://youtu.be/xxfKVkbgIGo","تشغيل وحدة أو إيقافها عن الطلاب، وإزاي تتحكم في ظهورها."],["الصفوف والأقسام: إضافة صف جديد والتحكم في ظهوره","https://youtu.be/v2_q4F947Gc","إضافة صف جديد، والتحكم في ظهوره للطلاب."],["رابط الأكاديمية وتغيير اسمه","https://youtu.be/Q1KWtxcuXEk","رابط الأكاديمية اللي بتبعته للطلاب، وإزاي تغيّر اسمه."],["إعدادات الاشتراك والتواصل: الواتساب وفودافون كاش والسعر","https://youtu.be/mLJp8YDc0jo","إعدادات الاشتراك: رقم الواتساب، وفودافون كاش، وسعر الاشتراك."],["روابط التواصل الاجتماعي على صفحة الطالب","https://youtu.be/ik8T429Ic8E","روابط التواصل الاجتماعي اللي بتظهر للطالب على صفحته."],["شهادات الفريق والإدارة","https://www.youtube.com/watch?v=SFADlh42XJI","شهادات الفريق والإدارة."]];
 /* ============================================================================
    مفيش حاجة تحت السطر ده محتاجة تعديل
    ============================================================================ */
@@ -35637,11 +36026,11 @@ const TUTORIAL_VIDEOS = [["لوحة الإدارة: نظرة عامة على م�
   }
 
   /* ---------- فتح / قفل ---------- */
-  function open(key, pill) {
+  function open(key, pill, directLink, directName) {
     build();
     lastPill = pill || null;
-    var name = titleOf(key);
-    var link = linkOf(key);
+    var name = directName || titleOf(key);
+    var link = (typeof directLink === 'string' && directLink) ? directLink : linkOf(key);
     var id = videoId(link);
 
     ttl.textContent = name + ' — فيديو الشرح';
@@ -35750,6 +36139,9 @@ const TUTORIAL_VIDEOS = [["لوحة الإدارة: نظرة عامة على م�
   setTimeout(install, 3200);
 
   window.openSectionVideo = open;
+  /* فتح فيديو بلينك جاهز + عنوان — بيستخدمه دليل المنصة (كارت لكل تبويب
+     وكارت لكل خطوة)، عشان الدليل يقرا من جداوله هو مش من SECTION_VIDEOS. */
+  window.openGuideVideo = function (link, name, pill) { open('', pill, link, name); };
   window.closeSectionVideo = close;
   window.mzvInstall = install;
 })();
