@@ -15626,16 +15626,10 @@ function mzPtsCfg(){
    file) instead of silently losing the record. */
 async function logCertificate(phone, studentName, certType, certId, unitId){
   try{
-    /* شهادة من الإدارة/الفريق من غير طالب مسجّل (زي «شهادات إضافية»): مفيش نتيجة لعبة
-       تتأكد ولا وحدة تتحسب، فبنكتبها في السجل على الطول. دالة log_certificate في الداتابيز
-       بترفض أي طلب من غير رقم طالب وبترجع bad_request، فكانت الشهادات دي بتتحمل ومبتتسجلش. */
-    if(!phone){
-      const r0 = await _supabase.from('certificate_log').insert({
-        student_phone: null, student_name: studentName || '', cert_type: certType, cert_id: certId
-      });
-      if(r0.error) throw r0.error;
-      return { ok:true, gained:0, admin:true };
-    }
+    /* شهادة من الإدارة/الفريق من غير طالب مسجّل (زي «شهادات إضافية») بتتسجل برضه من دالة
+       log_certificate في الداتابيز — الدالة بتقبل رقم طالب فاضي (null) وبتكتب السجل عادي.
+       ممنوع الكتابة المباشرة في جدول certificate_log من المتصفح: صلاحية anon على الجدول قراءة بس،
+       وأي insert بيرجع 401 / 42501 (permission denied for table certificate_log). */
     // التسجيل بقى من دالة آمنة في الداتابيز (بتتأكد من نتيجة اللعبة، ومرة واحدة لكل وحدة)
     const { data, error } = await _supabase.rpc('log_certificate', {
       p_phone: phone || null, p_name: studentName || '', p_type: certType, p_cert_id: certId,
