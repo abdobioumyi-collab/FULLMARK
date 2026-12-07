@@ -2783,6 +2783,93 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 .ai-prompt-fallback{display:none;width:100%;min-height:120px;margin:0 0 10px;padding:10px 12px;border-radius:13px;border:1.5px solid var(--line);
   font-family:'Poppins',monospace;font-size:.72rem;font-weight:700;background:rgba(255,255,255,.7);color:var(--ink);resize:vertical;}
 </style>
+<style id="mzv-css">
+/* ===== 🎬 زر «فيديو» جنب عنوان كل قسم في لوحة الإدارة + نافذة تشغيل الفيديو ===== */
+.mzv-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:2px 2px 0;}
+.mzv-title{font-weight:900;font-size:.92rem;line-height:1.35;color:var(--ink);display:inline-flex;align-items:center;gap:6px;min-width:0;}
+.mzv-pill{
+  display:inline-flex;align-items:center;gap:6px;flex:none;
+  padding:5px 11px 5px 9px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-weight:900;font-size:.7rem;line-height:1;white-space:nowrap;
+  color:var(--primary);
+  border:1.5px solid color-mix(in srgb,var(--primary) 34%,transparent);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 13%,var(--card)),color-mix(in srgb,var(--primary) 4%,var(--card)));
+  box-shadow:0 1px 0 rgba(255,255,255,.75) inset,0 5px 14px color-mix(in srgb,var(--primary) 16%,transparent);
+  transition:transform .28s cubic-bezier(.19,1,.22,1),box-shadow .28s ease,background .28s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.mzv-pill i{
+  width:16px;height:16px;border-radius:50%;flex:none;font-style:normal;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.5rem;line-height:1;color:#fff;
+  background:linear-gradient(140deg,var(--primary),var(--primary-deep));
+  box-shadow:0 2px 5px color-mix(in srgb,var(--primary) 40%,transparent);
+  padding-inline-start:1px;
+}
+.mzv-pill span{transform:translateY(.5px);}
+.mzv-pill:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 10px 20px color-mix(in srgb,var(--primary) 24%,transparent);}
+.mzv-pill:active{transform:translateY(0) scale(.96);}
+.mzv-pill:focus-visible{outline:2.5px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:2px;}
+
+/* نافذة الفيديو */
+.mzv-ov{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(18,12,30,.62);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);}
+.mzv-ov.show{display:flex;animation:mzvFade .2s ease both;}
+@keyframes mzvFade{from{opacity:0}to{opacity:1}}
+.mzv-card{position:relative;width:100%;max-width:880px;box-sizing:border-box;padding:12px;border-radius:22px;
+  background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);
+  box-shadow:0 34px 80px rgba(20,10,40,.34),0 2px 0 rgba(255,255,255,.6) inset;
+  animation:mzvPop .3s cubic-bezier(.19,1,.22,1) both;}
+@keyframes mzvPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.mzv-top{display:flex;align-items:center;gap:8px;margin:0 4px 10px;}
+.mzv-ttl{flex:1;min-width:0;font-weight:900;font-size:.86rem;line-height:1.4;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mzv-x,.mzv-fs{flex:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-family:inherit;font-size:.95rem;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--ink-soft);background:var(--glass-bg-strong,rgba(255,255,255,.7));border:1px solid var(--line);
+  transition:transform .2s ease,color .2s ease,background .2s ease;}
+.mzv-fs{font-size:1.05rem;}
+.mzv-x:hover{transform:rotate(90deg);color:var(--danger);}
+.mzv-fs:hover{color:var(--primary);transform:scale(1.08);}
+.mzv-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:15px;overflow:hidden;background:#0b0710;}
+.mzv-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;}
+.mzv-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  width:100%;aspect-ratio:16/9;border-radius:15px;padding:18px;box-sizing:border-box;
+  background:color-mix(in srgb,var(--primary) 6%,var(--card));
+  border:1.5px dashed color-mix(in srgb,var(--primary) 30%,transparent);}
+.mzv-em-ic{font-size:2rem;line-height:1;filter:saturate(.9);}
+.mzv-em-t{font-weight:900;font-size:1.02rem;color:var(--ink);margin-top:10px;}
+.mzv-em-s{font-weight:700;font-size:.78rem;line-height:1.85;color:var(--ink-soft);margin-top:6px;max-width:420px;}
+
+/* وضع ملء الشاشة: الفيديو واسع 16:9 على أسود، وأزرار القفل وملء الشاشة فاضلة ظاهرة */
+.mzv-card:fullscreen,.mzv-card:-webkit-full-screen{
+  max-width:none;width:100%;height:100%;border-radius:0;padding:8px 12px 12px;box-sizing:border-box;
+  background:#0b0710;border:0;box-shadow:none;animation:none;
+  display:flex;flex-direction:column;align-items:stretch;}
+.mzv-card:fullscreen .mzv-ttl,.mzv-card:-webkit-full-screen .mzv-ttl{color:#fff;}
+.mzv-card:fullscreen .mzv-x,.mzv-card:fullscreen .mzv-fs,
+.mzv-card:-webkit-full-screen .mzv-x,.mzv-card:-webkit-full-screen .mzv-fs{
+  color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22);}
+.mzv-card:fullscreen #mzvBody,.mzv-card:-webkit-full-screen #mzvBody{
+  flex:1;min-height:0;display:flex;align-items:center;justify-content:center;}
+.mzv-card:fullscreen .mzv-frame,.mzv-card:-webkit-full-screen .mzv-frame{
+  width:min(100%,calc((100vh - 74px) * 16 / 9));max-width:100%;}
+.mzv-card:fullscreen .mzv-empty,.mzv-card:-webkit-full-screen .mzv-empty{
+  width:100%;height:100%;aspect-ratio:auto;max-height:100%;
+  background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.25);}
+.mzv-card:fullscreen .mzv-em-t,.mzv-card:-webkit-full-screen .mzv-em-t{color:#fff;}
+.mzv-card:fullscreen .mzv-em-s,.mzv-card:-webkit-full-screen .mzv-em-s{color:rgba(255,255,255,.7);}
+
+@media(max-width:520px){
+  .mzv-ov{padding:10px;}
+  .mzv-card{padding:9px;border-radius:18px;}
+  .mzv-ttl{font-size:.8rem;}
+  .mzv-title{font-size:.86rem;}
+  .mzv-empty{aspect-ratio:auto;min-height:190px;padding:22px 14px;}
+  .mzv-card:fullscreen{padding:6px 8px 8px;}
+  .mzv-card:fullscreen .mzv-frame{width:min(100%,calc((100vh - 66px) * 16 / 9));}
+}
+</style>
 </head>
 <body>
 <script id="mz-inapp-guard">
@@ -35255,6 +35342,294 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
       });
     }).catch(function () { box.innerHTML = '<div class="mzp-empty">مش قادر أجيب المقترحات</div>'; });
   };
+})();
+</script>
+<script id="mzv-js">
+/* ============================================================================
+   🎬 فيديوهات شرح أقسام لوحة الإدارة
+   ----------------------------------------------------------------------------
+   ⬇️⬇️  هنا بس اللي بتتعدّل  ⬇️⬇️
+   حطّ بين القوسين بتاع كل قسم لينك فيديو اليوتيوب بتاعه (انسخ اللينك من
+   يوتيوب زي ما هو — رابط عادي أو youtu.be أو embed، كله شغال).
+   سيب القوسين فاضيين '' والقسم هيظهر فيه «الفيديو قريبًا» لحد ما تحط اللينك.
+   مثال:  'students': 'https://youtu.be/AbCdEf12345',
+   ============================================================================ */
+const SECTION_VIDEOS = {
+  /* 👩‍🎓 الطلاب */
+  'students':      '',   // 👩‍🎓 الطلاب والاشتراكات
+  'analytics':     '',   // 📊 إحصائيات الطلاب
+  'results':       '',   // 🏆 النتائج والشهادات
+  'notifs':        '',   // 🔔 إشعارات الطلاب
+  'honor':         '',   // 🏅 لوحة الشرف
+  'gchat':         '',   // 💬 شات الصف
+  'feedback':      '',   // 💡 الاقتراحات والمشكلات
+  /* 📚 المحتوى */
+  'content':       '',   // 📚 الكلمات والوحدات
+  'stages':        '',   // 🚦 التحكم في الصفوف
+  'units-control': '',   // 🧩 التحكم في الوحدات
+  'videos':        '',   // 🎥 الفيديوهات
+  'paragraphs':    '',   // 📖 البراجرافات
+  'quiz':          '',   // 📝 الاختبارات
+  'appstats':      '',   // 📊 إحصائيات البرنامج
+  'wordgame':      '',   // 🎯 لعبة صائد الكلمات
+  /* 🎨 المظهر والمنصة */
+  'look':          '',   // 🎨 المظهر
+  'fonts':         '',   // 🔤 الخطوط
+  'home':          '',   // 🏠 الرئيسية
+  'stories':       '',   // 📸 Stories
+  'sizes':         '',   // 📐 مقاس الكروت
+  'levels':        '',   // 🏆 الألقاب
+  'settings':      '',   // ⚙️ الإعدادات
+  /* 🛠️ أدوات + 🔒 خاص بالمدرس */
+  'admins':        '',   // 🛡️ Master
+  'pm':            '',   // 💳 مستحقات المنصة
+  'subject':       '',   // 📚 مادتي التعليمية
+  'teammon':       ''    // ⚠️ مراقبة التيم
+};
+/* ============================================================================
+   مفيش حاجة تحت السطر ده محتاجة تعديل — كل اللينكات فوق في SECTION_VIDEOS
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  var EMBED = 'https://www.youtube.com/embed/';
+  var ov = null, card = null, body = null, ttl = null, fsBtn = null, lastPill = null;
+
+  /* ---------- لينك يوتيوب → رقم الفيديو ---------- */
+  function videoId(u) {
+    if (u === null || u === undefined) return '';
+    var s = String(u).trim();
+    if (!s) return '';
+    var m = s.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    return '';
+  }
+
+  function linkOf(key) {
+    var v = SECTION_VIDEOS[key];
+    return (typeof v === 'string') ? v.trim() : '';
+  }
+
+  /* عنوان القسم = نفس اسم زرار التبويب بتاعه */
+  function titleOf(key) {
+    var b = document.querySelector('.admin-tab-btn[data-tab="' + key + '"]');
+    var s = b ? (b.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return s || key;
+  }
+
+  /* ---------- ملء الشاشة ---------- */
+  function fsEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           document.mozFullScreenElement || document.msFullscreenElement || null;
+  }
+  function lockLandscape() {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        var p = screen.orientation.lock('landscape');
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function unlockOrientation() {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+  function requestFs(el) {
+    if (!el) return;
+    try {
+      var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen ||
+               el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (!fn) return;
+      var r = fn.call(el);
+      if (r && r.then) { r.then(lockLandscape, function () {}); }
+      else { lockLandscape(); }
+    } catch (e) { /* المتصفح رفض — النافذة العادية شغالة عادي */ }
+  }
+  function exitFs() {
+    try {
+      if (!fsEl()) return;
+      var fn = document.exitFullscreen || document.webkitExitFullscreen ||
+               document.webkitCancelFullScreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      if (!fn) return;
+      var r = fn.call(document);
+      if (r && r.catch) r.catch(function () {});
+    } catch (e) {}
+  }
+  function fsSync() {
+    var on = !!fsEl();
+    if (fsBtn) {
+      fsBtn.textContent = on ? '⤢' : '⛶';
+      fsBtn.setAttribute('aria-label', on ? 'خروج من ملء الشاشة' : 'ملء الشاشة');
+      fsBtn.title = on ? 'خروج من ملء الشاشة' : 'ملء الشاشة';
+    }
+    if (!on) unlockOrientation();
+  }
+  function toggleFs() {
+    if (fsEl()) { exitFs(); } else { requestFs(card); }
+  }
+
+  /* ---------- بناء النافذة مرة واحدة ---------- */
+  function build() {
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.className = 'mzv-ov';
+    ov.id = 'mzvOverlay';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'mzvTtl');
+    ov.innerHTML =
+      '<div class="mzv-card" role="document">' +
+        '<div class="mzv-top">' +
+          '<span class="mzv-ttl" id="mzvTtl"></span>' +
+          '<button type="button" class="mzv-fs" id="mzvFs" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button>' +
+          '<button type="button" class="mzv-x" id="mzvX" aria-label="قفل الفيديو">✕</button>' +
+        '</div>' +
+        '<div id="mzvBody"></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    card = ov.querySelector('.mzv-card');
+    body = ov.querySelector('#mzvBody');
+    ttl = ov.querySelector('#mzvTtl');
+    fsBtn = ov.querySelector('#mzvFs');
+    fsBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleFs(); });
+    ov.querySelector('#mzvX').addEventListener('click', close);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    window.addEventListener('keydown', onKey, true);
+    document.addEventListener('fullscreenchange', fsSync, false);
+    document.addEventListener('webkitfullscreenchange', fsSync, false);
+    return ov;
+  }
+
+  function onKey(e) {
+    if (!ov || !ov.classList.contains('show')) return;
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    }
+  }
+
+  function placeholder(ic, t, s) {
+    return '<div class="mzv-empty">' +
+             '<div class="mzv-em-ic" aria-hidden="true">' + ic + '</div>' +
+             '<div class="mzv-em-t">' + t + '</div>' +
+             '<div class="mzv-em-s">' + s + '</div>' +
+           '</div>';
+  }
+
+  /* ---------- فتح / قفل ---------- */
+  function open(key, pill) {
+    build();
+    lastPill = pill || null;
+    var name = titleOf(key);
+    var link = linkOf(key);
+    var id = videoId(link);
+
+    ttl.textContent = name + ' — فيديو الشرح';
+    body.innerHTML = '';
+
+    var hasPlayer = false;
+    if (!link) {
+      body.innerHTML = placeholder('🎬', 'الفيديو قريبًا', 'فيديو شرح القسم ده هيتضاف قريب. خليه في بالك وارجع تاني.');
+    } else if (!id) {
+      body.innerHTML = placeholder('🔗', 'اللينك محتاج يتظبط', 'الرابط اللي مكتوب للقسم ده مش لينك يوتيوب صحيح. الصق اللينك كامل من يوتيوب جوه SECTION_VIDEOS.');
+    } else {
+      var wrap = document.createElement('div');
+      wrap.className = 'mzv-frame';
+      var f = document.createElement('iframe');
+      f.src = EMBED + id + '?rel=0';
+      f.title = 'فيديو شرح: ' + name;
+      f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      wrap.appendChild(f);
+      body.appendChild(wrap);
+      hasPlayer = true;
+    }
+
+    fsBtn.style.display = hasPlayer ? '' : 'none';
+    ov.classList.add('show');
+    fsSync();
+
+    /* الفيديو بيفتح على ملء الشاشة على طول — النداء جوه نفس ضغطة الزرار
+       عشان المتصفح يسمح بيه، ولو رفض النافذة العادية فاضلة شغالة تمامًا */
+    if (hasPlayer) requestFs(card);
+
+    setTimeout(function () {
+      var x = ov.querySelector('#mzvX');
+      if (x) { try { x.focus({ preventScroll: true }); } catch (e) { try { x.focus(); } catch (e2) {} } }
+    }, 30);
+  }
+
+  function close() {
+    if (!ov || !ov.classList.contains('show')) return;
+    exitFs();
+    ov.classList.remove('show');
+    /* شيل الإطار = الفيديو يقف فورًا ومفيش أي تحميل بعده */
+    if (body) body.innerHTML = '';
+    fsSync();
+    if (lastPill && document.contains(lastPill)) {
+      try { lastPill.focus({ preventScroll: true }); } catch (e) {}
+    }
+    lastPill = null;
+  }
+
+  /* ---------- زر صغير جنب عنوان القسم ---------- */
+  function ensure(key) {
+    var p = document.getElementById('panel-' + key);
+    if (!p || p.querySelector('.mzv-head')) return;
+    var head = document.createElement('div');
+    head.className = 'mzv-head';
+
+    var t = document.createElement('span');
+    t.className = 'mzv-title';
+    t.textContent = titleOf(key);
+
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mzv-pill';
+    b.setAttribute('data-mzv', key);
+    b.setAttribute('aria-label', 'فيديو شرح: ' + titleOf(key));
+    b.innerHTML = '<i aria-hidden="true">▶</i><span>فيديو</span>';
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      open(key, b);
+    });
+
+    head.appendChild(t);
+    head.appendChild(b);
+    p.insertBefore(head, p.firstChild);
+  }
+
+  function install() {
+    var keys = Object.keys(SECTION_VIDEOS);
+    for (var i = 0; i < keys.length; i++) { try { ensure(keys[i]); } catch (e) {} }
+  }
+
+  /* كل ما يفتح تبويب نتأكد إن زراره موجود (لو البانل اتولد متأخر أو اتعاد بناؤه) */
+  var origSwitch = window.switchAdminTab;
+  if (typeof origSwitch === 'function' && !origSwitch.__mzv) {
+    var wrapped = function (tab) {
+      try { ensure(tab); } catch (e) {}
+      return origSwitch.apply(this, arguments);
+    };
+    wrapped.__mzv = true;
+    window.switchAdminTab = wrapped;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', install);
+  } else {
+    install();
+  }
+  setTimeout(install, 400);
+  setTimeout(install, 1500);
+  setTimeout(install, 3200);
+
+  window.openSectionVideo = open;
+  window.closeSectionVideo = close;
+  window.mzvInstall = install;
 })();
 </script>
 </body>
