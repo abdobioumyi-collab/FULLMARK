@@ -29254,7 +29254,7 @@ function mzAcctSync(){
   try{ var u = appSettings && appSettings.avatar_url; if(im && u){ im.src = u; im.style.display = 'block'; var ic = document.getElementById('qmAcctIc'); if(ic) ic.style.display = 'none'; } }catch(e){}
 }
 function mzAcctOpen(){
-  if(!mzAcctIsTeacher()) return;
+  if(!mzAcctIsTeacher()){ try{ if(!(typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken)) return; }catch(e){ return; } }
   try{ closeQuickMenu(); }catch(e){}
   var old = document.getElementById('mzAcctSheet'); if(old) old.remove();
   var av = ''; try{ av = (appSettings && appSettings.avatar_url) || ''; }catch(e){}
@@ -29381,6 +29381,8 @@ window.addEventListener('load', function(){ setTimeout(mzTopBarSync, 1600); setI
 #mzAcctSheet .as-row{display:flex;gap:8px;}
 #mzAcctSheet .as-row button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:.88rem;border:0;}
 #mzAcctSheet .as-yes{color:#fff;background:linear-gradient(135deg,#c24c43,#8f342d);}
+#mzAcctSheet .as-g{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1.5px solid var(--line,#eadfe6);background:var(--glass-bg-strong,#fff);color:var(--ink,#2c2230);font:800 .88rem Cairo,sans-serif;cursor:pointer;}
+#mzAcctSheet .as-g i{color:#4285F4;font-size:1rem;}
 #mzAcctSheet .as-no{color:var(--ink,#2c2230);background:var(--glass-bg-strong,#fff);border:1px solid var(--line,#eadfe6)!important;}
 @keyframes mzFade{from{opacity:0}to{opacity:1}}
 @keyframes mzUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
@@ -29388,6 +29390,7 @@ window.addEventListener('load', function(){ setTimeout(mzTopBarSync, 1600); setI
 </style>
 <script>
 /* لا يوجد بار إضافي: صورة المدرس في البار البنفسجي هي اللي بتفتح بطاقة الحساب */
+var __MZ_ALLOW_ANY_ADMIN = true;
 function mzTopBarSync(){
   var bar = document.getElementById('mzTopBar'); if(bar) bar.remove();
   document.documentElement.classList.remove('mz-tbar');
@@ -29397,7 +29400,16 @@ function mzTopBarSync(){
     var av = e.target && e.target.closest && e.target.closest('#mzAv');
     if(!av) return;
     var ok = false; try{ ok = mzAcctIsTeacher(); }catch(x){}
-    if(!ok) return;
+    if(!ok && __MZ_ALLOW_ANY_ADMIN){ try{ ok = !!(isAdminUnlocked && adminToken); }catch(x){} }
+    if(!ok){
+      /* جهاز مدرس من غير جلسة سارية: الضغط على صورته يرجّعه يدخل بجوجل */
+      var hadT = false; try{ hadT = !!localStorage.getItem('mz_teacher_email'); }catch(x){}
+      if(hadT && typeof mzGoogleLogin === 'function'){
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        try{ mzGoogleLogin('teacher'); }catch(x){}
+      }
+      return;
+    }
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     mzAcctOpen();
   }, true);
@@ -29405,7 +29417,7 @@ function mzTopBarSync(){
 
 /* بطاقة الحساب */
 function mzAcctOpen(){
-  if(!mzAcctIsTeacher()) return;
+  if(!mzAcctIsTeacher()){ try{ if(!(typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken)) return; }catch(e){ return; } }
   try{ closeQuickMenu(); }catch(e){}
   var old = document.getElementById('mzAcctSheet'); if(old) old.remove();
   var av = ''; try{ av = (appSettings && appSettings.avatar_url) || ''; }catch(e){}
@@ -29424,9 +29436,12 @@ function mzAcctOpen(){
     + '<span class="as-role"><i class="fa-solid fa-circle-check"></i>مدرس · مدير المنصة</span></div></div>'
     + '<div class="as-link"><small>رابط الطلاب</small><div class="as-url"><span>' + escapeHtml(mzStudentLink()) + '</span>'
     + '<button type="button" class="as-copy" id="mzAcctCopy"><i class="fa-regular fa-copy"></i><span>نسخ</span></button></div></div>'
-    + '<div id="mzAcctAct"><button type="button" class="as-out" id="mzAcctOut"><i class="fa-solid fa-right-from-bracket"></i>تسجيل الخروج</button>'
+    + '<div id="mzAcctAct"><button type="button" class="as-g" id="mzAcctGoogle"><i class="fa-brands fa-google"></i>تسجيل الدخول بجوجل / تغيير الحساب</button>'
+    + '<button type="button" class="as-out" id="mzAcctOut"><i class="fa-solid fa-right-from-bracket"></i>تسجيل الخروج</button>'
     + '<button type="button" class="as-close" id="mzAcctClose">إغلاق</button></div></div>';
   document.body.appendChild(o);
+  var _gb = document.getElementById('mzAcctGoogle');
+  if(_gb) _gb.onclick = function(){ try{ close(); }catch(e){} try{ mzGoogleLogin('teacher'); }catch(e){} };
   document.getElementById('mzAcctClose').onclick = close;
   document.getElementById('mzAcctCopy').onclick = function(){
     try{ mzCopyTeacherLink(); }catch(e){}
