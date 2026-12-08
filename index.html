@@ -38,7 +38,10 @@
     var inApp=false; try{ inApp=(navigator.standalone===true)||!!(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||matchMedia('(display-mode: fullscreen)').matches)); }catch(e){}
     window.MZ_STANDALONE=inApp;
     var ownApp=!!(inApp && adm && p && String(p).toLowerCase()===String(adm).toLowerCase());
-    window.MZ_ADMIN_FOREIGN = !!(tok && ((p && /^[a-z][a-z0-9-]{2,29}$/i.test(p) && !ownerVisit && !ownApp) || (adm && slug && adm!==slug)));
+    /* منصة المدرس نفسه: لو الرابط فيه كود منصته هو (بالشكل /slug أو ?t=slug) فده مش منصة تانية —
+       الجلسة المحفوظة بتشتغل عادي. وضع الطالب للتجربة من زرار "عرض كطالب مشترك" جوه لوحة الإدارة. */
+    var ownLink=!!(adm && p && String(p).toLowerCase()===String(adm).toLowerCase());
+    window.MZ_ADMIN_FOREIGN = !!(tok && ((p && /^[a-z][a-z0-9-]{2,29}$/i.test(p) && !ownerVisit && !ownApp && !ownLink) || (adm && slug && adm!==slug)));
     /* هوية الطالب (الرقم + توكن الجهاز) لكل منصة لوحدها، عشان زيارة منصة تانية ما تمسحش دخول الطالب */
     if(slug){
       var SK=['mz_student_phone','mz_device_token','mz_pending_device_token'], cur=localStorage.getItem('mz_student_tenant');
