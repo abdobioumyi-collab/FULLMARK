@@ -6989,11 +6989,9 @@ function mzExitIfNoAdminNoStudent(){
     if(myStudent || localStorage.getItem('mz_student_phone')) return false;
     if(localStorage.getItem('mz_preview') === '1') return false;
     try{ if(mzOwnerView()) return false; }catch(e){}
-    ['mz_admin_token','mz_admin_device','mz_tenant','mz_admin_tenant','mz_admin_name','mz_teacher_email','mz_oauth_pending'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
-    var go = function(){ location.replace(mzHomeUrl()); };
-    try{
-      Promise.race([ _supabase.auth.signOut().catch(function(){}), new Promise(function(r){ setTimeout(r, 800); }) ]).then(go, go);
-    }catch(e){ go(); }
+    /* جلسة الإدارة خلصت: بنمسح التوكن الميت وبس، وبنسيب الصفحة زي ما هي —
+       مفيش تسجيل خروج ولا طرد للبوابة من غير ما هو يدوس بنفسه */
+    ['mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name'].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
     return true;
   }catch(e){ return false; }
 }
@@ -7034,6 +7032,18 @@ function updateRangeFill(el){
 function initAllRangeFills(){
   document.querySelectorAll('input[type=range]').forEach(updateRangeFill);
 }
+
+/* تنظيف أثر تجارب قديمة محفوظ على الجهاز نفسه (إيميل .test) — بيانات السيرفر ما تتلمسش */
+try{
+  var _te = localStorage.getItem('mz_teacher_email') || '';
+  if(/@academyi\.test$/i.test(_te)) localStorage.removeItem('mz_teacher_email');
+  /* اسم/صورة محفوظة من غير جلسة مالك = أثر حساب قديم على الجهاز، مش هوية حقيقية */
+  var _ownTok = null; try{ _ownTok = sessionStorage.getItem('mz_owner_token') || localStorage.getItem('mz_owner_token'); }catch(e){}
+  if(!_ownTok){
+    var _admTok = null; try{ _admTok = localStorage.getItem('mz_admin_token'); }catch(e){}
+    if(!_admTok){ localStorage.removeItem('mz_owner_name'); localStorage.removeItem('mz_owner_photo'); }
+  }
+}catch(e){}
 
 window.__mzBoot = async () => {
   // ---- Recognize a remembered admin device, before anything else ----
@@ -7140,8 +7150,11 @@ window.__mzBoot = async () => {
 let settingsPollTimer = null;
 function startSettingsPolling(){
   if(settingsPollTimer) return;
+  let __lastSettingsPollAt = 0;
   const __settingsPollFn = async () => {
     if(document.hidden) return;   // لا نسأل السيرفر من تبويب في الخلفية
+    if(Date.now() - __lastSettingsPollAt < 4000) return;   // focus + visibility + load = طلب واحد مش تلاتة
+    __lastSettingsPollAt = Date.now();
     try{
       const { data, error } = await _supabase.from('app_settings').select('*').eq('id', 1).single();
       if(error || !data) return;
@@ -28429,10 +28442,31 @@ async function mzAfterOAuth(){
   var pending = null;
   try{ pending = localStorage.getItem('mz_oauth_pending'); }catch(e){}
   if(!pending) return;
-  var s = await _supabase.auth.getSession();
+  /* الرجوع من جوجل: الجلسة بتتحل بعد لحظة من تحميل الصفحة، فبنستنى بدل ما نرجع
+     فاضي ونسيب الحساب القديم شغال زي ما هو (ده اللي كان بيخلي الاسم ما يتغيّرش) */
+  var s = null;
+  for(var _i = 0; _i < 20; _i++){
+    try{ s = await _supabase.auth.getSession(); }catch(e){ s = null; }
+    if(s && s.data && s.data.session) break;
+    await new Promise(function(r){ setTimeout(r, 400); });
+  }
   if(!s || !s.data || !s.data.session) return;
   try{ localStorage.removeItem('mz_oauth_pending'); }catch(e){}
-  var email = (s.data.session.user && s.data.session.user.email) || '';
+  var _u = s.data.session.user || {};
+  var email = _u.email || '';
+  /* اللي دخل دلوقتي هو صاحب الجلسة: أثر الحساب القديم يتمسح قبل أي حاجة */
+  try{
+    ['mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name','mz_owner_device'].forEach(function(k){ localStorage.removeItem(k); });
+    isAdminUnlocked = false; adminAccessLevel = null; adminToken = null;
+    if(email) localStorage.setItem('mz_teacher_email', email);
+    var _md = _u.user_metadata || {};
+    var _nm = _md.name || _md.full_name || '';
+    var _ph = _md.avatar_url || _md.picture || '';
+    if(_nm) localStorage.setItem('mz_teacher_name', _nm); else localStorage.removeItem('mz_teacher_name');
+    /* هوية واجهة المالك كانت بتتقرا من الجهاز — بقت تاخد اسم وصورة الحساب اللي دخل */
+    if(_nm) localStorage.setItem('mz_owner_name', _nm); else localStorage.removeItem('mz_owner_name');
+    if(_ph) localStorage.setItem('mz_owner_photo', _ph); else localStorage.removeItem('mz_owner_photo');
+  }catch(e){}
   window.MZ_PENDING_EMAIL = email;
 
   /* لو الجيميل ده يخص الإدارة العليا: لازم كلمة سر تأكيد قبل أي حاجة */
@@ -29242,15 +29276,16 @@ function mzAcctIsTeacher(){
   try{ return !!(isAdminUnlocked && adminToken && adminAccessLevel === 'master' && window.MZ_TENANT && !window.mzOwnerView()); }catch(e){ return false; }
 }
 function mzAcctEmail(){ try{ return localStorage.getItem('mz_teacher_email') || ''; }catch(e){ return ''; } }
-function mzAcctName(){ try{ var n = appSettings && appSettings.teacher_name; return (n && n !== 'المدرس') ? n : 'حسابي'; }catch(e){ return 'حسابي'; } }
+function mzAcctName(){ try{ var a = localStorage.getItem('mz_teacher_name'); if(a) return a; var n = appSettings && appSettings.teacher_name; return (n && n !== 'المدرس') ? n : 'حسابي'; }catch(e){ return 'حسابي'; } }
 function mzAcctSync(){
   var row = document.getElementById('qmAcctRow'); if(!row) return;
   var on = mzAcctIsTeacher();
   row.style.display = on ? '' : 'none';
   if(!on) return;
   var t = document.getElementById('qmAcctTitle'), s = document.getElementById('qmAcctSub'), im = document.getElementById('qmAcctImg');
-  if(t) t.textContent = mzAcctName();
-  if(s) s.textContent = mzAcctEmail() || 'اضغط لعرض حسابك أو تسجيل الخروج';
+  var _n = mzAcctName(), _e = mzAcctEmail() || 'اضغط لعرض حسابك أو تسجيل الخروج';
+  if(t && t.textContent !== _n) t.textContent = _n;
+  if(s && s.textContent !== _e) s.textContent = _e;
   try{ var u = appSettings && appSettings.avatar_url; if(im && u){ im.src = u; im.style.display = 'block'; var ic = document.getElementById('qmAcctIc'); if(ic) ic.style.display = 'none'; } }catch(e){}
 }
 function mzAcctOpen(){
@@ -29283,7 +29318,7 @@ async function mzTeacherLogout(){
     await Promise.race([ _supabase.rpc('log_admin_activity', { p_token: adminToken, p_action: 'logout', p_details: 'سجّل خروج من الحساب' }), new Promise(function(r){ setTimeout(r, 1500); }) ]);
   }catch(e){}
   try{
-    ['mz_admin_token', 'mz_admin_device', 'mz_tenant', 'mz_admin_tenant', 'mz_admin_name', 'mz_teacher_email', 'mz_oauth_pending'].forEach(function(k){ localStorage.removeItem(k); });
+    ['mz_admin_token', 'mz_admin_device', 'mz_tenant', 'mz_admin_tenant', 'mz_admin_name', 'mz_teacher_email', 'mz_teacher_name', 'mz_owner_name', 'mz_owner_photo', 'mz_oauth_pending'].forEach(function(k){ localStorage.removeItem(k); });
     sessionStorage.removeItem('mz_owner_return'); sessionStorage.removeItem('mz_owner_open'); localStorage.removeItem('mz_owner_return');
   }catch(e){}
   try{ isAdminUnlocked = false; adminAccessLevel = null; adminToken = null; stopAdminAlerts(); }catch(e){}
@@ -37198,6 +37233,7 @@ html.mz-shell-lock body{position:fixed;left:0;right:0;width:100%;}
   }
   var mzSettled=false;
   async function mzSettle(){
+    if(mzSettled) return;
     var st=null;
     try{ st=await _supabase.auth.getSession(); }catch(e){ return; }   /* no session object -> do nothing */
     if(st && st.data && st.data.session){ mzSettled=true; mzHideLanding(); }
