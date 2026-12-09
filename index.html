@@ -29254,6 +29254,7 @@ function mzAcctSync(){
   try{ var u = appSettings && appSettings.avatar_url; if(im && u){ im.src = u; im.style.display = 'block'; var ic = document.getElementById('qmAcctIc'); if(ic) ic.style.display = 'none'; } }catch(e){}
 }
 function mzAcctOpen(){
+  try{ localStorage.setItem('mz_teacher_seen','1'); }catch(e){}
   if(!mzAcctIsTeacher()){ try{ if(!(typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken)) return; }catch(e){ return; } }
   try{ closeQuickMenu(); }catch(e){}
   var old = document.getElementById('mzAcctSheet'); if(old) old.remove();
@@ -29399,24 +29400,36 @@ function mzTopBarSync(){
   document.addEventListener('click', function(e){
     var av = e.target && e.target.closest && e.target.closest('#mzAv');
     if(!av) return;
-    var ok = false; try{ ok = mzAcctIsTeacher(); }catch(x){}
-    if(!ok && __MZ_ALLOW_ANY_ADMIN){ try{ ok = !!(isAdminUnlocked && adminToken); }catch(x){} }
-    if(!ok){
-      /* جهاز مدرس من غير جلسة سارية: الضغط على صورته يرجّعه يدخل بجوجل */
-      var hadT = false; try{ hadT = !!localStorage.getItem('mz_teacher_email'); }catch(x){}
-      if(hadT && typeof mzGoogleLogin === 'function'){
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        try{ mzGoogleLogin('teacher'); }catch(x){}
-      }
+    function stopAv(){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+    var hasAdmin = false; try{ hasAdmin = !!(isAdminUnlocked && adminToken); }catch(x){}
+    if(hasAdmin){
+      stopAv();
+      try{ localStorage.setItem('mz_teacher_seen','1'); }catch(x){}
+      try{ mzAcctOpen(); }catch(x){}
       return;
     }
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    mzAcctOpen();
+    var hasStu = false; try{ hasStu = !!(typeof myStudent !== 'undefined' && myStudent); }catch(x){}
+    if(!hasStu){
+      /* مفيش أي جلسة على الجهاز: الضغطة لازم تفتح تسجيل الدخول بجوجل — مش ضغطة ميتة */
+      stopAv();
+      try{ showToast('بنجهّز الدخول بجوجل…', 2500); }catch(x){}
+      try{ if(typeof mzGoogleLogin === 'function') mzGoogleLogin('teacher'); }catch(x){}
+      return;
+    }
+    /* طالب داخل: تقدّمي زي الأول، ولو مفيش حاجة تظهر يبقى فيه رد واضح */
+    setTimeout(function(){
+      try{
+        if(!document.getElementById('mzProgOv') && !document.getElementById('mzAcctSheet') && typeof showToast === 'function'){
+          showToast('لسه مفيش تقدّم — كمّل أول حصة وهتلاقيه هنا', 3500);
+        }
+      }catch(x){}
+    }, 700);
   }, true);
 })();
 
 /* بطاقة الحساب */
 function mzAcctOpen(){
+  try{ localStorage.setItem('mz_teacher_seen','1'); }catch(e){}
   if(!mzAcctIsTeacher()){ try{ if(!(typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken)) return; }catch(e){ return; } }
   try{ closeQuickMenu(); }catch(e){}
   var old = document.getElementById('mzAcctSheet'); if(old) old.remove();
