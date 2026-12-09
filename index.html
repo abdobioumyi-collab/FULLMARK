@@ -59,7 +59,7 @@
   window.MZ_TENANT = slug || null;
 window.mzTeacherUrl = function(sl){ return window.MZ_PATHS ? location.origin + '/' + sl : location.origin + location.pathname + '?t=' + sl; };
 window.mzHomeUrl = function(){ return window.MZ_PATHS ? '/' : location.pathname; };
-if(!window.MZ_TENANT){ try{ document.documentElement.classList.add('mz-no-tenant'); var s=document.createElement('style'); s.textContent='html.mz-no-tenant #heroPhotoWrap,html.mz-no-tenant #teacherNameDisplay,html.mz-no-tenant #teacherNameEnDisplay{visibility:hidden!important}'; document.head.appendChild(s); }catch(e){} }
+if(!window.MZ_TENANT){ try{ document.documentElement.classList.add('mz-no-tenant'); var s=document.createElement('style'); s.textContent='html.mz-no-tenant #heroPhotoWrap,html.mz-no-tenant #teacherNameDisplay,html.mz-no-tenant #teacherNameEnDisplay{display:none!important}'; document.head.appendChild(s); }catch(e){} }
 })();
 </script>
 <script id="mz-net">
