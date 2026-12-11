@@ -40086,12 +40086,22 @@ img.mz-face{ object-fit: cover !important; }
     }else{
       var headH = m.headW * 1.45;
       q = (0.43 * S) / headH;
-      if(q * iw < S) q = S / iw;
       if(q * iw > 3.4 * S) q = (3.4 * S) / iw;
       left = S / 2 - m.fx * q;
       top = 0.20 * S - (m.top != null ? m.top : m.fy) * q;
     }
-    return { q: q, left: left, top: top, dispW: iw * q };
+    /* the photo has to cover the whole box. Sizing it to its natural width
+       left a strip of the circle's own colour down one side, which reads as a
+       square pasted inside the circle - worst of all on a photo with a
+       coloured background. Scale up until both sides cover, then pull the
+       offsets inside the box so no edge can show, and only then is the head
+       allowed to shift a little to stay framed. */
+    var minQ = Math.max(S / iw, S / ih);
+    if(q < minQ) q = minQ;
+    var dispW = iw * q, dispH = ih * q;
+    left = Math.min(0, Math.max(S - dispW, left));
+    top  = Math.min(0, Math.max(S - dispH, top));
+    return { q: q, left: left, top: top, dispW: dispW, dispH: dispH };
   }
 
   function applyFace(img){
