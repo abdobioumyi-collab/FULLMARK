@@ -7196,14 +7196,30 @@ try{
   }
 }catch(e){}
 
+/* كارت الدخول بعد الخروج: نفتحه ونفضل نمسكه شوية في وش أي حاجة التطبيق بيخفيها */
+function mzSigninIntentWanted(){
+  try{
+    return localStorage.getItem('mz_signin_intent')==='1'
+      && !localStorage.getItem('mz_admin_token')
+      && !localStorage.getItem('mz_owner_token')
+      && !window.MZ_SB_USER;
+  }catch(e){ return false; }
+}
+function mzSigninIntentTick(start){
+  try{
+    var l = document.getElementById('mzpLand');
+    if(l && mzSigninIntentWanted()){ l.classList.add('show'); l.style.display = 'flex'; }
+  }catch(e){}
+  if(start && !window.__mzSigninTimer && mzSigninIntentWanted()){
+    window.__mzSigninTimer = setInterval(function(){
+      if(!mzSigninIntentWanted()){ clearInterval(window.__mzSigninTimer); window.__mzSigninTimer = 0; return; }
+      try{ var l2 = document.getElementById('mzpLand'); if(l2){ l2.classList.add('show'); l2.style.display = 'flex'; } }catch(e){}
+    }, 400);
+  }
+}
 window.__mzBoot = async () => {
   /* بعد الخروج: كارت الدخول بجوجل يفضل مفتوح لحد ما يسجّل دخول تاني */
-  try{
-    if(localStorage.getItem('mz_signin_intent')==='1' && !localStorage.getItem('mz_admin_token') && !localStorage.getItem('mz_owner_token')){
-      var _land = document.getElementById('mzpLand');
-      if(_land){ _land.classList.add('show'); }
-    }
-  }catch(e){}
+  mzSigninIntentTick(true);
   /* التطبيق المثبّت على لينك طالب ومش قادر يفتح وضع الطالب هنا: شاشة بتفتح اللينك في المتصفح */
   if(window.MZ_APP_CAPTURE){ try{ window.mzShowAppStudentLink(); }catch(e){} return; }
   /* غير كده: وضع الطالب نفسه، وزرار صغير للرجوع للوحة المدرس */
