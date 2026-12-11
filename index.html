@@ -61,12 +61,10 @@
     var ownTenant=!!(adm && p && String(p).toLowerCase()===String(adm).toLowerCase());
     var appHome=!!(inApp && (appPath || !p));                            /* فتح التطبيق نفسه: /app/... أو الأيقونة على الجذر من غير ?t= */
     if(appHome){ try{ sessionStorage.setItem('mz_app_mode','1'); }catch(e){} }
-    /* التطبيق المثبّت اتفتح على رابط طالب (مش على /app/ ومش على شاشة البداية) = أندرويد حوّل اللينك للتطبيق.
-       بنعرض وضع الطالب هنا على طول، ومعاه زرار صغير للرجوع للوحة المدرس. */
-    window.MZ_APP_STUDENT_LINK=!!(inApp && !appPath && p && tok && !appMode);
-    /* التطبيق أصلاً جوه جلسة مدرس (رجوع من جوجل أو ضغطة لينك تانية في نفس الجلسة): مش آمن نغيّر الوضع
-       من غير إعادة تحميل، فبنعرض شاشة بتفتح اللينك في المتصفح. */
-    window.MZ_APP_CAPTURE=!!(inApp && !appPath && p && tok && appMode);
+    /* رابط منصة جوه التطبيق المثبّت (مش على /app/) = بيتفتح في المتصفح، ومالوش علاقة بالتطبيق خالص.
+       سواء الجهاز عليه جلسة مدرس أو لأ: بنعرض شاشة بتفتح اللينك في المتصفح، ومش بنرسم وضع الطالب جوه التطبيق. */
+    window.MZ_APP_STUDENT_LINK=false;
+    window.MZ_APP_CAPTURE=!!(inApp && !appPath && p);
     /* دخول مدرس جوه التطبيق المثبّت: على /app/، أو على شاشة البداية */
     var ownApp=!!(ownTenant && (appPath || (inApp && appMode)) && !window.MZ_APP_STUDENT_LINK);
     /* رابط منصة (?t= أو /slug) في تاب متصفح = وضع الطالب دايمًا، حتى لو الجهاز عليه جلسة مالك:
