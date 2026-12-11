@@ -27231,7 +27231,7 @@ window.mzoRenderDock=function(){
         this.disabled = true; this.textContent = 'بنفحص…';
         const { data, error } = await _supabase.rpc('admin_change_student_phone', { p_token: tok(), p_old: oldPh, p_new: np, p_dry: true });
         if(error){ return step1(/Could not find|does not exist/i.test(error.message)?'شغّلي ملف student_admin_tools.sql في Supabase الأول':E(error.message)); }
-        if(!data.ok) return step1({exists:'الرقم ده مسجّل بالفعل للطالب: '+E(data.owner||''),same:'ده نفس الرقم الحالي',unauthorized:'جلسة الأدمن انتهت',no_student:'الطالب مش موجود',bad_phone:'رقم غير صحيح',forbidden_tenant:'ممنوع: الطالب ده تابع لمنصة تانية — مش منصتك'}[data.error]||data.error);
+        if(!data.ok) return step1({exists:'الرقم ده مسجّل بالفعل للطالب: '+E(data.owner||''),same:'ده نفس الرقم الحالي',unauthorized:'جلسة الأدمن انتهت',no_student:'الطالب مش موجود',bad_phone:'رقم غير صحيح',forbidden_tenant:'ممنوع: الطالب ده تابع لمنصة تانية — مش منصتك',forbidden:'ممنوع: تغيير الرقم للمسؤول الرئيسي فقط',no_tenant:'مش قادر أحدد المنصة — اعمل خروج وادخل تاني'}[data.error]||data.error);
         step2(np, data);
       };
     };
@@ -28814,7 +28814,7 @@ async function mzOwnerSubmit(){
     mzoOpen();
     return;
   }
-  err.innerText = st === 'wrong_password' ? 'الباسورد غلط'
+  err.innerText = (st === 'wrong_password' || st === 'failed') ? 'الباسورد غلط'
     : st === 'locked' ? 'محاولات كتير غلط — استني 15 دقيقة'
     : 'الحساب ده غير مصرّح له';
 }
@@ -38663,5 +38663,80 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
 })();
 </script>
 <!-- ==================== نهاية بلوك تجديد الاشتراك ==================== -->
+
+<!-- ===== Owner entry: password-only door to لوحة المالك (added) ===== -->
+<script>
+(function(){
+  var PASS_RPC = 'owner_login_master';   /* new server function; falls back to owner_login while it is not deployed */
+  function wanted(){
+    try{
+      var q = new URLSearchParams(location.search || '');
+      return q.get('owner') === '1' || (location.hash || '') === '#owner';
+    }catch(e){ return false; }
+  }
+  function errBox(){ return document.getElementById('mzOwnerErr'); }
+  function submitOwnerPass(){
+    var err = errBox();
+    var p = document.getElementById('mzOwnerPass');
+    var pw = (p && p.value) || '';
+    if(!pw){ if(err) err.innerText = 'اكتب كلمة السر'; return; }
+    if(!window.__mzSb){ if(err) err.innerText = 'المنصة لسه بتفتح — جرّب بعد لحظة'; return; }
+    if(err) err.innerText = '...';
+    window.__mzSb.rpc(PASS_RPC, { p_password: pw }).then(function(r){
+      if(r && r.error && /PGRST202|does not exist|schema cache|Could not find the function/i.test(String(r.error.message || ''))){
+        return window.__mzSb.rpc('owner_login', { p_password: pw });
+      }
+      return r;
+    }).then(function(r){
+      if(!r || r.error){ if(err) err.innerText = 'تعذّر التحقق — جرّب تاني'; return; }
+      var row = Array.isArray(r.data) ? r.data[0] : r.data;
+      if(row && row.status === 'ok' && row.token){
+        window.mzOwnerTokSet(row.token);
+        try{
+          window.__mzSb.rpc('owner_trust_device', { p_token: row.token, p_days: 15 }).then(function(tr){
+            if(!tr.error && typeof tr.data === 'string'){ try{ localStorage.setItem('mz_owner_device', tr.data); }catch(e){} }
+          });
+        }catch(e){}
+        try{ window.__mzSb.auth.signOut(); }catch(e){}
+        if(p) p.value = '';
+        try{ window.closeAdmin(); }catch(e){}
+        try{ history.replaceState(null, '', location.pathname); }catch(e){}
+        if(typeof window.mzoOpen === 'function') window.mzoOpen();
+        return;
+      }
+      if(err) err.innerText = 'كلمة السر غلط';
+    }).catch(function(){ if(err) err.innerText = 'تعذّر التحقق — جرّب تاني'; });
+  }
+  function show(){
+    try{
+      if(typeof window.openAdmin !== 'function' || typeof window.mzShowOnly !== 'function') return false;
+      window.openAdmin();
+      window.mzShowOnly('mzOwnerPassBox');
+      var em = document.getElementById('mzOwnerEmail'); if(em) em.textContent = '';
+      var ov = document.getElementById('adminOverlay'); if(ov) ov.style.zIndex = '2147483000';
+      var e = errBox(); if(e) e.innerText = '';
+      var p = document.getElementById('mzOwnerPass');
+      if(p){
+        p.value = '';
+        p.onkeydown = function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); submitOwnerPass(); } };
+        setTimeout(function(){ try{ p.focus(); }catch(e){} }, 150);
+      }
+      var box = document.getElementById('mzOwnerPassBox');
+      if(box){
+        var b = box.querySelector('button.btn-save');
+        if(b) b.onclick = function(ev){ if(ev) ev.preventDefault(); submitOwnerPass(); };
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+  function boot(){
+    if(!wanted()) return;
+    var n = 0, t = setInterval(function(){ if(show()){ clearInterval(t); } else if(++n > 60){ clearInterval(t); } }, 250);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.addEventListener('hashchange', boot);
+  window.mzOwnerEntryShow = show;
+})();
+</script>
 </body>
 </html>
