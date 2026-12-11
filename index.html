@@ -15826,50 +15826,77 @@ async function regenerateWordQuestionsBasic(){
 ============================================================ */
 let _hardGenBusy = false;
 
-function mzBuildHardWordsPrompt(stageLabel, unitTitle, batch, nQ){
-  const list = batch.map(w => w.word_en + (w.word_ar ? ' = ' + w.word_ar : '') + (w.example_en ? '  (e.g. ' + w.example_en + ')' : '')).join('\n');
+function mzBuildHardPrompt(subject, stageLabel, unitTitle, content, nQ){
+  const subj = String(subject || '').trim();
   return [
-    'مهمة: اكتبي ' + nQ + ' سؤال اختيار من متعدد لتدريب المفردات فقط، للمرحلة «' + stageLabel + '» — الوحدة «' + unitTitle + '».',
-    'ردّي بالأسئلة بس، سطر لكل سؤال، من غير شرح ولا ترقيم ولا كروت ولا أي إجراءات.',
+    'مهمة: اكتب ' + nQ + ' سؤال اختيار من متعدد جاهز للامتحان من المحتوى اللي تحت' + (subj ? ' — مادة «' + subj + '»' : '') + ' — المرحلة «' + stageLabel + '» — الوحدة «' + unitTitle + '»، بمستوى أسئلة المدرسين المحترفين: صعبة، مش سهلة.',
+    'رد بالأسئلة بس، سطر لكل سؤال، من غير شرح ولا ترقيم ولا كروت.',
     '',
     'الصيغة بالظبط (نجمة قبل الإجابة الصحيحة بس):',
-    'Sentence with --- blank | *correct | wrong | wrong | wrong',
+    'نص السؤال | *الإجابة الصحيحة | خطأ | خطأ | خطأ',
     '',
-    'القواعد:',
-    '1) الأسئلة تدور حوالين مفردات وتعبيرات القايمة تحت بس. حلّلي نوع المفردات الأول (أفعال مع حروف جر، أفعال مركبة، collocations، صفات، أسماء، تعبيرات اصطلاحية، مصطلحات متخصصة) واختاري شكل السؤال المناسب لكل نوع، بمستوى صعوبة يليق بـ ' + stageLabel + '.',
-    '2) الأشكال المسموحة: (أ) جملة قصيرة بموقف واضح وفراغ --- يتكمل بالكلمة/التعبير الصح. (ب) حرف الجر الصح بعد فعل أو تعبير (الاختيارات الأربعة حروف جر). (ج) collocation: الفعل أو الصفة الصح اللي بيمشي مع الكلمة. (د) تعريف بالإنجليزي واختاري الكلمة. (هـ) الكلمة الغريبة بين كلمات من القايمة. (و) معنى تعبير اصطلاحي بجملة إنجليزي.',
-    '3) شرط أساسي: إجابة صحيحة واحدة فقط. قبل ما تكتبي أي سؤال جرّبي كل اختيار من الأربعة في الفراغ: لو أي اختيار غير الصحيح ينفع نحويًا أو بالمعنى، غيّري الجملة أو الاختيارات. الاختيارات الغلط لازم تكون مستحيلة في الجملة (غلط نحويًا أو عكس السياق).',
-    '4) ممنوع مرادفات بين الاختيارات، وممنوع اختيار شبه صحيح، وممنوع «all of the above» و«none of the above».',
-    '5) الاختيارات الغلط من نفس نوع الإجابة (حروف جر مع حروف جر، أفعال مع أفعال)، ومن كلمات القايمة نفسها لما يكون ممكن.',
-    '6) إنجليزي بسيط وواضح، والفراغ دايمًا --- (3 شرطات).',
-    '7) ممنوع أسئلة ترجمة من/إلى العربي (زي What does X mean)، وممنوع أسئلة جرامر (أزمنة وتصريف). الكلمات بس.',
-    '8) ما تكرريش نفس المفردة في أكتر من سؤال لو أمكن، ووزّعي الأسئلة على القايمة كلها.',
+    'قواعد الصعوبة (إلزامية):',
+    '1) سؤال واحد له إجابة صحيحة واحدة بس. قبل ما تكتب أي سؤال جرّب كل اختيار في مكان الفراغ؛ لو أي اختيار غلط ينفع نحويًا أو بالمعنى، غيّر السؤال أو الاختيارات.',
+    '2) الاختيارات الغلط قريبة (near-miss): نفس نوع الإجابة ومن نفس مستوى الطالب، وتمثل الغلطة الشائعة (زمن أو صيغة غلط، حرف جر غلط، مصطلح قريب، رقم ناتج من خطوة خاطئة). ممنوع اختيارات سخيفة أو واضحة الغلط.',
+    '3) ممنوع: all of the above / none of the above / اختيارين بمعنى واحد / إجابة تتخمّن من شكل الجملة من غير فهم.',
+    '4) نوّع الأشكال: (أ) فراغ في جملة سياقها واضح (ب) قاعدة أو صيغة: اختر الشكل الصح (ج) تحويل أو إعادة صياغة حسب تعليمة بين قوسين (د) مرادف أو مضاد أو تعريف (هـ) استنتاج أو سبب ونتيجة أو فكرة رئيسية من قطعة (و) فراغات مرقّمة في قطعة واحدة (1)--- (2)---.',
+    '5) على الأقل نص الأسئلة فيها حكم مش تذكّر: مقارنة، استنتاج، أو تمييز بين قاعدتين قريبتين.',
+    '6) ممنوع أسئلة «إيه معنى كلمة X» أكتر من سؤال واحد، وممنوع الحفظ المباشر أكتر من سؤالين.',
+    '7) استخدم لغة المحتوى نفسه: لو المحتوى إنجليزي اكتب إنجليزي، ولو عربي اكتب عربي فصحى سليم وراجع الإملاء والنحو قبل ما تكتب، ولو أرقام أو معادلات اكتبها نص عادي بدون LaTeX.',
+    '8) دقة المعلومة أولًا: لو المعلومة مش في المحتوى أو مش متأكد منها ما تعملهاش سؤال، ولو السؤال فيه حساب احسبها وتأكد من الناتج.',
+    '9) الفراغ دايمًا --- (ثلاث شرطات)، وكل الاختيارات نص صافي بدون A) B) أو 1) 2).',
+    '10) وزّع الأسئلة على المحتوى كله، وما تكررش نفس السؤال.',
     '',
-    'مفردات الوحدة:',
-    list
+    'المحتوى:',
+    content
   ].join('\n');
+}
+
+/* اسم المادة المسجّلة للمدرس (لو موجود) — بنبعته للمساعد كتلميح بس،
+   والمحتوى نفسه هو اللي يحدد اللغة ونوع الأسئلة. */
+function mzTeacherSubjectLabel(){
+  try{ if(typeof mzaiSubjectName === 'function'){ const v = mzaiSubjectName(); if(v) return String(v); } }catch(_){}
+  try{ if(window.__mzTeacherSubject) return String(window.__mzTeacherSubject); }catch(_){}
+  try{ const v = localStorage.getItem('mz_subject'); if(v) return String(v); }catch(_){}
+  return '';
 }
 
 function mzParseHardQuestionLines(txt){
   const items = [], seen = new Set(); let rejected = 0;
-  String(txt || '').split('\n').forEach(raw => {
-    const line = raw.trim().replace(/^\s*(?:\d+\s*[.)]|[-•])\s+/, '');
-    if(!line.includes('|')) return;
-    const parts = line.split('|').map(p => p.trim());
-    if(parts.length !== 5 || parts.some(p => !p)){ rejected++; return; }
+  const lines = String(txt || '').split('\n').map(l => l.trim()).filter(Boolean);
+  for(let i = 0; i < lines.length; i++){
+    let line = lines[i].replace(/^(?:\d+\s*[.)]|[-•*]\s+)/, '').trim();
+    if(!line || line.startsWith('#') || /^[{[\]}]/.test(line)) continue;
+    let parts = line.split('|').map(x => x.trim());
+    // بعض الردود بتحط السؤال في سطر والاختيارات في السطر اللي بعده — نقبلها كمان
+    if(parts.length < 3 && lines[i + 1] && lines[i + 1].includes('|')){
+      parts = [line].concat(lines[i + 1].split('|').map(x => x.trim()));
+      i++;
+    }
+    if(parts.length < 3 || parts.length > 5){ rejected++; continue; }
     const q = parts[0], ch = parts.slice(1);
-    if(ch.filter(c => c.startsWith('*')).length !== 1){ rejected++; return; }
+    if(!q || ch.some(c => !c)){ rejected++; continue; }
+    if(ch.filter(c => c.startsWith('*')).length !== 1){ rejected++; continue; }
     const clean = ch.map(c => c.replace(/^\*\s*/, '').trim());
-    if(new Set(clean.map(c => c.toLowerCase())).size !== 4 || clean.some(c => !c)){ rejected++; return; }
-    if(/all of the above|none of the above|both of|all are|none are/i.test(clean.join(' '))){ rejected++; return; }
-    if(!(/---/.test(q) || /\?\s*$/.test(q) || /(is called|means that|means|is a|are)\b/i.test(q))){ rejected++; return; }
-    if(/^what does .* mean/i.test(q)){ rejected++; return; }
-    const key = q.toLowerCase();
-    if(seen.has(key)) return;
+    if(new Set(clean.map(c => c.toLowerCase())).size !== clean.length){ rejected++; continue; }
+    if(/all of the above|none of the above|both of the above|all are correct/i.test(clean.join(' '))){ rejected++; continue; }
+    // فلتر الصعوبة: سؤال قصير أوي غالبًا حفظ مباشر
+    if(String(q).replace(/\s+/g, ' ').length < 25){ rejected++; continue; }
+    const key = q.toLowerCase().replace(/\s+/g, ' ');
+    if(seen.has(key)) continue;
     seen.add(key);
     items.push({ q, choices: clean, correct: ch.findIndex(c => c.startsWith('*')) });
+  }
+  // فلتر الصعوبة: أسئلة «إيه معنى كلمة X» مش أكتر من خُمس الأسئلة
+  const isDef = it => /^(what does|what is the meaning|إيه معنى|ايه معنى|ما معنى|ما هو معنى)/i.test(it.q) || /mean\s*\?/i.test(it.q);
+  const budget = Math.max(1, Math.floor(items.length / 5));
+  let used = 0;
+  const kept = items.filter(it => {
+    if(!isDef(it)) return true;
+    if(used < budget){ used++; return true; }
+    rejected++; return false;
   });
-  return { items, rejected };
+  return { items: kept, rejected };
 }
 
 function mzAiBlob(j){
@@ -15888,13 +15915,37 @@ async function mzHardAiCall(text, unitTitle, stageLabel){
 
 async function regenerateWordQuestions(){
   if(!adminSelectedUnitId || _hardGenBusy) return;
-  const words = (await fetchWords(adminSelectedUnitId, true)).filter(w => (w.item_type || 'word') === 'word' && w.word_en && String(w.word_en).trim());
-  if(!words.length){ showToast('لسه مفيش كلمات في الوحدة دي عشان نولّد منها أسئلة'); return; }
+
+  // 1) كل محتوى الوحدة: مفردات + براجرافات/نصوص + أي عناصر نصية تانية.
+  //    مش المفردات بس — عشان التوليد يشتغل في أي مادة (تاريخ، عربي، رياضيات…).
+  const words = (await fetchWords(adminSelectedUnitId, true)) || [];
+  let paras = [];
+  try{ paras = (await fetchParagraphs(adminSelectedUnitId, true)) || []; }catch(_){ paras = []; }
+
+  const wordLines = words.filter(w => (w.item_type || 'word') === 'word' && w.word_en && String(w.word_en).trim())
+    .map(w => w.word_en + (w.word_ar ? ' = ' + w.word_ar : '') + (w.example_en ? '  (e.g. ' + w.example_en + ')' : ''));
+  const paraLines = [];
+  paras.forEach(p => {
+    const en = String(p.text_en || p.body || '').trim();
+    const ar = String(p.text_ar || '').trim();
+    const title = String(p.title || '').trim();
+    if(title) paraLines.push('## ' + title);
+    if(en) paraLines.push(en + (ar ? '  /  ' + ar : ''));
+  });
+  const extraLines = words.filter(w => (w.item_type || 'word') !== 'word')
+    .map(w => String(w.title_text || w.word_en || '').trim()).filter(Boolean);
+
+  const blocks = [];
+  if(wordLines.length) blocks.push('# مفردات الوحدة\n' + wordLines.join('\n'));
+  if(paraLines.length) blocks.push('# نصوص وبراجرافات الوحدة\n' + paraLines.join('\n'));
+  if(extraLines.length) blocks.push('# عناوين ومحتوى إضافي\n' + extraLines.join('\n'));
+  if(!blocks.length){ showToast('لسه مفيش محتوى في الوحدة دي عشان نولّد منه أسئلة'); return; }
 
   const stageLabel = (STAGES.find(s => s.key === adminSelectedStage) || {}).label || adminSelectedStage || '';
   let unit = {};
   try{ unit = ((await fetchUnits(adminSelectedStage, true)) || []).find(u => u.id === adminSelectedUnitId) || {}; }catch(_){}
   const unitTitle = unit.title || ('Unit ' + (unit.unit_number || ''));
+  const subjectLabel = mzTeacherSubjectLabel();
 
   const br0 = window.mzaiBridge;
   const canUseAI = !!br0 && (typeof adminToken !== 'undefined') && adminToken && br0.remaining() >= 2;
@@ -15905,57 +15956,92 @@ async function regenerateWordQuestions(){
 
   _hardGenBusy = true;
   try{
-    const BATCH = 80, MAX_BATCHES = 4;
-    const shuffled = shuffleArray(words);
-    const batches = [];
-    for(let i = 0; i < shuffled.length && batches.length < MAX_BATCHES; i += BATCH) batches.push(shuffled.slice(i, i + BATCH));
+    // 2) تقسيم المحتوى لدُفعات معقولة الحجم
+    const MAX_CHARS = 4500, MAX_BATCHES = 4;
+    const allLines = [];
+    blocks.forEach(b => b.split('\n').forEach(l => { if(l.trim()) allLines.push(l.trim()); }));
+    const chunks = []; let curChunk = '';
+    allLines.forEach(l => {
+      if(curChunk && (curChunk.length + l.length + 1) > MAX_CHARS){ chunks.push(curChunk); curChunk = ''; }
+      curChunk += (curChunk ? '\n' : '') + l;
+    });
+    if(curChunk) chunks.push(curChunk);
     const maxBatchesByQuota = Math.max(1, Math.floor(window.mzaiBridge.remaining() / 2));
-    const useBatches = batches.slice(0, isFinite(maxBatchesByQuota) ? maxBatchesByQuota : batches.length);
+    const useBatches = chunks.slice(0, Math.min(MAX_BATCHES, chunks.length, isFinite(maxBatchesByQuota) ? maxBatchesByQuota : MAX_BATCHES));
 
     const good = []; let rejectedShape = 0, rejectedVerify = 0, unverified = false;
     for(let b = 0; b < useBatches.length; b++){
-      const batch = useBatches[b];
+      const content = useBatches[b];
       showToast('⏳ بولّد أسئلة صعبة… (' + (b + 1) + '/' + useBatches.length + ')');
-      const nQ = Math.min(24, Math.max(8, Math.round(batch.length / 3.5)));
+      const nQ = Math.min(24, Math.max(6, Math.round(content.length / 350)));
       let parsed;
       try{
-        const j = await mzHardAiCall(mzBuildHardWordsPrompt(stageLabel, unitTitle, batch, nQ), unitTitle, stageLabel);
+        const j = await mzHardAiCall(mzBuildHardPrompt(subjectLabel, stageLabel, unitTitle, content, nQ), unitTitle, stageLabel);
         parsed = mzParseHardQuestionLines(mzAiBlob(j));
       }catch(e){ console.error(e); break; }
       rejectedShape += parsed.rejected;
       if(!parsed.items.length) continue;
 
-      // تحقق: المساعد بيحل الأسئلة من غير ما يعرف الإجابة
-      const forCheck = parsed.items.map(it => {
-        const order = shuffleArray([0, 1, 2, 3]);
-        return { it, order, shown: order.map(i => it.choices[i]), correctShown: order.indexOf(it.correct) + 1 };
-      });
-      let verdicts = null;
-      if(window.mzaiBridge.remaining() >= 1){
-        try{
-          showToast('🔎 بتأكد إن كل سؤال له إجابة واحدة بس… (' + (b + 1) + '/' + useBatches.length + ')');
-          const vText = [
-            'حلّي الأسئلة دي كأنك مش عارفة الإجابة. لكل سؤال اكتبي سطر واحد بالصيغة: رقم السؤال | رقم الاختيار الأنسب (1 إلى 4) | ok لو اختيار واحد بس ينفع لغويًا وبالمعنى، أو MULTI لو أكتر من اختيار ينفع، أو NONE لو ولا واحد ينفع.',
-            'ردّي بالسطور بس من غير شرح.',
-            ''
-          ].concat(forCheck.map((x, i) => (i + 1) + ') ' + x.it.q + '  [1] ' + x.shown[0] + '  [2] ' + x.shown[1] + '  [3] ' + x.shown[2] + '  [4] ' + x.shown[3])).join('\n');
-          const vj = await mzHardAiCall(vText, unitTitle, stageLabel);
-          verdicts = {};
-          mzAiBlob(vj).split('\n').forEach(l => {
-            const m = l.trim().match(/^(\d+)\s*[|:]\s*([1-4])\s*[|:]\s*(ok|multi|none)/i);
-            if(m) verdicts[+m[1]] = { pick: +m[2], flag: m[3].toLowerCase() };
-          });
-          if(!Object.keys(verdicts).length) verdicts = null;
-        }catch(e){ console.error(e); verdicts = null; }
-      }
-      if(!verdicts) unverified = true;
-      forCheck.forEach((x, i) => {
-        if(verdicts){
-          const v = verdicts[i + 1];
-          if(!v || v.flag !== 'ok' || v.pick !== x.correctShown){ rejectedVerify++; return; }
+      // 3) تحقق: المساعد بيحل الأسئلة من غير ما يعرف الإجابة
+      const runCheck = async (list) => {
+        const forCheck = list.map(it => {
+          const order = shuffleArray(it.choices.map((_, k) => k));
+          return { it, order, shown: order.map(k => it.choices[k]), correctShown: order.indexOf(it.correct) + 1 };
+        });
+        let verdicts = null;
+        if(window.mzaiBridge.remaining() >= 1){
+          try{
+            const vText = [
+              'حل الأسئلة دي كأنك مش عارف الإجابة. لكل سؤال اكتب سطر واحد بالصيغة: رقم السؤال | رقم الاختيار الأنسب | ok لو اختيار واحد بس ينفع، أو MULTI لو أكتر من اختيار ينفع، أو NONE لو ولا واحد ينفع.',
+              'رد بالسطور بس من غير شرح.',
+              ''
+            ].concat(forCheck.map((x, i) => (i + 1) + ') ' + x.it.q + '  ' + x.shown.map((c, k) => '[' + (k + 1) + '] ' + c).join('  '))).join('\n');
+            const vj = await mzHardAiCall(vText, unitTitle, stageLabel);
+            verdicts = {};
+            mzAiBlob(vj).split('\n').forEach(l => {
+              const m = l.trim().match(/^(\d+)\s*[|:]\s*([1-4])\s*[|:]\s*(ok|multi|none)/i);
+              if(m) verdicts[+m[1]] = { pick: +m[2], flag: m[3].toLowerCase() };
+            });
+            if(!Object.keys(verdicts).length) verdicts = null;
+          }catch(e){ console.error(e); verdicts = null; }
         }
-        good.push(x.it);
+        return { forCheck, verdicts };
+      };
+
+      const first = await runCheck(parsed.items);
+      if(!first.verdicts) unverified = true;
+      const accepted = [], suspect = [];
+      first.forCheck.forEach((x, i) => {
+        if(!first.verdicts){ accepted.push(x.it); return; }
+        const v = first.verdicts[i + 1];
+        if(v && v.flag === 'ok' && v.pick === x.correctShown) accepted.push(x.it);
+        else suspect.push(x.it);
       });
+
+      // 4) محاولة تانية للأسئلة الملتبسة: نفس الأسئلة باختيارات أوضح
+      if(suspect.length && window.mzaiBridge.remaining() >= 1){
+        try{
+          showToast('🔁 بصلّح الأسئلة اللي فيها أكتر من إجابة… (' + (b + 1) + '/' + useBatches.length + ')');
+          const fixText = [
+            'الأسئلة دي فيها أكتر من اختيار ينفع، أو مفيش اختيار صح. أعد كتابة كل سؤال بحيث تفضل إجابة واحدة صحيحة بس، والاختيارات الغلط تبقى قريبة لكن مستحيلة في السياق.',
+            'الصيغة: نص السؤال | *الإجابة الصحيحة | خطأ | خطأ | خطأ',
+            ''
+          ].concat(suspect.map((it, i) => (i + 1) + ') ' + it.q + '  [' + it.choices.join(' | ') + ']')).join('\n');
+          const fj = await mzHardAiCall(fixText, unitTitle, stageLabel);
+          const fixed = mzParseHardQuestionLines(mzAiBlob(fj));
+          const again = await runCheck(fixed.items);
+          fixed.items.forEach((it, i) => {
+            if(!again.verdicts){ accepted.push(it); return; }
+            const v = again.verdicts[i + 1];
+            const x = again.forCheck[i];
+            if(v && v.flag === 'ok' && v.pick === x.correctShown) accepted.push(it);
+            else rejectedVerify++;
+          });
+        }catch(e){ console.error(e); rejectedVerify += suspect.length; }
+      }else{
+        rejectedVerify += suspect.length;
+      }
+      accepted.forEach(it => good.push(it));
     }
 
     if(good.length < 5){
@@ -15963,18 +16049,23 @@ async function regenerateWordQuestions(){
       return regenerateWordQuestionsBasic();
     }
 
-    const lines = shuffleArray(good).map(it => {
-      const order = shuffleArray([0, 1, 2, 3]);
-      return it.q + ' | ' + order.map(i => (i === it.correct ? '*' : '') + it.choices[i]).join(' | ');
+    const genLines = shuffleArray(good).map(it => {
+      const order = shuffleArray(it.choices.map((_, k) => k));
+      return it.q + ' | ' + order.map(k => (k === it.correct ? '*' : '') + it.choices[k]).join(' | ');
     });
     const editor = document.getElementById('unifiedQuizEditorInput');
-    // العنوان ممكن يكون بالعربي «# أسئلة الجرامر» أو بالإنجليزي «# Grammar» —
-    // الاتنين لازم يتعرفوا، وإلا الضغط على «ولّد» يمسح قسم الجرامر كله.
-    const grammarMatch = editor.value.split(/\n?#[^\n]*(?:جرامر|grammar)[^\n]*\n?/i);
-    const grammarSection = grammarMatch.length > 1 ? grammarMatch[grammarMatch.length - 1].trim() : '';
-    editor.value = '# أسئلة الكلمات\n' + lines.join('\n') + '\n\n# أسئلة الجرامر\n' + grammarSection;
+    // الأسئلة المتولدة تتحط في قسمها: وحدة فيها مفردات → قسم الكلمات،
+    // محتوى نصوص بس (تاريخ/عربي/رياضيات…) → قسم الجرامر. القسم التاني يتحفظ زي ما هو.
+    const wordsSplit = editor.value.split(/\n?#[^\n]*(?:كلمات|word)[^\n]*\n?/i);
+    const afterWords = wordsSplit.length > 1 ? wordsSplit[wordsSplit.length - 1] : '';
+    const wordsSection = afterWords.split(/\n?#[^\n]*(?:جرامر|grammar)[^\n]*\n?/i)[0].trim();
+    const grammarSplit = editor.value.split(/\n?#[^\n]*(?:جرامر|grammar)[^\n]*\n?/i);
+    const grammarSection = grammarSplit.length > 1 ? grammarSplit[grammarSplit.length - 1].trim() : '';
+    const hasWords = wordLines.length > 0;
+    const block = genLines.join('\n');
+    editor.value = '# أسئلة الكلمات\n' + (hasWords ? block : wordsSection) + '\n\n# أسئلة الجرامر\n' + (hasWords ? grammarSection : block);
     const dropped = rejectedShape + rejectedVerify;
-    showToast('✅ اتولّد ' + good.length + ' سؤال' + (dropped ? ' (اتشال ' + dropped + ' سؤال مش مضمون إن ليه إجابة واحدة)' : '') + (unverified ? ' — التحقق الأوتوماتيكي ما اشتغلش، راجعيهم بنفسك' : '') + ' — راجعيهم قبل الحفظ');
+    showToast('✅ اتولّد ' + good.length + ' سؤال' + (dropped ? ' (اتشال ' + dropped + ' سؤال مش مضمون إن ليه إجابة واحدة)' : '') + (unverified ? ' — التحقق الأوتوماتيكي ما اشتغلش، راجعهم بنفسك' : '') + ' — راجعهم قبل الحفظ');
   }catch(e){
     console.error(e);
     showToast('❌ حصل خطأ في التوليد — هولّد بالطريقة البسيطة');
