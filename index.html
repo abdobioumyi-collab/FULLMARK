@@ -68,7 +68,7 @@
        من غير إعادة تحميل، فبنعرض شاشة بتفتح اللينك في المتصفح. */
     window.MZ_APP_CAPTURE=!!(inApp && !appPath && p && tok && appMode);
     /* دخول مدرس جوه التطبيق المثبّت: على /app/، أو على شاشة البداية */
-    var ownApp=!!(ownTenant && (appPath || appMode) && !window.MZ_APP_STUDENT_LINK);
+    var ownApp=!!(ownTenant && (appPath || (inApp && appMode)) && !window.MZ_APP_STUDENT_LINK);
     window.MZ_ADMIN_FOREIGN = !!(tok && ((p && /^[a-z][a-z0-9-]{2,29}$/i.test(p) && !ownerVisit && !ownApp) || (adm && slug && adm!==slug)));
     /* هوية الطالب (الرقم + توكن الجهاز) لكل منصة لوحدها، عشان زيارة منصة تانية ما تمسحش دخول الطالب */
     if(slug){
