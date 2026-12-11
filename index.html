@@ -7,6 +7,8 @@
 /* ===== منصة المدرسين: تحديد المدرس من الرابط (?t=كود-المدرس) ===== */
 (function(){
   var slug=null;
+  /* إشارة الرجوع من جوجل بتتقرا مرة واحدة هنا، قبل أي حاجة تمسح العلامة أو تنظّف الرابط */
+  try{ window.MZ_OAUTH_RETURN = !!(localStorage.getItem('mz_oauth_pending') || /[#&?](access_token|code)=/.test(String(location.hash||'')+String(location.search||''))); }catch(e){ window.MZ_OAUTH_RETURN = false; }
   try{
     var q=new URLSearchParams(location.search);
     if(q.get('reset')==='1'){
@@ -16,7 +18,10 @@
       q=new URLSearchParams('');
     }
     /* روابط المدرسين بالشكل الجديد: https://الموقع/nora (ومعاها ?t= القديم شغال). بيتعطل على github.io وفتح الملف مباشرة */
-    window.MZ_PATHS = /^https?:$/.test(location.protocol) && !/\.github\.io$/i.test(location.hostname);
+    /* روابط /slug محتاجة rewrite على الاستضافة. استضافة Vercel الحالية بترجّع 404 لأي مسار
+       غير / و/index.html (اتأكدت بـcurl: /sama و/academyi و/abdelrahman-bayomyi كلهم 404)،
+       فرجعنا لصيغة ?t=slug اللي شغالة. لو اتضاف rewrite في vercel.json رجّع القيمة true. */
+    window.MZ_PATHS = false;
     var pathSlug=null;
     if(window.MZ_PATHS){
       var seg=location.pathname.replace(/^\/+|\/+$/g,'');
@@ -59,7 +64,7 @@
   window.MZ_TENANT = slug || null;
 window.mzTeacherUrl = function(sl){ return window.MZ_PATHS ? location.origin + '/' + sl : location.origin + location.pathname + '?t=' + sl; };
 window.mzHomeUrl = function(){ return window.MZ_PATHS ? '/' : location.pathname; };
-if(!window.MZ_TENANT){ try{ document.documentElement.classList.add('mz-no-tenant'); var s=document.createElement('style'); s.textContent='html.mz-no-tenant #heroPhotoWrap,html.mz-no-tenant #teacherNameDisplay,html.mz-no-tenant #teacherNameEnDisplay{display:none!important}'; document.head.appendChild(s); }catch(e){} }
+if(!window.MZ_TENANT){ try{ document.documentElement.classList.add('mz-no-tenant'); var s=document.createElement('style'); s.textContent='html.mz-no-tenant:not(.mz-hero-on) #heroPhotoWrap,html.mz-no-tenant:not(.mz-hero-on) #teacherNameDisplay,html.mz-no-tenant:not(.mz-hero-on) #teacherNameEnDisplay{display:none!important}'; document.head.appendChild(s); }catch(e){} }
 })();
 </script>
 <script id="mz-net">
@@ -758,6 +763,10 @@ button{font-family:inherit;}
   border-radius:24px;padding:24px 24px 20px;border-top:3px solid var(--gold);position:relative;
   margin-bottom:24px;display:flex;flex-direction:column;gap:16px;
 }
+.vc-row{display:flex;gap:8px;}
+.vc-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;border-radius:14px;border:2px solid var(--line);background:var(--glass-bg);color:var(--ink);font-weight:800;font-size:.82rem;cursor:pointer;font-family:inherit;transition:var(--transition);}
+.vc-btn i{font-size:.85rem;}
+.vc-btn.active{background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;border-color:transparent;box-shadow:0 6px 16px color-mix(in srgb, var(--teal) 40%, transparent);}
 .control-row{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line);}
 .control-row:last-child{border-bottom:none;padding-bottom:0;}
 .control-label{font-weight:800;font-size:.86rem;color:var(--ink);display:flex;align-items:center;justify-content:space-between;}
@@ -2997,6 +3006,34 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 .sd-nav button:active{background:color-mix(in srgb,var(--teal) 18%,transparent);border-color:var(--teal)}
 .pa-nav{top:0;margin:0 0 10px;border-radius:0}
 </style>
+
+<style id="mz-perf-pass">
+/* ===== performance pass: the word list keeps its look, without the GPU cost ===== */
+.words-grid .word-card.glass{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  background:radial-gradient(120px 90px at 100% 0%, color-mix(in srgb, var(--card-accent) 12%, transparent), transparent 70%), var(--card)!important;
+  box-shadow:0 4px 10px rgba(44,34,48,.06)!important;
+  animation-duration:.16s!important;
+  transition:transform .12s ease-out!important;
+  content-visibility:auto;
+  contain-intrinsic-size:380px 210px;
+}
+.paragraph-card.glass{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  background:var(--card)!important;
+}
+/* the equalizer/sparkle inside every card ran forever: 747 running animations on a
+   249-word unit. Paused unless that card is the one playing. */
+.words-grid .word-card *{animation-play-state:paused!important;}
+.words-grid .word-card.playing *{animation-play-state:running!important;}
+@media (hover:none){
+  .words-grid .word-card:hover{transform:none!important;box-shadow:0 4px 10px rgba(44,34,48,.06)!important;}
+  .words-grid .word-card:active{transform:scale(.995)!important;}
+  .words-grid .word-card{transition:none!important;}
+}
+</style>
 </head>
 <body>
 <script id="mz-inapp-guard">
@@ -3300,6 +3337,13 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
     <div class="control-row">
       <div class="control-label"><span><i class="fa-solid fa-rotate"></i> عدد مرات التكرار</span></div>
       <div class="repeat-circles" id="repeatCircles"></div>
+    </div>
+    <div class="control-row" id="voiceRow">
+      <div class="control-label"><span><i class="fa-solid fa-microphone-lines"></i> Voice</span></div>
+      <div class="vc-row" id="voiceBtns">
+        <button type="button" class="vc-btn" data-v="classic" onclick="setVoiceMode('classic')"><i class="fa-solid fa-volume-high"></i> Classic Voice</button>
+        <button type="button" class="vc-btn active" data-v="natural" onclick="setVoiceMode('natural')"><i class="fa-solid fa-microphone-lines"></i> Natural Voice</button>
+      </div>
     </div>
     <div class="control-row">
       <div class="control-label" style="justify-content:flex-start;gap:8px;"><span><i class="fa-solid fa-hand-pointer"></i> طرق النطق</span></div>
@@ -7334,6 +7378,39 @@ function applyAdminKeyPref(){
   const d = appSettings && appSettings.home_extras;
   document.documentElement.classList.toggle('mz-hide-aqk', !!(d && typeof d === 'object' && d.hide_admin_key));
 }
+/* صورة الهيرو والاسم في صفحة بدون منصة: بتظهر بس لما فيه صورة حقيقية أو اسم حقيقي،
+   وغير كده بتتقفل لصفر — عشان الشريط الفاضي مايرجعش */
+window.mzBigPhoto = function(u){
+  try{
+    u = String(u || '');
+    if(u.indexOf('googleusercontent.com') > -1) u = u.replace(/=s\d+(-c)?$/, '=s400-c');
+    return u;
+  }catch(e){ return u; }
+};
+window.mzHeroSync = function(){
+  try{
+    var photo = document.getElementById('heroPhoto'); if(!photo) return;
+    /* صورة الهيرو هي صورة المنصة المحفوظة — مش صورة جوجل. صورة جوجل مكانها بطاقة الحساب بس */
+    var src = (appSettings && appSettings.avatar_url) || '';
+    var im = photo.querySelector('img');
+    if(src && (!im || String(im.dataset.orig || im.getAttribute('src') || '') !== src)){
+      photo.innerHTML = '<img class="mz-raw" data-orig="' + src + '" src="' + src + '" alt="">';
+      try{ mzHeroCutout(photo.querySelector('img')); }catch(e){}
+      im = photo.querySelector('img');
+    }
+    var root = document.documentElement;
+    var apply = function(){
+      var okP = !!(im && im.complete && im.naturalWidth > 0);
+      /* الصورة والاسم بيتفتحوا مع بعض: مفيش اسم بلا صورة ومفيش شريط فاضي */
+      try{ root.classList.toggle('mz-hero-on', okP); }catch(e){}
+    };
+    if(im && !im.complete){
+      im.addEventListener('load', apply, { once: true });
+      im.addEventListener('error', apply, { once: true });
+    }
+    apply();
+  }catch(e){}
+};
 function applySettingsToUI(){
   applyAdminKeyPref();
   try{ applyUnitTabsVisibility(); }catch(e){}
@@ -7361,14 +7438,16 @@ function applySettingsToUI(){
   // which is what caused the visible flash even when nothing changed.
   const currentImg = photo.querySelector('img');
   const currentSrc = currentImg ? (currentImg.dataset.orig || currentImg.getAttribute('src')) : null;
-  if(appSettings.avatar_url){
-    if(currentSrc !== appSettings.avatar_url){
-      photo.innerHTML = `<img class="mz-raw" data-orig="${appSettings.avatar_url}" src="${appSettings.avatar_url}" alt="">`;
+  var _heroSrc = appSettings.avatar_url || '';
+  if(_heroSrc){
+    if(currentSrc !== _heroSrc){
+      photo.innerHTML = `<img class="mz-raw" data-orig="${_heroSrc}" src="${_heroSrc}" alt="">`;
       mzHeroCutout(photo.querySelector('img'));
     }
   } else if(currentImg || !photo.querySelector('.fa-graduation-cap')){
     photo.innerHTML = '<i class="fa-solid fa-graduation-cap"></i>';
   }
+  try{ window.mzHeroSync(); }catch(e){}
 
   // Optional hero decorations — hidden individually via admin toggles.
   const heroWrap = document.getElementById('heroPhotoWrap');
@@ -7916,6 +7995,9 @@ async function selectUnit(unit, cardEl){
   mzSpinWatch(gridEl, 'mzRetryUnit()', 6000);
   const items = await fetchWords(unit.id);
   currentWordsList = items.filter(w => (w.item_type || 'word') === 'word');
+  try{ if(window.MZ_WORD_BANK) window.MZ_WORD_BANK.load(); }catch(e){}
+  try{ if(window.MZ_WORD_BANK && currentWordsList) window.MZ_WORD_BANK.prefetch(currentWordsList.map(function(w){ return w.word_en; })); }catch(e){}
+  try{ renderVoiceBtns(); }catch(e){}
   gridEl.innerHTML = '';
   if(!items.length){
     gridEl.innerHTML = mzWordsFail[unit.id]
@@ -7955,7 +8037,7 @@ async function selectUnit(unit, cardEl){
     }
     const el = document.createElement('div');
     el.className = 'word-card glass';
-    el.style.animationDelay = (idx * 0.04) + 's';
+    el.style.animationDelay = (Math.min(idx, 10) * 0.02) + 's';   /* perf: was idx*0.04 -> 11s cascade on a 249-word unit */
     const [accent, accentDeep] = WORD_CARD_ACCENTS[wordCardIdx % WORD_CARD_ACCENTS.length];
     wordCardIdx++;
     el.style.setProperty('--card-accent', accent);
@@ -8304,16 +8386,67 @@ function renderRepeatCircles(){
   });
 }
 
-function speakEnglish(text, times, rateOverride){
+/* The two voices her old site had, with the same labels, the same storage key
+   and the same meaning: classic = the device voice, natural = the recorded word
+   from the shared bank. */
+var voiceMode = 'natural';
+try{ if(localStorage.getItem('mz_voice_mode') === 'classic') voiceMode = 'classic'; }catch(_){}
+function renderVoiceBtns(){
+  try{
+    document.querySelectorAll('#voiceBtns .vc-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.v === voiceMode); });
+  }catch(_){}
+}
+function setVoiceMode(m){
+  voiceMode = (m === 'classic') ? 'classic' : 'natural';
+  try{ localStorage.setItem('mz_voice_mode', voiceMode); }catch(_){}
+  try{ stopPlayback(); }catch(_){}
+  renderVoiceBtns();
+  if(voiceMode === 'natural'){ try{ if(window.MZ_WORD_BANK) window.MZ_WORD_BANK.load(); }catch(_){} }
+}
+window.setVoiceMode = setVoiceMode;
+window.renderVoiceBtns = renderVoiceBtns;
+function sayDevice(text, n, rate){
   try{
     window.speechSynthesis.cancel();
-    const n = times || repeatCount;
     for(let i=0;i<n;i++){
       const u = new SpeechSynthesisUtterance(text);
       u.lang = mzTtsLang();
-      u.rate = rateOverride || ttsSpeed;
+      u.rate = rate;
       window.speechSynthesis.speak(u);
     }
+  }catch(e){ console.error(e); }
+}
+/* Touch starts the download before the click: by the time the tap is read, the
+   word's file is already in memory. */
+try{
+  if(!window.__mzBankPrime){
+    window.__mzBankPrime = 1;
+    var mzBankPrime = function(ev){
+      try{
+        if(typeof voiceMode !== 'undefined' && voiceMode === 'classic') return;
+        var t = ev.target, el = (t && t.closest) ? t.closest('.word-card') : null;
+        if(!el) return;
+        var w = el.querySelector('.word-en'), txt = w ? w.textContent : '';
+        if(txt && window.MZ_WORD_BANK) window.MZ_WORD_BANK.prime(txt);
+      }catch(e){}
+    };
+    document.addEventListener('pointerdown', mzBankPrime, true);
+    document.addEventListener('touchstart', mzBankPrime, true);
+  }
+}catch(e){}
+function speakEnglish(text, times, rateOverride){
+  try{
+    const n = times || repeatCount;
+    const rate = rateOverride || ttsSpeed;
+    /* Natural Voice: the chosen word's recorded file if it exists, otherwise the
+       device voice in that same moment. Classic Voice: the device voice, as on her
+       old site. Non-English tenants keep the device voice; the bank is English. */
+    const natural = (voiceMode !== 'classic') && !(typeof mzNonEng === 'function' && mzNonEng());
+    const bank = natural ? window.MZ_WORD_BANK : null;
+    const rec = bank ? bank.lookup(text) : null;
+    if (rec) { window.speechSynthesis.cancel(); bank.play(rec, n, rate, function(){ sayDevice(text, n, rate); }); return; }
+    if (bank) bank.load();
+    sayDevice(text, n, rate);
   }catch(e){ console.error(e); }
 }
 
@@ -28386,7 +28519,17 @@ async function mzGoogleLogin(){
   var r = await _supabase.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: redirectTo, queryParams:{ prompt:'select_account' } } });
   if(r && r.error){ try{ localStorage.removeItem('mz_oauth_pending'); }catch(e){} if(window.mzCoverOff) mzCoverOff(); showToast('❌ تعذّر فتح جوجل — جرّب تاني'); }
 }
+function mzCommitIdentity(){
+  try{
+    var p = window.MZ_PENDING_ID || {};
+    ['mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name','mz_tenant'].forEach(function(k){ localStorage.removeItem(k); });
+    isAdminUnlocked = false; adminAccessLevel = null; adminToken = null;
+    if(p.email) localStorage.setItem('mz_teacher_email', p.email);
+    if(p.name) localStorage.setItem('mz_teacher_name', p.name); else localStorage.removeItem('mz_teacher_name');
+  }catch(e){}
+}
 function mzEnterAsTeacher(row){
+  mzCommitIdentity();
   window.__mzGoing = true;
   try{ sessionStorage.setItem('mz_entering','1'); document.documentElement.classList.add('mz-cover-on','mz-cover-fade'); }catch(e){}
   try{ var _em = window.MZ_PENDING_EMAIL || (row && row.email) || ''; if(_em) localStorage.setItem('mz_teacher_email', _em); }catch(e){}
@@ -28441,7 +28584,9 @@ function mzRegPreview(){
 async function mzAfterOAuth(){
   var pending = null;
   try{ pending = localStorage.getItem('mz_oauth_pending'); }catch(e){}
-  if(!pending) return;
+  /* العلامة المحفوظة لوحدها مش دليل — بتتمسح قبل التحميل. بنعتمد كمان على الرابط وإشارة أول السكربت */
+  var _retFromGoogle = /(^|[#&?])(access_token|code)=/.test(String(location.hash || '') + String(location.search || ''));
+  if(!pending && !_retFromGoogle && !window.MZ_OAUTH_RETURN) return;
   /* الرجوع من جوجل: الجلسة بتتحل بعد لحظة من تحميل الصفحة، فبنستنى بدل ما نرجع
      فاضي ونسيب الحساب القديم شغال زي ما هو (ده اللي كان بيخلي الاسم ما يتغيّرش) */
   var s = null;
@@ -28452,37 +28597,35 @@ async function mzAfterOAuth(){
   }
   if(!s || !s.data || !s.data.session) return;
   try{ localStorage.removeItem('mz_oauth_pending'); }catch(e){}
+  window.MZ_OAUTH_RETURN = false;
+  try{ window.mzSbCapture(s.data.session); }catch(e){}
   var _u = s.data.session.user || {};
   var email = _u.email || '';
-  /* اللي دخل دلوقتي هو صاحب الجلسة: أثر الحساب القديم يتمسح قبل أي حاجة */
-  try{
-    ['mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name','mz_owner_device'].forEach(function(k){ localStorage.removeItem(k); });
-    isAdminUnlocked = false; adminAccessLevel = null; adminToken = null;
-    if(email) localStorage.setItem('mz_teacher_email', email);
-    var _md = _u.user_metadata || {};
-    var _nm = _md.name || _md.full_name || '';
-    var _ph = _md.avatar_url || _md.picture || '';
-    if(_nm) localStorage.setItem('mz_teacher_name', _nm); else localStorage.removeItem('mz_teacher_name');
-    /* هوية واجهة المالك كانت بتتقرا من الجهاز — بقت تاخد اسم وصورة الحساب اللي دخل */
-    if(_nm) localStorage.setItem('mz_owner_name', _nm); else localStorage.removeItem('mz_owner_name');
-    if(_ph) localStorage.setItem('mz_owner_photo', _ph); else localStorage.removeItem('mz_owner_photo');
-  }catch(e){}
+  /* لا نمسح جلسة الحساب القديم هنا: لسه منعرفش الحساب الجديد هيتقبل ولا لأ (مغلق/موقوف/جديد).
+     نحفظ هويته مؤقتًا، وتتطبّق بس عند نجاح الدخول (mzCommitIdentity) */
+  var _md = _u.user_metadata || {};
+  window.MZ_PENDING_ID = { email: email, name: _md.name || _md.full_name || '', photo: _md.avatar_url || _md.picture || '' };
   window.MZ_PENDING_EMAIL = email;
 
   /* لو الجيميل ده يخص الإدارة العليا: لازم كلمة سر تأكيد قبل أي حاجة */
   var c = await _supabase.rpc('owner_check');
   if(!c.error && c.data === true){
+    try{ var _pi = window.MZ_PENDING_ID || {}; if(_pi.name) localStorage.setItem('mz_owner_name', _pi.name); else localStorage.removeItem('mz_owner_name'); if(_pi.photo){ try{ localStorage.setItem('mz_owner_gphoto', _pi.photo); }catch(e){} if(!localStorage.getItem('mz_owner_photo')) localStorage.setItem('mz_owner_photo', _pi.photo); } }catch(e){}
     var dev = null; try{ dev = localStorage.getItem('mz_owner_device'); }catch(e){}
     if(dev){
       var tr = await _supabase.rpc('owner_login_trusted', { p_device: dev });
       var trow = tr && tr.data && (Array.isArray(tr.data) ? tr.data[0] : tr.data);
       if(trow && trow.status === 'ok'){
         window.mzOwnerTokSet(trow.token);
+        /* اللوحة تفتح الأول وبعدين الخروج من جلسة جوجل — مش العكس، عشان مايفضلش على الصفحة الرئيسية */
+        try{ mzoOpen(); }catch(e){}
         try{ await _supabase.auth.signOut(); }catch(e){}
-        mzoOpen(); return;
+        return;
       }
       try{ localStorage.removeItem('mz_owner_device'); }catch(e){}
     }
+    /* جلسة مالك شغالة على الجهاز أصلاً: ندخل اللوحة على طول بدل ما نطلب الباسورد تاني */
+    try{ if(window.mzoTok && window.mzoTok()){ mzoOpen(); return; } }catch(e){}
     window.__mzKeepCover = false; /* إصلاح: الغطاء كان بيفضل شغال للأبد وبيمنع المالك يكتب الباسورد */
     openAdmin();
     mzShowOnly('mzOwnerPassBox');
@@ -28504,7 +28647,16 @@ async function mzTeacherFlow(email){
   var row = Array.isArray(r.data) ? r.data[0] : r.data;
   if(row && row.status === 'ok'){ mzEnterAsTeacher(row); return; }
   if(row && row.status === 'suspended'){ showToast('⛔ الحساب موقوف — تواصل مع الإدارة', 6000); await _supabase.auth.signOut(); return; }
-  if(row && row.status === 'closed'){ showToast('🔒 التسجيل مغلق حاليًا — تواصل مع الإدارة لإضافة جيميلك', 7000); await _supabase.auth.signOut(); return; }
+  if(row && row.status === 'closed'){
+    /* جيميل مش مسجل على أي منصة: ما يورّثش اسم وصورة ومنصة اللي قبله */
+    try{
+      ['mz_teacher_name','mz_teacher_email','mz_owner_name','mz_owner_gphoto','mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name'].forEach(function(k){ localStorage.removeItem(k); });
+      isAdminUnlocked = false; adminAccessLevel = null; adminToken = null;
+    }catch(e){}
+    showToast('🔒 الجيميل ده مش مسجل على أي منصة — تواصل مع الإدارة لإضافته', 7000);
+    await _supabase.auth.signOut();
+    return;
+  }
   /* أول مرة: نفتح نموذج التسجيل */
   window.__mzKeepCover = true;
   openAdmin();
@@ -28599,7 +28751,7 @@ function mzoOpen(){
 function mzoApplyHero(){
   try{
     var ph=document.getElementById('mzoPhoto'), nm=document.getElementById('mzoName');
-    var img=localStorage.getItem('mz_owner_photo'), name=localStorage.getItem('mz_owner_name');
+    var img=localStorage.getItem('mz_owner_photo')||localStorage.getItem('mz_owner_gphoto'), name=localStorage.getItem('mz_owner_name');
     if(ph){ ph.innerHTML = img ? '<img alt="" src="'+img+'">' : '👑'; }
     if(nm){ nm.textContent = name || 'المالك'; }
   }catch(e){}
@@ -29273,7 +29425,14 @@ window.addEventListener('load', function(){ setTimeout(tmShowTab, 1500); });
 <script>
 /* ===== حساب المدرس: صف في ☰ + الضغط على صورته → بطاقة الحساب + تسجيل الخروج ===== */
 function mzAcctIsTeacher(){
-  try{ return !!(isAdminUnlocked && adminToken && adminAccessLevel === 'master' && window.MZ_TENANT && !window.mzOwnerView()); }catch(e){ return false; }
+  try{
+    if(isAdminUnlocked && adminToken && adminAccessLevel === 'master' && window.MZ_TENANT && !window.mzOwnerView()) return true;
+    /* مدرس داخل بجوجل: مفيش توكن إدارة، فالجلسة نفسها هي الدليل. استثناء عرض المالك زي ما هو */
+    if(window.MZ_SB_USER && window.MZ_SB_USER.email && !window.mzOwnerView()) return true;
+    var _se = ''; try{ _se = localStorage.getItem('mz_teacher_email') || ''; }catch(e){}
+    if(_se && window.MZ_SB_USER && window.MZ_SB_USER.email && _se.toLowerCase() === String(window.MZ_SB_USER.email).toLowerCase() && !window.mzOwnerView()) return true;
+    return false;
+  }catch(e){ return false; }
 }
 function mzAcctEmail(){ try{ return localStorage.getItem('mz_teacher_email') || ''; }catch(e){ return ''; } }
 function mzAcctName(){ try{ var a = localStorage.getItem('mz_teacher_name'); if(a) return a; var n = appSettings && appSettings.teacher_name; return (n && n !== 'المدرس') ? n : 'حسابي'; }catch(e){ return 'حسابي'; } }
@@ -29290,11 +29449,13 @@ function mzAcctSync(){
 }
 function mzAcctOpen(){
   try{ localStorage.setItem('mz_teacher_seen','1'); }catch(e){}
-  if(!mzAcctIsTeacher()){ try{ if(!(typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken)) return; }catch(e){ return; } }
+  if(!mzAcctIsTeacher()){ try{ if(!((window.MZ_SB_USER && window.MZ_SB_USER.email) || (window.mzoTok && window.mzoTok()) || localStorage.getItem('mz_admin_token') || (typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken))) return; }catch(e){ return; } }
   try{ closeQuickMenu(); }catch(e){}
   var old = document.getElementById('mzAcctSheet'); if(old) old.remove();
   var av = ''; try{ av = (appSettings && appSettings.avatar_url) || ''; }catch(e){}
   var em = mzAcctEmail();
+  /* الحساب اللي داخل بجوجل: الاسم والإيميل والصورة من جلسته الحقيقية، مش من كاش المدرس */
+  try{ var _su = window.MZ_SB_USER; if(_su && _su.email){ em = _su.email; if(_su.photo && !av) av = _su.photo; } }catch(e){}
   var o = document.createElement('div'); o.id = 'mzAcctSheet'; o.dir = 'rtl';
   o.style.cssText = 'position:fixed;inset:0;z-index:99995;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,28,.55);backdrop-filter:blur(5px);font-family:Cairo,sans-serif;';
   o.onclick = function(e){ if(e.target === o) o.remove(); };
@@ -29312,13 +29473,14 @@ function mzAcctOpen(){
   document.getElementById('mzAcctOut').onclick = mzTeacherLogout;
 }
 async function mzTeacherLogout(){
-  if(!confirm('تسجيل الخروج من حسابك؟\nهتحتاج تدخل بجوجل تاني عشان ترجع للوحة الإدارة.')) return;
+  /* التأكيد بقى جوه البطاقة نفسها — مش محتاجين نافذة المتصفح */
   var b = document.getElementById('mzAcctOut'); if(b){ b.disabled = true; b.textContent = '...'; }
   try{
     await Promise.race([ _supabase.rpc('log_admin_activity', { p_token: adminToken, p_action: 'logout', p_details: 'سجّل خروج من الحساب' }), new Promise(function(r){ setTimeout(r, 1500); }) ]);
   }catch(e){}
   try{
-    ['mz_admin_token', 'mz_admin_device', 'mz_tenant', 'mz_admin_tenant', 'mz_admin_name', 'mz_teacher_email', 'mz_teacher_name', 'mz_owner_name', 'mz_owner_photo', 'mz_oauth_pending'].forEach(function(k){ localStorage.removeItem(k); });
+    ['mz_admin_token', 'mz_admin_device', 'mz_tenant', 'mz_admin_tenant', 'mz_admin_name', 'mz_teacher_email', 'mz_teacher_name', 'mz_owner_name', 'mz_owner_photo', 'mz_oauth_pending', 'mz_owner_token'].forEach(function(k){ localStorage.removeItem(k); });
+    try{ if(window.mzOwnerTokClear) window.mzOwnerTokClear(); }catch(e){}
     sessionStorage.removeItem('mz_owner_return'); sessionStorage.removeItem('mz_owner_open'); localStorage.removeItem('mz_owner_return');
   }catch(e){}
   try{ isAdminUnlocked = false; adminAccessLevel = null; adminToken = null; stopAdminAlerts(); }catch(e){}
@@ -29427,6 +29589,38 @@ window.addEventListener('load', function(){ setTimeout(mzTopBarSync, 1600); setI
 <script>
 /* لا يوجد بار إضافي: صورة المدرس في البار البنفسجي هي اللي بتفتح بطاقة الحساب */
 var __MZ_ALLOW_ANY_ADMIN = true;
+/* حساب جوجل اللي على الجهاز، من جلسة Supabase الحقيقية — مصدر واحد للاسم والإيميل والصورة */
+window.MZ_SB_USER = window.MZ_SB_USER || null;
+window.mzSbCapture = function(se){
+  try{
+    var u = se && se.user; if(!u) return null;
+    var md = u.user_metadata || {};
+    window.MZ_SB_USER = { email: u.email || '', name: md.name || md.full_name || md.user_name || '', photo: md.avatar_url || md.picture || '' };
+    try{ window.mzHeroSync(); }catch(e){}
+    return window.MZ_SB_USER;
+  }catch(e){ return null; }
+};
+(function(){
+  try{
+    _supabase.auth.getSession().then(function(r){ window.mzSbCapture(r && r.data && r.data.session); }).catch(function(){});
+    _supabase.auth.onAuthStateChange(function(ev, se){
+      if(se) window.mzSbCapture(se);
+      if(ev === 'SIGNED_OUT'){ window.MZ_SB_USER = null; }
+    });
+  }catch(e){}
+})();
+/* مين يستاهل بطاقة الحساب: أدمن، أو حساب جوجل داخل، أو مدرس. الطالب ليه تقدّمي، والزائر ليه جوجل */
+window.mzAvRoute = function(){
+  try{ if(isAdminUnlocked && adminToken) return 'sheet'; }catch(e){}
+  /* المالك/الملك: جلسة مالك محفوظة أو توكن إدارة محفوظ — البطاقة هي اللي تفتح، مش رسالة انتظار */
+  try{ if(window.mzoTok && window.mzoTok()) return 'sheet'; }catch(e){}
+  try{ if(localStorage.getItem('mz_admin_token')) return 'sheet'; }catch(e){}
+  try{ if(window.MZ_SB_USER && window.MZ_SB_USER.email) return 'sheet'; }catch(e){}
+  try{ if(typeof mzAcctIsTeacher === 'function' && mzAcctIsTeacher()) return 'sheet'; }catch(e){}
+  try{ if(typeof myStudent !== 'undefined' && myStudent) return 'student'; }catch(e){}
+  try{ if(localStorage.getItem('mz_student_phone')) return 'student'; }catch(e){}
+  return 'google';
+};
 function mzTopBarSync(){
   var bar = document.getElementById('mzTopBar'); if(bar) bar.remove();
   document.documentElement.classList.remove('mz-tbar');
@@ -29441,6 +29635,26 @@ function mzTopBarSync(){
       stopAv();
       try{ localStorage.setItem('mz_teacher_seen','1'); }catch(x){}
       try{ mzAcctOpen(); }catch(x){}
+      return;
+    }
+    var route = 'google';
+    try{ route = (window.mzAvRoute ? window.mzAvRoute() : 'google'); }catch(x){}
+    if(route === 'sheet'){
+      stopAv();
+      try{ localStorage.setItem('mz_teacher_seen','1'); }catch(x){}
+      var openSheet = function(){ try{ mzAcctOpen(); }catch(x){} };
+      if(window.MZ_SB_USER && window.MZ_SB_USER.email){ openSheet(); return; }
+      /* جلسة جوجل لسه ما اتقريتش: نقراها ونفتح البطاقة، ومش بنروح لجوجل هنا أبدًا */
+      try{
+        _supabase.auth.getSession().then(function(r){ window.mzSbCapture(r && r.data && r.data.session); openSheet(); }).catch(openSheet);
+      }catch(x){ openSheet(); }
+      return;
+    }
+    var _st = null, _dv = null, _ad = null; try{ _st = localStorage.getItem('mz_admin_token'); _dv = localStorage.getItem('mz_admin_device'); _ad = localStorage.getItem('mz_admin_tenant'); }catch(x){}
+    if(_st && (_dv === 'master' || _dv === 'team')){
+      /* فيه جلسة إدارة محفوظة: يا إما لسه بتتحقق، يا إما إنت على منصة مدرس تاني. في الحالتين مش هنفتح اختيار جوجل */
+      stopAv();
+      try{ showToast(window.MZ_ADMIN_FOREIGN ? ('جلستك على منصة «' + (_ad || '') + '» — افتح رابطك الرئيسي') : 'بنتحقق من جلستك… جرّب بعد ثانيتين', 3500); }catch(x){}
       return;
     }
     var hasStu = false; try{ hasStu = !!(typeof myStudent !== 'undefined' && myStudent); }catch(x){}
@@ -29465,11 +29679,13 @@ function mzTopBarSync(){
 /* بطاقة الحساب */
 function mzAcctOpen(){
   try{ localStorage.setItem('mz_teacher_seen','1'); }catch(e){}
-  if(!mzAcctIsTeacher()){ try{ if(!(typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken)) return; }catch(e){ return; } }
+  if(!mzAcctIsTeacher()){ try{ if(!((window.MZ_SB_USER && window.MZ_SB_USER.email) || (window.mzoTok && window.mzoTok()) || localStorage.getItem('mz_admin_token') || (typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken))) return; }catch(e){ return; } }
   try{ closeQuickMenu(); }catch(e){}
   var old = document.getElementById('mzAcctSheet'); if(old) old.remove();
   var av = ''; try{ av = (appSettings && appSettings.avatar_url) || ''; }catch(e){}
   var em = mzAcctEmail();
+  /* الحساب اللي داخل بجوجل: الاسم والإيميل والصورة من جلسته الحقيقية، مش من كاش المدرس */
+  try{ var _su = window.MZ_SB_USER; if(_su && _su.email){ em = _su.email; if(_su.photo && !av) av = _su.photo; } }catch(e){}
   var o = document.createElement('div'); o.id = 'mzAcctSheet'; o.dir = 'rtl';
   o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'حسابي');
   o.style.cssText = 'position:fixed;inset:0;z-index:99995;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,28,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);font-family:Cairo,sans-serif;';
@@ -29479,7 +29695,7 @@ function mzAcctOpen(){
   document.addEventListener('keydown', esc);
   o.innerHTML = '<div class="as-card"><div class="as-grip"></div>'
     + '<div class="as-head">' + (av ? '<img class="as-av" alt="" src="' + escapeHtml(av) + '">' : '<div class="as-av"><i class="fa-solid fa-user-tie"></i></div>')
-    + '<div style="min-width:0"><div class="as-n">' + escapeHtml(mzAcctName()) + '</div>'
+    + '<div style="min-width:0"><div class="as-n">' + escapeHtml((window.MZ_SB_USER && window.MZ_SB_USER.name) || mzAcctName()) + '</div>'
     + '<div class="as-m">' + escapeHtml(em || 'سيظهر البريد بعد تسجيل الدخول بـ Google') + '</div>'
     + '<span class="as-role"><i class="fa-solid fa-circle-check"></i>مدرس · مدير المنصة</span></div></div>'
     + '<div class="as-link"><small>رابط الطلاب</small><div class="as-url"><span>' + escapeHtml(mzStudentLink()) + '</span>'
@@ -34806,19 +35022,38 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
   /* ---- recorded pronunciation: a real mp3 when the teacher has uploaded one,
      the device voice when there is none. The table may not exist yet; that is
      not an error, the story just keeps the device voice. ---- */
-  var AUDIO = {}, audioLoaded = false;
+  var AUDIO = {}, audioLoaded = false, audioDone = false;
+  function audioMerge(rows) {
+    (rows || []).forEach(function (x) {
+      var k = x && (x.text_key || '');
+      if (k && x.audio_url) AUDIO[String(k).trim().toLowerCase()] = x.audio_url;
+    });
+  }
+  /* One shared bank row per word for every teacher. The API answers at most
+     1000 rows per request, so walk it in pages, ordered so paging is stable. */
   function loadAudio() {
     if (audioLoaded) return; audioLoaded = true;
-    try {
-      /* the real table: (teacher_id, lang, text_key, audio_url, source, voice_id).
-         RLS already limits it to this teacher through the x-tenant header. */
-      _supabase.from('word_audio').select('text_key,audio_url,lang').eq('lang', 'en').limit(5000).then(function (r) {
-        ((r && r.data) || []).forEach(function (x) {
-          var k = x && (x.text_key || '');
-          if (k && x.audio_url) AUDIO[String(k).trim().toLowerCase()] = x.audio_url;
-        });
-      }).catch(function () {});
-    } catch (e) {}
+    var PAGE = 1000, BATCH = 4, MAXP = 12;
+    function fetchPage(i) {
+      return _supabase.from('word_audio').select('text_key,audio_url,lang').eq('lang', 'en').order('text_key').range(i * PAGE, i * PAGE + PAGE - 1).then(function (r) {
+        var rows = (r && r.data) || [];
+        audioMerge(rows);
+        return rows.length;
+      });
+    }
+    function batch(start) {
+      try {
+        var jobs = [], i;
+        for (i = 0; i < BATCH && start + i < MAXP; i++) jobs.push(fetchPage(start + i));
+        Promise.all(jobs).then(function (sizes) {
+          var full = 0;
+          for (var j = 0; j < sizes.length; j++) if (sizes[j] === PAGE) full++;
+          if (full === sizes.length && start + BATCH < MAXP) batch(start + BATCH);
+          else audioDone = true;
+        }).catch(function () { audioDone = true; });
+      } catch (e) { audioDone = true; }
+    }
+    batch(0);
   }
   function playAudio(url, onend) {
     try {
@@ -34829,6 +35064,109 @@ html[dir="ltr"] .mzst-bars i.on::after{transform-origin:left}
       setTimeout(fin, 6000);
     } catch (e) { if (onend) onend(); }
   }
+  /* Plays a recorded word from the shared bank. The slow and repeat buttons are
+     honoured: rate becomes playbackRate (pitch kept), n repeats it. If the sound
+     has not started within one second, onSlow speaks it with the device voice in
+     that same moment, the way her old site did, so nobody waits in silence. */
+  var bankAudio = null;
+  function playBank(url, n, rate, onSlow) {
+    try {
+      if (bankAudio) { try { bankAudio.pause(); } catch (e) {} bankAudio = null; }
+      var left = Math.max(1, n || 1), started = false;
+      function stopIt() {
+        try { if (bankAudio) { bankAudio.pause(); try { bankAudio.removeAttribute('src'); bankAudio.load(); } catch (e) {} bankAudio = null; } } catch (e) {}
+      }
+      function slowDown() {
+        if (started) return;
+        started = true; left = 0;
+        stopIt();
+        if (onSlow) { try { onSlow(); } catch (e) {} }
+      }
+      var guard = setTimeout(slowDown, 1000);
+      function go() {
+        if (left <= 0) return;
+        left--;
+        var a = new Audio(url); bankAudio = a;
+        try {
+          a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true;
+          a.playbackRate = Math.max(0.5, Math.min(1.5, rate || 1));
+        } catch (e) {}
+        a.onplaying = function () { started = true; try { clearTimeout(guard); } catch (e) {} };
+        a.onended = function () { go(); };
+        a.onerror = function () { left = 0; slowDown(); };
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () { left = 0; slowDown(); });
+      }
+      go();
+    } catch (e) {}
+  }
+  /* The app script lives in its own block, so it speaks through this facade. */
+  var BLOBS = {}, BLOB_ORDER = [], BLOB_MAX = 400, BLOB_BUSY = {}, PREF_Q = [], PREF_RUN = 0, PREF_KEYS = null, PREF_WAIT = false;
+  function bankKey(text) { return String(text == null ? '' : text).trim().toLowerCase(); }
+  function blobDrop(k) { try { var u = BLOBS[k]; if (u) { delete BLOBS[k]; try { URL.revokeObjectURL(u); } catch (e) {} } } catch (e) {} }
+  function blobPut(k, blob) {
+    try {
+      if (BLOBS[k]) return;
+      while (BLOB_ORDER.length >= BLOB_MAX) { var old = BLOB_ORDER.shift(); if (old !== k) blobDrop(old); }
+      BLOBS[k] = URL.createObjectURL(blob);
+      BLOB_ORDER.push(k);
+    } catch (e) {}
+  }
+  /* Download one word's file into memory, three at a time, so a tap plays from
+     the device instead of waiting for the network. */
+  function grab(k, url) {
+    if (!k || !url || BLOBS[k] || BLOB_BUSY[k]) return;
+    BLOB_BUSY[k] = 1; PREF_RUN++;
+    var done = function () { delete BLOB_BUSY[k]; PREF_RUN--; pump(); };
+    try {
+      fetch(url, { cache: 'force-cache' }).then(function (r) { return r && r.ok ? r.blob() : null; })
+        .then(function (b) { if (b) blobPut(k, b); }).catch(function () {}).then(done);
+    } catch (e) { done(); }
+  }
+  function pump() {
+    while (PREF_RUN < 3 && PREF_Q.length) {
+      var j = PREF_Q.shift();
+      if (!j || BLOBS[j.k] || BLOB_BUSY[j.k]) continue;
+      grab(j.k, j.url);
+    }
+  }
+  function prefetchKeys(keys) {
+    try {
+      PREF_KEYS = keys || [];
+      if (!audioDone) {
+        if (!PREF_WAIT) {
+          PREF_WAIT = true;
+          var t = setInterval(function () { if (audioDone) { clearInterval(t); PREF_WAIT = false; if (PREF_KEYS) prefetchKeys(PREF_KEYS); } }, 200);
+        }
+        return;
+      }
+      PREF_Q = [];
+      for (var i = 0; i < PREF_KEYS.length; i++) {
+        var k = bankKey(PREF_KEYS[i]), url = AUDIO[k];
+        if (k && url && !BLOBS[k] && !BLOB_BUSY[k]) PREF_Q.push({ k: k, url: url });
+      }
+      pump();
+    } catch (e) {}
+  }
+  function primeOne(text) {
+    try {
+      var k = bankKey(text), url = AUDIO[k];
+      if (!k || !url || BLOBS[k] || BLOB_BUSY[k]) return;
+      PREF_Q.unshift({ k: k, url: url });
+      pump();
+    } catch (e) {}
+  }
+  try {
+    window.MZ_WORD_BANK = {
+      load: loadAudio,
+      lookup: function (text) { var k = bankKey(text); return BLOBS[k] || AUDIO[k] || null; },
+      play: function (url, n, rate, onSlow) { playBank(url, n, rate, onSlow); },
+      prefetch: prefetchKeys,
+      prime: primeOne,
+      cached: function () { return Object.keys(BLOBS).length; },
+      ready: function () { return audioDone; }
+    };
+  } catch (e) {}
   function say(text, onend) {
     try {
       var rec = AUDIO[String(text || '').trim().toLowerCase()];
@@ -37674,5 +38012,547 @@ html.mz-shell-lock body{position:fixed;left:0;right:0;width:100%;}
 })();
 
 </script>
+<!-- ============================================================================
+     Bioumyi-X — STUDENT GMAIL SIGN-IN (one block, paste immediately before </body>)
+     Adds: a Gmail card in front of the existing gate, the Google name prefilled
+     into the existing name field, and the Google account bound to the phone the
+     existing student_register already writes.
+     Touches nothing else: the name+phone path, the stage picker, the receipt
+     upload, the waiting list, the admin panel and the teacher login all stay
+     exactly as they are.
+     ============================================================================ -->
+<style id="mzgCss">
+.mzg-gcard{text-align:center;}
+.mzg-logo{width:74px;height:74px;border-radius:50%;margin:2px auto 14px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:linear-gradient(135deg,var(--primary,#C2577A),#9c3f5e);color:#fff;font-size:1.6rem;
+  box-shadow:0 12px 30px rgba(0,0,0,.18);}
+.mzg-logo img{width:100%;height:100%;object-fit:cover;}
+.mzg-title{font-size:1.22rem;font-weight:900;line-height:1.6;margin-bottom:6px;}
+.mzg-title b{color:var(--primary,#C2577A);}
+.mzg-sub{font-size:.84rem;font-weight:700;color:var(--ink-soft,#8B8073);line-height:1.9;margin-bottom:18px;}
+.mzg-google{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:15px;border-radius:16px;cursor:pointer;
+  border:2px solid #e6e1dd;background:#fff;color:#332B24;font-family:inherit;font-size:.98rem;font-weight:800;transition:.2s;
+  box-shadow:0 6px 18px rgba(0,0,0,.06);}
+.mzg-google:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.12);border-color:var(--primary,#C2577A);}
+.mzg-google:disabled{opacity:.6;cursor:wait;transform:none;}
+.mzg-google svg{width:20px;height:20px;flex:0 0 20px;}
+.mzg-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--ink-soft,#8B8073);font-size:.72rem;font-weight:800;}
+.mzg-or::before,.mzg-or::after{content:'';flex:1;height:1px;background:#e9e4e0;}
+.mzg-old{width:100%;padding:13px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:.86rem;font-weight:800;
+  color:var(--ink,#332B24);background:#f3efec;border:none;transition:.2s;}
+.mzg-old:hover{background:#eae4df;}
+.mzg-note{font-size:.7rem;font-weight:700;color:var(--ink-soft,#8B8073);line-height:1.85;margin-top:14px;}
+.mzg-err{display:none;margin-top:12px;padding:11px 13px;border-radius:13px;font-size:.8rem;font-weight:800;line-height:1.8;
+  color:#fff;background:linear-gradient(135deg,#c0392b,#96291d);text-align:right;}
+.mzg-err.show{display:block;}
+.mzg-who{display:flex;align-items:center;gap:9px;justify-content:center;margin:0 0 14px;padding:9px 12px;border-radius:13px;
+  background:#f7f3f0;font-size:.78rem;font-weight:800;color:#5c5148;direction:ltr;}
+.mzg-who i{color:#3FA65B;}
+.mzg-who b{font-weight:900;color:#332B24;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mzg-spin{width:16px;height:16px;border:3px solid rgba(0,0,0,.15);border-left-color:var(--primary,#C2577A);border-radius:50%;
+  animation:mzgSpin .8s linear infinite;display:inline-block;}
+@keyframes mzgSpin{to{transform:rotate(360deg)}}
+</style>
+<script id="mzgJs">
+(function(){
+  'use strict';
+  if(window.__mzgReady) return;
+  window.__mzgReady = true;
+
+  var S = { user:null, name:'', email:'', uid:'', skip:false, busy:false, done:false };
+  var SKIP_KEY = 'mzg_gmail_skip';          // per-tab, so a returning student is never nagged
+  var origPayment = null, origSubmit = null, origPending = null;
+
+  function $(id){ return document.getElementById(id); }
+  function log(){ try{ console.log.apply(console, ['[mzg]'].concat([].slice.call(arguments))); }catch(e){} }
+  function client(){ return (typeof _supabase !== 'undefined' && _supabase) ? _supabase : (window._supabase || null); }
+  function settings(){ return (typeof appSettings !== 'undefined' && appSettings) ? appSettings : {}; }
+  function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+  function isReturning(){
+    try{
+      if(localStorage.getItem('mz_student_phone')) return true;
+      if(sessionStorage.getItem(SKIP_KEY) === '1') return true;
+    }catch(e){}
+    return false;
+  }
+  function hasSession(){ return !!(S && S.uid); }
+
+  // ---------------------------------------------------------------- session
+  async function readSession(){
+    var c = client();
+    if(!c || !c.auth) return null;
+    try{
+      var r = await c.auth.getSession();
+      var u = r && r.data && r.data.session && r.data.session.user;
+      if(u) setUser(u);
+      return u || null;
+    }catch(e){ log('getSession', e); return null; }
+  }
+  function setUser(u){
+    if(!u){ S.user = null; S.uid = ''; S.name = ''; S.email = ''; return; }
+    S.user = u;
+    S.uid = u.id || '';
+    S.email = u.email || '';
+    var md = u.user_metadata || {};
+    S.name = String(md.full_name || md.name || '').trim();
+  }
+
+  // ------------------------------------------------------------- the card
+  function renderCard(){
+    var card = $('gateCard'), overlay = $('gateOverlay');
+    if(!card || !overlay) return;
+    var a = settings();
+    var teacher = a.teacher_name || 'المدرس';
+    var photo = a.avatar_url
+      ? '<div class="mzg-logo"><img src="' + esc(a.avatar_url) + '" alt=""></div>'
+      : '<div class="mzg-logo"><i class="fa-solid fa-graduation-cap"></i></div>';
+    card.innerHTML =
+      '<div class="mzg-gcard">' +
+        photo +
+        '<div class="mzg-title">أهلاً بيك مع <b>' + esc(teacher) + '</b> 🌸</div>' +
+        '<div class="mzg-sub">سجّل بحساب جوجل مرة واحدة، وبعدها بياناتك وإيصال التحويل في نفس الشاشة زي الأول.</div>' +
+        '<button type="button" class="mzg-google" id="mzgGoogle">' +
+          '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.6-5.8l-7.6-5.9c-2 1.4-4.8 2.4-8 2.4-6.3 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>' +
+          '<span id="mzgGoogleTxt">كمّل بحساب جوجل</span>' +
+        '</button>' +
+        '<div class="mzg-or">أو</div>' +
+        '<button type="button" class="mzg-old" id="mzgOld">مش عايز جوجل؟ كمّل بالاسم والرقم زي الأول</button>' +
+        '<div class="mzg-note">مش بنقرا إيميلاتك ولا بنبعتلك رسايل. الإيميل بس عشان حسابك يفضل مربوط برقمك.</div>' +
+        '<div class="mzg-err" id="mzgErr"></div>' +
+      '</div>';
+    overlay.classList.add('show');
+    var g = $('mzgGoogle'), o = $('mzgOld');
+    if(g) g.onclick = googleSignIn;
+    if(o) o.onclick = skipToOldFlow;
+  }
+
+  function showErr(msg){
+    var el = $('mzgErr');
+    if(!el) return;
+    el.innerText = msg || '';
+    el.classList.toggle('show', !!msg);
+  }
+
+  function skipToOldFlow(){
+    try{ sessionStorage.setItem(SKIP_KEY, '1'); }catch(e){}
+    S.skip = true;
+    callOriginalPayment();
+  }
+
+  // --------------------------------------------------------------- Google
+  async function googleSignIn(){
+    var c = client();
+    if(!c || !c.auth){ showErr('في مشكلة في الاتصال، جرّب تاني.'); return; }
+    var btn = $('mzgGoogle'), txt = $('mzgGoogleTxt');
+    S.busy = true;
+    if(btn) btn.disabled = true;
+    if(txt) txt.innerText = 'بنفتح جوجل...';
+    showErr('');
+    try{
+      var redirect = location.origin + location.pathname;
+      var r = await c.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: redirect, queryParams: { prompt: 'select_account' } }
+      });
+      if(r && r.error) throw r.error;
+      // success navigates away; nothing else to do here
+    }catch(e){
+      log('oauth', e);
+      S.busy = false;
+      if(btn) btn.disabled = false;
+      if(txt) txt.innerText = 'كمّل بحساب جوجل';
+      showErr('مش عرفنا نفتح جوجل. جرّب تاني، أو ادخل بالاسم والرقم.');
+    }
+  }
+
+  // ------------------------------------------------- what the student sees
+  function callOriginalPayment(){
+    if(!origPayment) return;
+    var r = origPayment.apply(window, arguments);
+    if(hasSession()) prefill();
+    return r;
+  }
+
+  function prefill(){
+    var nameEl = $('gateNameInput');
+    if(!nameEl || !S.name) return;
+    if(String(nameEl.value || '').trim()) return;          // never overwrite what the student typed
+    nameEl.value = S.name;
+    try{ nameEl.dispatchEvent(new Event('input', { bubbles: true })); }catch(e){}
+  }
+
+  // --------------------------------------------------- binding (both sides)
+  function normPhone(v){
+    var d = String(v || '').replace(/[٠-٩]/g, function(c){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); })
+                           .replace(/[۰-۹]/g, function(c){ return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); })
+                           .replace(/\D/g, '');
+    if(d.indexOf('0020') === 0) d = '0' + d.slice(4);
+    else if(d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2);
+    if(d.length === 9) d = '0' + d;
+    return d;
+  }
+
+  // Refuses BEFORE anything is written when this Google already owns another
+  // phone, or when this phone already belongs to another Google.
+  async function precheck(phone){
+    var c = client();
+    if(!c || !hasSession()) return { ok:true };
+    try{
+      var mine = await c.rpc('student_google_check', {});
+      var bound = mine && mine.data && mine.data.phone;
+      if(bound && normPhone(bound) !== phone){
+        return { ok:false, reason:'google_has_other_phone', phone:normPhone(bound) };
+      }
+    }catch(e){ log('check', e); }
+    try{
+      if(typeof SS !== 'undefined' && SS && SS.status){
+        var st = await SS.status(phone);
+        var row = st && st.data;
+        if(row && row.google_sub && String(row.google_sub) !== String(S.uid)){
+          return { ok:false, reason:'phone_has_other_google' };
+        }
+      }
+    }catch(e){ log('status', e); }
+    return { ok:true };
+  }
+
+  function blockedMessage(r){
+    if(r.reason === 'google_has_other_phone')
+      return 'حساب جوجل ده مربوط برقم تاني (' + (r.phone || '') + '). كلّم ' + (settings().teacher_name || 'المستر') + ' لو محتاج تغيّره.';
+    if(r.reason === 'phone_has_other_google')
+      return 'الرقم ده مسجّل بحساب جوجل تاني. ادخل بنفس حساب جوجل اللي سجّلت بيه، أو كلّم ' + (settings().teacher_name || 'المستر') + '.';
+    return 'حصلت مشكلة، جرّب تاني.';
+  }
+
+  async function bindNow(){
+    var c = client();
+    if(!c || !hasSession()) return;
+    var phone = '';
+    try{ phone = localStorage.getItem('mz_student_phone') || ''; }catch(e){}
+    if(!phone){
+      var el = $('gatePhoneInput');
+      phone = el ? normPhone(el.value) : '';
+    }
+    var device = '';
+    try{ device = localStorage.getItem('mz_device_token') || ''; }catch(e){}
+    if(!phone || !device) return;
+    try{
+      var r = await c.rpc('student_bind_google', { p_phone: phone, p_device: device });
+      var d = r && r.data;
+      if(d && d.ok) return;
+      var reason = d && d.reason;
+      if(reason === 'account_taken' || reason === 'phone_has_other_google'){
+        paintPendingNotice(blockedMessage({ reason: 'phone_has_other_google' }));
+      } else if(reason === 'google_used' || reason === 'google_has_other_phone'){
+        paintPendingNotice(blockedMessage({ reason: 'google_has_other_phone' }));
+      }
+    }catch(e){ log('bind', e); }
+  }
+
+  function paintPendingNotice(msg){
+    var card = $('gateCard');
+    if(!card || !msg) return;
+    if(card.querySelector('.mzg-err')) return;
+    var box = document.createElement('div');
+    box.className = 'mzg-err show';
+    box.style.marginTop = '14px';
+    box.innerText = msg;
+    card.appendChild(box);
+  }
+
+  // --------------------------------------------------------------- hooks
+  function hookPayment(){
+    if(typeof window.showGatePayment !== 'function' || window.showGatePayment.__mzgWrapped) return false;
+    origPayment = window.showGatePayment;
+    window.showGatePayment = function(){
+      if(hasSession() && !S.skip){
+        // already signed in with Google: their gate, with the name filled in
+        var r = origPayment.apply(this, arguments);
+        prefill();
+        return r;
+      }
+      if(isReturning()){
+        return origPayment.apply(this, arguments);
+      }
+      renderCard();
+    };
+    window.showGatePayment.__mzgWrapped = true;
+    return true;
+  }
+
+  function hookSubmit(){
+    if(typeof window.submitPaymentRequest !== 'function' || window.submitPaymentRequest.__mzgWrapped) return false;
+    origSubmit = window.submitPaymentRequest;
+    window.submitPaymentRequest = async function(){
+      if(!hasSession()) return origSubmit.apply(this, arguments);
+      var phoneEl = $('gatePhoneInput');
+      var phone = normPhone(phoneEl ? phoneEl.value : '');
+      if(phone){
+        var pre = await precheck(phone);
+        if(!pre.ok){
+          var errEl = $('gateFormErr');
+          if(errEl){ errEl.innerText = blockedMessage(pre); }
+          return;
+        }
+      }
+      return origSubmit.apply(this, arguments);
+    };
+    window.submitPaymentRequest.__mzgWrapped = true;
+    return true;
+  }
+
+  function hookPending(){
+    if(typeof window.showGatePending !== 'function' || window.showGatePending.__mzgWrapped) return false;
+    origPending = window.showGatePending;
+    window.showGatePending = function(){
+      var r = origPending.apply(this, arguments);
+      try{ bindNow(); }catch(e){ log('pending', e); }
+      return r;
+    };
+    window.showGatePending.__mzgWrapped = true;
+    return true;
+  }
+
+  // ---------------------------------------------------------------- boot
+  function boot(){
+    var ready = hookPayment() & hookSubmit() & hookPending();
+    if(!ready) setTimeout(boot, 300);
+    readSession();
+    var c = client();
+    if(c && c.auth && c.auth.onAuthStateChange){
+      try{
+        c.auth.onAuthStateChange(function(evt, session){
+          setUser(session && session.user);
+          if(session && session.user && $('mzgGoogle')) callOriginalPayment();
+        });
+      }catch(e){ log('onAuth', e); }
+    }
+    // ?gmail=1 forces the Gmail card even for a browser that skipped it once
+    try{
+      if(/[?&]gmail=1/.test(location.search)) sessionStorage.removeItem(SKIP_KEY);
+    }catch(e){}
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.mzgFlow = { state:S, card:renderCard, signIn:googleSignIn, skip:skipToOldFlow, bind:bindNow, precheck:precheck };
+})();
+</script>
+<!-- ===================== END STUDENT GMAIL SIGN-IN ===================== -->
+
+<!-- ==================== تجديد الاشتراك (بلوك واحد) ====================
+     ينزل مرة واحدة قبل </body> في index.html. مابيلمسش أي كود موجود:
+     بيضيف زرار "تجديد الاشتراك" + سطر حالة الاشتراك على كارت المدرس في لوحة المالك،
+     وبيصلّح شريط الرسائل (توست) اللي كان بيمنع زرار الرجوع على الموبايل.
+     محتاج دالة owner_renew_teacher في قاعدة البيانات (شوف owner_renew_teacher.sql).
+     ==================================================================== -->
+<style id="mzsub-css">
+/* إصلاح: التوست كان بيمسك اللمس وهو مخفي ويمنع زرار الرجوع للوحة المالك على الموبايل */
+.toast{pointer-events:none !important}
+.toast.show{pointer-events:auto !important}
+body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important}
+
+/* سطر حالة الاشتراك على الكارت */
+.mzsub-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0;padding:10px 14px;border-radius:14px;font:800 .8rem 'Cairo',sans-serif;background:#F5F6FB;color:#5D627A;border:1px solid #E4E6F2}
+.mzsub-line b{font-size:.86rem;font-weight:900}
+.mzsub-line.ok{background:#EAF7F1;color:#1F7A5D;border-color:#BFE8D8}
+.mzsub-line.warn{background:#FFF6E6;color:#9A6B12;border-color:#F3DFB4}
+.mzsub-line.bad{background:#FDECEA;color:#B3261E;border-color:#F6CFCB}
+.mzsub-line.none{background:#F5F6FB;color:#6B7086;border-color:#E4E6F2}
+
+/* زرار التجديد */
+.mzsub-btn{display:block;width:100%;margin:8px 0 0;padding:13px 16px;border:1.5px solid #C9B6F2;border-radius:14px;background:#F3EEFF;color:#4A21A8;font:900 .92rem 'Cairo',sans-serif;cursor:pointer;touch-action:manipulation}
+.mzsub-btn:active{transform:scale(.995);background:#EBE3FF}
+
+/* شيت التجديد */
+.mzsub-ov{position:fixed;inset:0;z-index:100600;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,14,28,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);direction:rtl}
+.mzsub-sheet{width:100%;max-width:520px;background:#fff;color:#1D2033;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));font-family:'Cairo',sans-serif;box-shadow:0 -12px 40px rgba(20,8,50,.28);max-height:92vh;overflow:auto}
+.mzsub-sheet .ic{width:46px;height:46px;margin:0 auto 8px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#F1ECFF;color:#5B2BB5;font-size:1.3rem;font-weight:900}
+.mzsub-sheet h3{margin:0 0 6px;text-align:center;font-size:1.05rem;font-weight:900}
+.mzsub-sheet p{margin:0 0 14px;text-align:center;font-size:.8rem;font-weight:700;color:#5D627A;line-height:1.8}
+.mzsub-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mzsub-opts button{padding:12px 6px;border:1.5px solid #DDE0EC;border-radius:12px;background:#F7F8FC;color:#2A2E45;font:800 .85rem 'Cairo',sans-serif;cursor:pointer}
+.mzsub-opts button.on{border-color:#6A35C9;background:#F1ECFF;color:#3A1A85;box-shadow:0 0 0 3px rgba(106,53,201,.14)}
+.mzsub-prev{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:#F5F6FB;color:#5D627A;font:800 .82rem 'Cairo',sans-serif;margin-bottom:12px;padding:9px 10px;line-height:1.7;text-align:center}
+.mzsub-prev b{color:#3A1A85;font-size:.95rem}
+.mzsub-prev small{font:700 .7rem 'Cairo',sans-serif;color:#7A7F96}
+.mzsub-acts{display:flex;gap:8px}
+.mzsub-acts button{flex:1;padding:14px 10px;border:0;border-radius:14px;font:900 .92rem 'Cairo',sans-serif;cursor:pointer}
+.mzsub-acts .cx{background:#EEF0F8;color:#1D2033;flex:0 0 34%}
+.mzsub-acts .ok{background:linear-gradient(135deg,#6A35C9,#3A1A85);color:#fff}
+.mzsub-acts .ok[disabled]{opacity:.6}
+</style>
+<script id="mzsub-js">
+(function(){
+  if(window.__mzsubOn) return; window.__mzsubOn = 1;
+
+  var PERIODS = [
+    { k:'15d', label:'١٥ يوم' }, { k:'1m', label:'شهر' }, { k:'3m', label:'٣ شهور' },
+    { k:'6m', label:'٦ شهور' }, { k:'1y', label:'سنة' }, { k:'2y', label:'سنتين' }
+  ];
+  var SUB = {};
+
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function todayD(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function parseD(iso){ var s = String(iso || '').slice(0, 10); if(!s) return null; var p = s.split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+  function isoD(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fmt(d){ try{ return d.toLocaleDateString('ar-EG', { day:'numeric', month:'long', year:'numeric' }); }catch(e){ return isoD(d); } }
+  function fmtShort(d){ try{ var o = { day:'numeric', month:'long' }; if(d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString('ar-EG', o); }catch(e){ return isoD(d); } }
+  function ar(n){ try{ return Number(n).toLocaleString('ar-EG'); }catch(e){ return String(n); } }
+  function daysWord(n){ if(n === 1) return 'يوم واحد'; if(n === 2) return 'يومين'; if(n >= 3 && n <= 10) return ar(n) + ' أيام'; return ar(n) + ' يوم'; }
+
+  /* نفس حساب Postgres: base + interval، مع تثبيت آخر يوم في الشهر */
+  function addPeriod(base, period){
+    var d = new Date(base.getTime()), day = d.getDate();
+    var n = parseInt(String(period || '1m').replace(/[^0-9]/g, ''), 10) || 1;
+    var unit = String(period || '1m').replace(/[0-9]/g, '');
+    if(unit === 'd'){ d.setDate(d.getDate() + n); return d; }
+    d.setDate(1);
+    if(unit === 'y') d.setFullYear(d.getFullYear() + n); else d.setMonth(d.getMonth() + n);
+    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return d;
+  }
+
+  function state(id){
+    var s = SUB[id] || {}, d = parseD(s.sub_until);
+    if(!d) return { cls:'none', txt:'مش متسجل', long:'مفيش اشتراك متسجل للمدرس ده لسه' };
+    var days = Math.round((d - todayD()) / 86400000);
+    if(days < 0) return { cls:'bad', txt:'خلص من ' + daysWord(Math.abs(days)) + ' · كان لحد ' + fmtShort(d), long:'الاشتراك خلص يوم ' + fmt(d) + ' — بقاله ' + daysWord(Math.abs(days)) };
+    if(days === 0) return { cls:'warn', txt:'بيخلص النهارده · ' + fmtShort(d), long:'الاشتراك بيخلص النهارده — ' + fmt(d) };
+    return { cls: days <= 5 ? 'warn' : 'ok', txt:'باقي ' + daysWord(days) + ' · لحد ' + fmtShort(d), long:'الاشتراك شغال لحد ' + fmt(d) + ' — باقي ' + daysWord(days) };
+  }
+
+  /* 1) نلتقط تواريخ الاشتراك من رد قايمة المدرسين، من غير ما نلمس الريندر */
+  function hookRpc(){
+    var cur = window.mzoRpc;
+    if(!cur || cur.__mzsub) return false;
+    var wrapped = async function(name, args){
+      var r = await cur.apply(this, arguments);
+      if(name === 'owner_list_teachers' && Array.isArray(r)){
+        r.forEach(function(t){ if(t && t.id) SUB[t.id] = { sub_until: t.sub_until || null, sub_plan: t.sub_plan || null }; });
+        setTimeout(decorate, 0);
+      }
+      return r;
+    };
+    wrapped.__mzsub = 1;
+    window.mzoRpc = wrapped;
+    return true;
+  }
+
+  /* 2) نزوّد الكروت بسطر الحالة وزرار التجديد */
+  function paint(id, line){
+    var st = state(id);
+    line.className = 'mzsub-line ' + st.cls;
+    line.innerHTML = '<span>الاشتراك</span><b></b>';
+    line.querySelector('b').textContent = st.txt;
+  }
+
+  function decorate(){
+    var list = document.getElementById('mzoList'); if(!list) return;
+    var cards = list.querySelectorAll('[id^="mzo-t-"]');
+    for(var i = 0; i < cards.length; i++){
+      var c = cards[i];
+      if(c.getAttribute('data-mzsub') === '1'){ var ln = c.querySelector('.mzsub-line'); if(ln) paint(c.id.replace('mzo-t-',''), ln); continue; }
+      var id = c.id.replace('mzo-t-', '');
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) continue;
+      c.setAttribute('data-mzsub', '1');
+
+      var copy = null, btns = c.querySelectorAll('button');
+      for(var j = 0; j < btns.length; j++){ if(String(btns[j].textContent || '').indexOf('نسخ الرابط') > -1){ copy = btns[j]; break; } }
+      var acts = c.querySelector('.mzv-acts') || c.querySelector('.mzo-tc-acts') || null;
+      var rowEl = copy ? (copy.closest('.mzv-row') || copy.parentNode) : null;
+
+      var line = document.createElement('div');
+      line.className = 'mzsub-line';
+      if(acts && acts.parentNode){ acts.parentNode.insertBefore(line, acts); }
+      else if(rowEl && rowEl.parentNode){ rowEl.parentNode.insertBefore(line, rowEl); }
+      else { c.appendChild(line); }
+      paint(id, line);
+
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'mzsub-btn'; btn.textContent = 'تجديد الاشتراك';
+      btn.onclick = function(ev){ ev.stopPropagation(); openSheet(this.getAttribute('data-id'), this); };
+      btn.setAttribute('data-id', id);
+      if(rowEl && rowEl.parentNode){ rowEl.parentNode.insertBefore(btn, rowEl.nextSibling); }
+      else if(acts){ acts.appendChild(btn); }
+      else { c.appendChild(btn); }
+    }
+  }
+
+  /* 3) شيت التجديد */
+  function openSheet(id, btn){
+    var st = state(id), td = todayD(), cur = parseD((SUB[id] || {}).sub_until);
+    var base = (cur && cur >= td) ? cur : td, period = '1m';
+    var name = '';
+    try{
+      var card = document.getElementById('mzo-t-' + id);
+      var nEl = card && (card.querySelector('.mzv-name') || card.querySelector('.mzo-tc-name'));
+      name = nEl ? nEl.textContent.trim() : '';
+    }catch(e){}
+
+    var ov = document.createElement('div');
+    ov.className = 'mzsub-ov';
+    ov.innerHTML = '<div class="mzsub-sheet">' +
+      '<div class="ic">↻</div>' +
+      '<h3></h3><p></p>' +
+      '<div class="mzsub-opts">' + PERIODS.map(function(p){ return '<button type="button" data-p="' + p.k + '">' + p.label + '</button>'; }).join('') + '</div>' +
+      '<div class="mzsub-prev"></div>' +
+      '<div class="mzsub-acts"><button class="cx">رجوع</button><button class="ok">تجديد</button></div>' +
+      '</div>';
+    ov.querySelector('h3').textContent = 'تجديد اشتراك ' + (name || 'المدرس');
+    ov.querySelector('p').textContent = st.long;
+    document.body.appendChild(ov);
+
+    var prev = ov.querySelector('.mzsub-prev'), ok = ov.querySelector('.ok');
+    var opts = ov.querySelectorAll('.mzsub-opts button');
+
+    function draw(){
+      var nb = addPeriod(base, period);
+      var from = (base.getTime() === td.getTime()) ? 'بيتحسب من النهارده' : 'بيتحسب من آخر يوم في الاشتراك الحالي (' + fmt(base) + ')';
+      prev.innerHTML = 'هيبقى الاشتراك لحد <b></b><small></small>';
+      prev.querySelector('b').textContent = fmt(nb);
+      prev.querySelector('small').textContent = from;
+      for(var i = 0; i < opts.length; i++) opts[i].classList.toggle('on', opts[i].getAttribute('data-p') === period);
+    }
+    function close(){ ov.remove(); }
+    for(var i = 0; i < opts.length; i++){
+      opts[i].onclick = function(){ period = this.getAttribute('data-p'); draw(); };
+    }
+    ov.querySelector('.cx').onclick = close;
+    ov.addEventListener('click', function(e){ if(e.target === ov) close(); });
+    ok.onclick = async function(){
+      ok.disabled = true; ok.textContent = 'بنحدّث...';
+      try{
+        var r = await window.mzoRpc('owner_renew_teacher', { p_id: id, p_period: period });
+        var nd = (r && r.sub_until) ? parseD(r.sub_until) : addPeriod(base, period);
+        SUB[id] = { sub_until: isoD(nd), sub_plan: period };
+        close();
+        decorate();
+        var line = document.querySelector('#mzo-t-' + id + ' .mzsub-line'); if(line) paint(id, line);
+        if(typeof showToast === 'function') showToast('✅ الاشتراك اتجدد لحد ' + fmt(nd), 5000);
+      }catch(e){
+        ok.disabled = false; ok.textContent = 'تجديد';
+        if(typeof showToast === 'function') showToast('❌ حصلت مشكلة، جرّب تاني');
+      }
+    };
+    draw();
+  }
+
+  /* 4) نشغّل: أول ما الدالة تظهر نلفّها، وأي ريندر جديد للكروت نزوّده */
+  var tries = 0;
+  var iv = setInterval(function(){
+    tries++;
+    hookRpc();
+    decorate();
+    if(tries > 600) clearInterval(iv);
+  }, 400);
+  document.addEventListener('DOMContentLoaded', function(){ hookRpc(); decorate(); });
+})();
+</script>
+<!-- ==================== نهاية بلوك تجديد الاشتراك ==================== -->
 </body>
 </html>
