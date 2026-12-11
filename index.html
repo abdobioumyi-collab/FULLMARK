@@ -9630,6 +9630,27 @@ async function adminDeleteRow(table, id){
   const { error } = await _supabase.rpc('admin_delete_row', { p_token: adminToken, p_table: table, p_id: id });
   if(error) throw error;
 }
+
+/* حذف صف من الجداول اللي admin_delete_row مش مسموح بيها
+   (paragraphs / quiz_results / certificate_log).
+   القاعدة بترفض أي delete مباشر من المتصفح ("permission denied for table ...")
+   وadmin_delete_row allowlist مافهوش الجداول دي، فالحذف لازم يعدي على دالة
+   السيرفر admin_delete_content_row — موجودة في removal_fixes.sql. */
+async function adminDeleteContentRow(table, id){
+  const { data, error } = await _supabase.rpc('admin_delete_content_row', {
+    p_token: adminToken, p_table: table, p_id: String(id)
+  });
+  if(error) throw error;
+  if(data && data.ok === false) throw new Error(data.error || 'delete refused');
+  return data;
+}
+async function adminDeleteContentRowsByPhone(table, phone){
+  const { data, error } = await _supabase.from(table).select('id').eq('student_phone', phone);
+  if(error) throw error;
+  let n = 0;
+  for(const row of (data || [])){ await adminDeleteContentRow(table, row.id); n++; }
+  return n;
+}
 async function adminReplaceUnitContent(table, unitId, rows){
   const { data, error } = await _supabase.rpc('admin_replace_unit_content', { p_token: adminToken, p_table: table, p_unit_id: unitId, p_rows: rows });
   if(error) throw error;
@@ -12849,12 +12870,27 @@ async function resetStudentDevice(phone){
 async function deleteStudent(phone){
   if(!confirm('هل تريد حذف هذا الطالب نهائيًا؟')) return;
   try{
+    // 1) الطالب نفسه (teacher_student_delete)
     const { error } = await TS.remove(phone);
     if(error) throw error;
-    showToast('🗑️ تم حذف الطالب بنجاح');
-    logAdminActivity('student_delete', `حذف الطالب ${phone} نهائيًا`);
+    // 2) نتايج الاختبارات وسجل الشهادات — teacher_student_delete مش بيمسحهم،
+    //    وكانت بتفضل معلّقة بعد حذف الطالب. بنمسحهم بالـ id عبر دالة السيرفر.
+    let qr = 0, cert = 0;
+    const failed = [];
+    try{ qr = await adminDeleteContentRowsByPhone('quiz_results', phone); }
+    catch(e){ failed.push('نتايج الاختبارات (' + ((e && (e.message || e.details)) || '') + ')'); }
+    try{ cert = await adminDeleteContentRowsByPhone('certificate_log', phone); }
+    catch(e){ failed.push('سجل الشهادات (' + ((e && (e.message || e.details)) || '') + ')'); }
+    if(failed.length){
+      // فشل جزئي لازم يبان — مش نخبّي إن فيه صفوف فضلت
+      showToast('⚠️ الطالب اتحذف، لكن فضلت بياناته: ' + failed.join(' / '), 10000);
+      console.error('student delete cascade failed', failed);
+    } else {
+      showToast('🗑️ تم حذف الطالب + ' + qr + ' نتيجة اختبار + ' + cert + ' شهادة');
+    }
+    logAdminActivity('student_delete', `حذف الطالب ${phone} نهائيًا (+${qr} نتيجة +${cert} شهادة)`);
     renderAdminStudentsTab();
-  }catch(e){ console.error(e); showToast('❌ حدث خطأ أثناء الحذف'); }
+  }catch(e){ console.error(e); showToast('❌ حدث خطأ أثناء الحذف: ' + ((e && (e.message || e.details)) || ''), 8000); }
 }
 
 /* ---- Master-only nuclear actions (see the "منطقة الخطر" block in
@@ -15152,10 +15188,27 @@ async function saveParagraphsEditor(){
     if(text_en || text_ar) items.push({ unit_id: adminSelectedUnitId, text_en, text_ar, order_index: idx });
   });
   try{
+    if(!items.length){
+      // المحرر فاضي = امسح كل براجرافات الوحدة.
+      // admin_replace_unit_content بيرفض قائمة فاضية ("no valid columns"),
+      // فبنمسح كل صف بالـ id عبر دالة السيرفر بدل الـ replace.
+      const { data: existing, error: selErr } = await _supabase
+        .from('paragraphs').select('id').eq('unit_id', adminSelectedUnitId);
+      if(selErr) throw selErr;
+      const rows = existing || [];
+      for(const row of rows){ await adminDeleteContentRow('paragraphs', row.id); }
+      delete paragraphsCache[adminSelectedUnitId];
+      showToast('🗑️ اتحذفت كل براجرافات الوحدة (' + rows.length + ')');
+      if(typeof renderAdminParagraphsTab === 'function') renderAdminParagraphsTab();
+      return;
+    }
     await adminReplaceUnitContent('paragraphs', adminSelectedUnitId, items);
     showToast('✅ اتحفظت البراجرافات (' + items.length + ')');
     delete paragraphsCache[adminSelectedUnitId];
-  }catch(e){ console.error(e); showToast('❌ حصل خطأ في حفظ البراجرافات'); }
+  }catch(e){
+    console.error(e);
+    showToast('❌ حصل خطأ في حفظ البراجرافات: ' + ((e && (e.message || e.details)) || ''), 8000);
+  }
 }
 
 /* ============================================================
@@ -16220,6 +16273,19 @@ async function renderAdminResultsTab(){
   renderResultsRows(resultsDataCache);
 }
 
+/* حذف نتيجة اختبار واحدة من شاشة النتائج (كان مفيش أي طريقة لحذف نتيجة) */
+window.mzDeleteQuizResult = async function(id){
+  if(!confirm('حذف نتيجة الطالب دي نهائيًا؟')) return;
+  try{
+    await adminDeleteContentRow('quiz_results', id);
+    showToast('🗑️ اتحذفت النتيجة');
+    if(typeof renderAdminResultsTab === 'function') renderAdminResultsTab();
+  }catch(e){
+    console.error(e);
+    showToast('❌ مقدرتش أحذف النتيجة: ' + ((e && (e.message || e.details)) || ''), 8000);
+  }
+};
+
 function renderResultsRows(rows){
   const tbody = document.getElementById('resultsTableBody');
   const emptyNote = document.getElementById('resultsEmptyNote');
@@ -16247,6 +16313,7 @@ function renderResultsRows(rows){
           <button class="btn-small" style="padding:5px 9px;background:var(--ink-soft);" onclick="printCertificateFromResultRow(${i})" title="طباعة الشهادة"><i class="fa-solid fa-print"></i></button>
           <button class="btn-small" style="padding:5px 9px;background:var(--primary);" onclick="downloadCertificateFromResultRow(${i},'pdf')" title="تحميل PDF"><i class="fa-solid fa-file-pdf"></i></button>
           <button class="btn-small" style="padding:5px 9px;background:var(--purple);" onclick="downloadCertificateFromResultRow(${i},'png')" title="تحميل صورة"><i class="fa-solid fa-image"></i></button>
+          <button class="btn-small" style="padding:5px 9px;background:var(--danger);" onclick="mzDeleteQuizResult('${r.id}')" title="حذف النتيجة"><i class="fa-solid fa-trash"></i></button>
         </div>
       </td>`;
     tbody.appendChild(tr);
