@@ -29037,6 +29037,7 @@ function mzoEditName(){
   var v=prompt('اكتب الاسم اللي يظهر في واجهتك:', cur||'المالك');
   if(v===null) return; v=v.trim().slice(0,40);
   try{ if(v) localStorage.setItem('mz_owner_name', v); else localStorage.removeItem('mz_owner_name'); }catch(e){}
+  try{ if(window.mzoOwnerProfileSet) window.mzoOwnerProfileSet('name', v); }catch(e){}
   mzoApplyHero();
 }
 function mzoWhiteBg(img){
@@ -29064,7 +29065,7 @@ function mzoPhotoPicked(inp){
       }
       var S=480, c=document.createElement('canvas'), w=im.width, h=im.height, m=Math.min(w,h);
       c.width=c.height=S; var cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,S,S); var k=Math.min(S/w,S/h),dw=w*k,dh=h*k; cx.drawImage(im,0,0,w,h,(S-dw)/2,(S-dh)/2,dw,dh);
-      try{ var _du = c.toDataURL('image/jpeg',.85); localStorage.setItem('mz_owner_photo', _du); try{ localStorage.setItem('mz_owner_photo_v4', _du); }catch(e2){} showToast('✅ تم تغيير الصورة'); }catch(e){ showToast('❌ تعذّر حفظ الصورة'); }
+      try{ var _du = c.toDataURL('image/jpeg',.85); localStorage.setItem('mz_owner_photo', _du); try{ localStorage.setItem('mz_owner_photo_v4', _du); }catch(e2){} try{ if(window.mzoOwnerProfileSet) window.mzoOwnerProfileSet('photo', _du); }catch(e2){} showToast('✅ تم تغيير الصورة'); }catch(e){ showToast('❌ تعذّر حفظ الصورة'); }
       mzoApplyHero(); inp.value='';
     };
     im.src=r.result;
@@ -39679,6 +39680,60 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
       '<div class="mzv-sub mzo-sub" id="mzo-sub-' + id + '"></div>' +
     '</article>';
   };
+})();
+
+
+/* ===== هوية المالك: الاسم والصورة بتاعته هو، وجوجل مجرد قيمة أولى ===== */
+(function(){
+  var KEY = 'mz_owner_profile_v4';
+  function P(){ try{ var p = JSON.parse(localStorage.getItem(KEY) || '{}'); return (p && typeof p === 'object') ? p : {}; }catch(e){ return {}; } }
+  function save(p){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
+  function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function gid(){
+    var n = '', ph = '';
+    try{ if(window.MZ_SB_USER){ n = String(window.MZ_SB_USER.name || ''); ph = String(window.MZ_SB_USER.photo || ''); } }catch(e){}
+    try{ if(!ph && window.MZ_PENDING_ID) ph = String(window.MZ_PENDING_ID.photo || ''); }catch(e){}
+    try{ if(!ph) ph = String(localStorage.getItem('mz_owner_gphoto') || ''); }catch(e){}
+    return { name: n, photo: ph };
+  }
+  window.mzoOwnerProfileSet = function(k, v){
+    var p = P();
+    if(k === 'name'){ v = String(v || '').trim(); if(v) p.name = v; else delete p.name; }
+    if(k === 'photo'){ if(v) p.photo = String(v); else delete p.photo; }
+    save(p);
+    try{ mzoApplyHero(); }catch(e){}
+  };
+  function apply(){
+    var p = P(), g = gid(), effName = '', effPhoto = '';
+    var lname = ls('mz_owner_name'), lphoto = ls('mz_owner_photo'), gph = ls('mz_owner_gphoto');
+    /* ترحيل اللي كان محفوظ قبل ما البروفايل ده يتعمل */
+    if(!p.name && lname && lname !== g.name) p.name = lname;
+    if(!p.photo && lphoto && lphoto !== gph && lphoto !== g.photo) p.photo = lphoto;
+    effName = p.name ? p.name : (g.name || 'المالك');
+    if(p.photo){ effPhoto = p.photo; }
+    else if(g.photo){
+      effPhoto = g.photo;
+      if(p.gphoto !== g.photo){ p.gphoto = g.photo; p.gphoto_checked = Date.now(); }
+      else {
+        var age = Date.now() - (p.gphoto_checked || 0);
+        if(age > 3 * 864e5){ effPhoto = g.photo + (g.photo.indexOf('?') > -1 ? '&' : '?') + 'cb=' + Date.now(); p.gphoto_checked = Date.now(); }
+      }
+    }
+    save(p);
+    var ph = document.getElementById('mzoPhoto'), nm = document.getElementById('mzoName');
+    if(nm) nm.textContent = effName;
+    if(ph){
+      var cur = ph.querySelector('img');
+      if(effPhoto){
+        if(!cur || cur.getAttribute('src') !== effPhoto) ph.innerHTML = '<img alt="" src="' + mzoEsc(effPhoto) + '" referrerpolicy="no-referrer">';
+      } else if(!cur){ ph.innerHTML = '👑'; }
+    }
+    var b = document.getElementById('mzoV18PhotoBtn');
+    if(b) b.textContent = (ph && ph.querySelector('img')) ? '📷 تغيير الصورة' : '📷 أضف صورة';
+  }
+  var prev = window.mzoApplyHero;
+  window.mzoApplyHero = function(){ var r; try{ r = prev.apply(this, arguments); }catch(e){} try{ apply(); }catch(e){} return r; };
+  window.addEventListener('load', function(){ setTimeout(function(){ try{ apply(); }catch(e){} }, 900); });
 })();
 
 </script>
