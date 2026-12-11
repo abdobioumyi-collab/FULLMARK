@@ -9,6 +9,17 @@
   var slug=null;
   /* إشارة الرجوع من جوجل بتتقرا مرة واحدة هنا، قبل أي حاجة تمسح العلامة أو تنظّف الرابط */
   try{ window.MZ_OAUTH_RETURN = !!(localStorage.getItem('mz_oauth_pending') || /[#&?](access_token|code)=/.test(String(location.hash||'')+String(location.search||''))); }catch(e){ window.MZ_OAUTH_RETURN = false; }
+  /* رجوع من جوجل بدون ?t= : نرجّع منصة المدرس اللي الطالب بدأ منها */
+  try{
+    if(!new URLSearchParams(location.search).get('t')){
+      var _mzStash = localStorage.getItem('mz_oauth_tenant') || '';
+      if(window.MZ_OAUTH_RETURN && /^[a-z][a-z0-9-]{2,29}$/i.test(_mzStash)){
+        var _mzUs = new URLSearchParams(location.search);
+        _mzUs.set('t', _mzStash.toLowerCase());
+        history.replaceState(null, '', location.pathname + '?' + _mzUs.toString() + (location.hash || ''));
+      }
+    }
+  }catch(e){}
   try{
     var q=new URLSearchParams(location.search);
     if(q.get('reset')==='1'){
@@ -28718,7 +28729,8 @@ function mzoEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, functi
 /* زرار واحد لكل الناس. بعد الرجوع من جوجل الموقع هو اللي بيعرف مين صاحب الحساب */
 async function mzGoogleLogin(){
   try{ localStorage.setItem('mz_oauth_pending', 'teacher'); document.documentElement.classList.add('mz-cover-on','mz-cover-fade'); }catch(e){}
-  var redirectTo = location.origin + mzHomeUrl();
+  try{ if(window.MZ_TENANT) localStorage.setItem('mz_oauth_tenant', window.MZ_TENANT); }catch(e){}
+  var redirectTo = (window.MZ_TENANT && typeof mzTeacherUrl==='function') ? mzTeacherUrl(window.MZ_TENANT) : (location.origin + mzHomeUrl());
   var r = await _supabase.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: redirectTo, queryParams:{ prompt:'select_account' } } });
   if(r && r.error){ try{ localStorage.removeItem('mz_oauth_pending'); }catch(e){} if(window.mzCoverOff) mzCoverOff(); showToast('❌ تعذّر فتح جوجل — جرّب تاني'); }
 }
@@ -38366,7 +38378,10 @@ html.mz-shell-lock body{position:fixed;left:0;right:0;width:100%;}
     if(txt) txt.innerText = 'بنفتح جوجل...';
     showErr('');
     try{
-      var redirect = location.origin + location.pathname;
+      try{ if(window.MZ_TENANT) localStorage.setItem('mz_oauth_tenant', window.MZ_TENANT); }catch(e){}
+      var redirect = (window.MZ_TENANT && typeof window.mzTeacherUrl==='function')
+        ? window.mzTeacherUrl(window.MZ_TENANT)
+        : (location.origin + location.pathname);
       var r = await c.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: redirect, queryParams: { prompt: 'select_account' } }
