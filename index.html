@@ -39688,17 +39688,16 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
 :root{ --mz-dock-clear: 84px; }
 .hero{ padding-top: calc(var(--mz-dock-clear) + 18px) !important; }
 html body .hero{ padding-top: calc(var(--mz-dock-clear) + 18px) !important; }
-#homeView.stage-wrap,
 .view-section,
 #stageView.view-section{ padding-top: calc(var(--mz-dock-clear) + 14px) !important; }
-html body #homeView.stage-wrap,
 html body .view-section,
 html body #stageView.view-section{ padding-top: calc(var(--mz-dock-clear) + 14px) !important; }
 .quick-menu-panel{ top: calc(var(--mz-dock-clear) + 12px) !important; }
 .qm-flyout{ top: calc(var(--mz-dock-clear) + 10px) !important; }
 .notif-banner{ top: calc(var(--mz-dock-clear) + 16px) !important; }
 #mzPomoP{ top: calc(var(--mz-dock-clear) + 26px); }
-html.mz-screen-open #mzDock{
+html.mz-screen-open #mzDock,
+html.mz-screen-open #mzTopBar{
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
