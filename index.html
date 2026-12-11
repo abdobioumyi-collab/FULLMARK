@@ -39384,7 +39384,8 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
 #mzoOverlay .mzo-photo{width:78px !important;height:78px !important;border-radius:50% !important;overflow:hidden !important;position:relative !important;display:flex;align-items:center;justify-content:center;
   font-size:1.8rem !important;background:#fff !important;border:0 !important;
   box-shadow:0 0 0 3px #fff,0 0 0 5px var(--fm-gold),0 10px 22px rgba(58,26,133,.16) !important;}
-#mzoOverlay .mzo-photo img{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;object-fit:cover !important;object-position:50% 8% !important;background:#fff;border-radius:50% !important;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important;display:block !important;}
+#mzoOverlay .mzo-photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover !important;object-position:50% 8% !important;background:#fff;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important;display:block;}
+/* الرسمة الافتراضية دي بتتغلب عليها هندسة قص الوش (inline styles) لما بتتحسب */
 #mzoOverlay .mzo-photo:not(:has(img)){border-radius:50% !important;background:linear-gradient(150deg,#F6F0FF,#E2D2FF) !important;color:var(--fm-purple) !important;}
 #mzoOverlay .mzo-cam{display:none !important;}
 #mzoOverlay .mzo-hname{position:relative;z-index:2;margin:0 !important;padding:0 !important;
@@ -40084,11 +40085,11 @@ img.mz-face{ object-fit: cover !important; }
       top = S / 2 - m.cy * q;
     }else{
       var headH = m.headW * 1.45;
-      q = (0.58 * S) / headH;
+      q = (0.43 * S) / headH;
       if(q * iw < S) q = S / iw;
       if(q * iw > 3.4 * S) q = (3.4 * S) / iw;
       left = S / 2 - m.fx * q;
-      top = 0.13 * S - (m.top != null ? m.top : m.fy) * q;
+      top = 0.20 * S - (m.top != null ? m.top : m.fy) * q;
     }
     return { q: q, left: left, top: top, dispW: iw * q };
   }
