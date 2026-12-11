@@ -29113,9 +29113,9 @@ function mzoPhotoPicked(inp){
         alert('الصورة لازم تكون بخلفية بيضاء خالصة (زي صور المدرسين).\n\nاطلب من ChatGPT يجهّزها بالطلب ده وارفعها تاني:\n"اعمل لي صورة احترافية بالصورة المرفقة، لقطة ثلاثة أرباع الجسم من عند الركبة لحد الراس (مش من الصدر لفوق خالص)، وجسم الشخص كله من الراس لحد الركبة يكون جوّه إطار الصورة البيضاء بالكامل من غير ما أي جزء منه يتقصّ، وسيب مسافة بيضاء صغيرة فوق الراس وعلى الجنبين. اللبس يكون على أعلى مستوى من الاحترافية والفخامة ويبيّن إن الشخص خبير قوي في مجاله، مش لازم بدلة رسمية: ممكن بليزر أو كوت أنيق، أو بالطو أبيض (روب طبي) فوق قميص وبنطلون، أو قميص وكرافتة بتفصيل فاخر، اختار الأنسب لشكلي. الخلفية بيضاء خالصة (#FFFFFF) من غير ظلال أو تدرجات، إضاءة استوديو ناعمة، وجه واضح (مش لازم يكون مواجه للكاميرا، ممكن بزاوية جانبية خفيفة أو طبيعية)."');
         return;
       }
-      var S=480, c=document.createElement('canvas'), w=im.width, h=im.height, m=Math.min(w,h);
+      var S=320, c=document.createElement('canvas'), w=im.width, h=im.height, m=Math.min(w,h);
       c.width=c.height=S; var cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,S,S); var k=Math.min(S/w,S/h),dw=w*k,dh=h*k; cx.drawImage(im,0,0,w,h,(S-dw)/2,(S-dh)/2,dw,dh);
-      try{ var _du = c.toDataURL('image/jpeg',.85); localStorage.setItem('mz_owner_photo', _du); try{ localStorage.setItem('mz_owner_photo_v4', _du); }catch(e2){} try{ if(window.mzoOwnerProfileSet) window.mzoOwnerProfileSet('photo', _du); }catch(e2){} showToast('✅ تم تغيير الصورة'); }catch(e){ showToast('❌ تعذّر حفظ الصورة'); }
+      try{ var _du = c.toDataURL('image/jpeg',.8); localStorage.setItem('mz_owner_photo', _du); try{ localStorage.setItem('mz_owner_photo_v4', _du); }catch(e2){} try{ if(window.mzoOwnerProfileSet) window.mzoOwnerProfileSet('photo', _du); }catch(e2){} showToast('✅ تم تغيير الصورة'); }catch(e){ showToast('❌ تعذّر حفظ الصورة'); }
       mzoApplyHero(); inp.value='';
     };
     im.src=r.result;
@@ -39336,10 +39336,10 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
   width:78px !important;height:78px !important;margin:0 !important;padding:0 !important;background:none !important;
   display:flex;align-items:center;justify-content:center;box-shadow:none !important;}
 #mzoOverlay .mzo-photo-wrap::before{display:none !important;}
-#mzoOverlay .mzo-photo{width:78px !important;height:78px !important;border-radius:50% !important;overflow:hidden;display:flex;align-items:center;justify-content:center;
+#mzoOverlay .mzo-photo{width:78px !important;height:78px !important;border-radius:50% !important;overflow:hidden !important;position:relative !important;display:flex;align-items:center;justify-content:center;
   font-size:1.8rem !important;background:#fff !important;border:0 !important;
   box-shadow:0 0 0 3px #fff,0 0 0 5px var(--fm-gold),0 10px 22px rgba(58,26,133,.16) !important;}
-#mzoOverlay .mzo-photo img{width:100% !important;height:100% !important;object-fit:cover !important;object-position:center top;background:#fff;border-radius:50% !important;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important;display:block !important;}
+#mzoOverlay .mzo-photo img{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;object-fit:cover !important;object-position:50% 8% !important;background:#fff;border-radius:50% !important;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important;display:block !important;}
 #mzoOverlay .mzo-photo:not(:has(img)){border-radius:50% !important;background:linear-gradient(150deg,#F6F0FF,#E2D2FF) !important;color:var(--fm-purple) !important;}
 #mzoOverlay .mzo-cam{display:none !important;}
 #mzoOverlay .mzo-hname{position:relative;z-index:2;margin:0 !important;padding:0 !important;
@@ -39612,6 +39612,14 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
   #mzoOverlay *{animation:none !important;transition:none !important;}
 }
 
+/* ===== أزرار صورة المالك (تغيير / إزالة) ===== */
+#mzoOverlay #mzoOwnerPhotoBtns{grid-column:3;grid-row:1/4;align-self:center;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:stretch;}
+#mzoOverlay #mzoOwnerPhotoBtns #mzoV18PhotoBtn{grid-column:auto !important;grid-row:auto !important;margin:0 !important;justify-content:center;}
+#mzoOverlay #mzoOwnerPhotoDel{display:none;align-items:center;justify-content:center;gap:5px;padding:7px 13px;
+  border:1.5px solid #F3C3C3 !important;background:#FFF6F6 !important;color:#BE3A3A !important;border-radius:99px !important;
+  font:800 .66rem 'Cairo',sans-serif !important;cursor:pointer;box-shadow:0 4px 12px rgba(190,58,58,.10);}
+#mzoOverlay #mzoOwnerPhotoDel:hover{background:#FFEDED !important;}
+
 </style>
 <script id="fmOwnerV4JS">
 /* ===== لوحة المالك v4: نفس الداتا ونفس الأزرار، ماركب جديد ===== */
@@ -39732,7 +39740,6 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
   };
 })();
 
-
 /* ===== هوية المالك: بروفايل على السيرفر + كاش محلي، وجوجل قيمة أولى بس ===== */
 (function(){
   var KEY = 'mz_owner_profile_v4';
@@ -39749,40 +39756,44 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
     return { name: n, photo: ph };
   }
   var lastPush = '';
-  function push(p){
+  /* p_name / p_photo: القيمة = احفظها، '' = امسحها، مش موجودة = سيبها زي ما هي */
+  function push(patch){
     try{
       if(!window.mzoRpc || !window.mzoTok || !mzoTok()) return;
-      var sig = (p.name || '') + '|' + (p.photo || '').length + '|' + (p.photo || '').slice(-24);
+      var sig = JSON.stringify(patch);
       if(sig === lastPush) return;
       lastPush = sig;
-      mzoRpc('owner_profile_save', { p_tenant: tenant(), p_name: p.name || null, p_photo: p.photo || null })
-        .then(function(){}, function(e){ lastPush = ''; });
+      var args = { p_tenant: tenant() };
+      if(patch && 'p_name' in patch) args.p_name = patch.p_name;
+      if(patch && 'p_photo' in patch) args.p_photo = patch.p_photo;
+      mzoRpc('owner_profile_save', args).then(function(){}, function(e){ lastPush = ''; });
     }catch(e){}
+  }
+  function fetchServer(){
+    if(!window.mzoRpc || !window.mzoTok || !mzoTok()) return null;
+    return mzoRpc('owner_profile_get', { p_tenant: tenant() }).then(function(d){
+      var row = Array.isArray(d) ? d[0] : d, p = P(), changed = false;
+      if(row && (row.name || row.photo)){
+        if(row.name && row.name !== p.name){ p.name = row.name; changed = true; }
+        if(row.photo && row.photo !== p.photo){ p.photo = row.photo; changed = true; }
+        if(changed) save(p);
+        return;
+      }
+      if(p.name || p.photo) push({ p_name: p.name || '', p_photo: p.photo || '' });   /* أول مرة: نرفع اللي على الجهاز للسيرفر */
+    });
   }
   function sync(){
     var now = Date.now();
     if(now - lastSync < 60000) return;
     lastSync = now;
-    try{
-      if(!window.mzoRpc || !window.mzoTok || !mzoTok()) return;
-      mzoRpc('owner_profile_get', { p_tenant: tenant() }).then(function(d){
-        var row = Array.isArray(d) ? d[0] : d, p = P(), changed = false;
-        if(row && (row.name || row.photo)){
-          if(row.name && row.name !== p.name){ p.name = row.name; changed = true; }
-          if(row.photo && row.photo !== p.photo){ p.photo = row.photo; changed = true; }
-          if(changed){ save(p); apply(); }
-          return;
-        }
-        if(p.name || p.photo) push(p);   /* أول مرة: نرفع اللي على الجهاز للسيرفر */
-      }, function(){});
-    }catch(e){}
+    try{ var pr = fetchServer(); if(pr && pr.then) pr.then(function(){ try{ apply(); }catch(e){} }, function(){}); }catch(e){}
   }
   window.mzoOwnerProfileSet = function(k, v){
     var p = P();
     if(k === 'name'){ v = String(v || '').trim(); if(v) p.name = v; else delete p.name; }
     if(k === 'photo'){ if(v) p.photo = String(v); else delete p.photo; }
     save(p);
-    push(p);
+    push(k === 'name' ? { p_name: p.name || '' } : { p_photo: p.photo || '' });
     try{ mzoApplyHero(); }catch(e){}
   };
   function apply(){
@@ -39810,11 +39821,65 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
       } else if(!cur){ ph.innerHTML = '👑'; }
     }
     var b = document.getElementById('mzoV18PhotoBtn');
-    if(b) b.textContent = (ph && ph.querySelector('img')) ? '📷 تغيير الصورة' : '📷 أضف صورة';
+    if(b){
+      b.textContent = (ph && ph.querySelector('img')) ? '📷 تغيير الصورة' : '📷 أضف صورة';
+      var wrap = document.getElementById('mzoOwnerPhotoBtns');
+      if(!wrap){
+        wrap = document.createElement('div'); wrap.id = 'mzoOwnerPhotoBtns';
+        if(b.parentNode){ b.parentNode.insertBefore(wrap, b); wrap.appendChild(b); }
+      }
+      var del = document.getElementById('mzoOwnerPhotoDel');
+      if(!del && wrap){
+        del = document.createElement('button');
+        del.id = 'mzoOwnerPhotoDel'; del.type = 'button'; del.textContent = '🗑 إزالة الصورة';
+        del.onclick = function(ev){ if(ev) ev.stopPropagation(); window.mzoOwnerPhotoRemove(); };
+        wrap.appendChild(del);
+      }
+      if(del) del.style.display = p.photo ? 'inline-flex' : 'none';
+    }
   }
-  var prev = window.mzoApplyHero;
+  window.mzoOwnerPhotoRemove = function(){
+    var p = P();
+    if(!p.photo) return;
+    function go(ok){ if(!ok) return; window.mzoOwnerProfileSet('photo', ''); }
+    try{
+      if(window.mzoConfirm){
+        window.mzoConfirm({ icon:'🗑', title:'إزالة الصورة؟', text:'هترجع صورة جوجل لو موجودة، ولو مفيش هتظهر علامة التاج.', ok:'🗑 إزالة', danger:true }).then(go);
+        return;
+      }
+    }catch(e){}
+    go(window.confirm('إزالة الصورة؟'));
+  };
+  var prev = window.mzoApplyHero, paintedOnce = false;
+  function hideIdentity(){
+    try{
+      var nm = document.getElementById('mzoName'), ph = document.getElementById('mzoPhoto');
+      if(nm) nm.style.visibility = 'hidden';
+      if(ph) ph.style.visibility = 'hidden';
+    }catch(e){}
+  }
+  function showIdentity(){
+    try{
+      var nm = document.getElementById('mzoName'), ph = document.getElementById('mzoPhoto');
+      if(nm) nm.style.visibility = '';
+      if(ph) ph.style.visibility = '';
+    }catch(e){}
+  }
   window.mzoApplyHero = function(){
     var r; try{ r = prev.apply(this, arguments); }catch(e){}
+    if(!paintedOnce){
+      /* أول رسم: نستنى رد السيرفر (أو 500 مللي) ونرسم مرة واحدة بدل ما الاسم يتقلب */
+      hideIdentity();
+      var done = false;
+      var finish = function(){ if(done) return; done = true; paintedOnce = true; try{ apply(); }catch(e){} showIdentity(); };
+      try{
+        lastSync = 0;
+        var pr = fetchServer();
+        if(pr && pr.then) pr.then(finish, finish); else finish();
+      }catch(e){ finish(); }
+      setTimeout(finish, 500);
+      return r;
+    }
     try{ apply(); }catch(e){}
     try{ sync(); }catch(e){}
     return r;
