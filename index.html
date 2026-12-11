@@ -40363,6 +40363,12 @@ html:root:root #mzDock.big:not(.c) #mzAv .im{ inset: 6px; }
 html:root:root #mzDock.big:not(.c) #mzAv{ left: 11px; }
 </style>
 
+<style id="mz-splash-guard">
+/* even if a splash node outlives the boot class, it must never paint white
+   over the app: no background, no animation, no stacking over the page */
+#fmSplash{ background: transparent !important; animation: none !important; }
+</style>
+
 <style id="mz-dock-cheap">
 /* ===== the dock must never animate layout =====
    width/height/border-radius transitions made the top bar crawl behind the
@@ -40427,8 +40433,12 @@ html.mz-screen-open .mzo-back{ transform: translate3d(-50%, 12px, 0); }
   var de=document.documentElement, done=false;
   function ready(){
     if(done) return; done=true;
+    /* the node goes first, in the same tick as the class: dropping the class
+       re-arms #fmBrandCSS, whose white background and fmSplashOut animation
+       (1.2s delay, fill both) would paint over the app for the length of the
+       fade. Removing the node means there is nothing left to paint white. */
     var s=document.getElementById('fmSplash');
-    if(s){ s.style.transition='opacity .22s ease'; s.style.opacity='0'; setTimeout(function(){ try{ s.parentNode && s.parentNode.removeChild(s); }catch(e){} },260); }
+    if(s){ try{ s.parentNode && s.parentNode.removeChild(s); }catch(e){ s.style.display='none'; } }
     de.classList.remove('mz-booting');
   }
   function ok(){
