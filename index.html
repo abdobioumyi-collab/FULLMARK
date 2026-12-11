@@ -3173,7 +3173,11 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
       <span class="qm-item-label" id="qmNotifLabel">إشعاراتي<small id="qmNotifLabelSmall">كل الرسائل اللي وصلتلك من المس</small></span>
       <span class="qm-item-count" id="qmNotifCount" style="display:none;"></span>
     </button>
-    <!-- "كمل من هنا" moved off the home page entirely — see mzContinueRowSync()/
+    <button type="button" class="qm-item-btn" id="qmStuLogoutRow" style="display:none;" onclick="closeQuickMenu(); mzStuLogoutAsk();">
+        <span class="qm-item-icon tone-danger"><i class="fa-solid fa-right-from-bracket"></i></span>
+        <span class="qm-item-label">تسجيل الخروج<small>تخرج من حسابك على الجهاز ده</small></span>
+      </button>
+      <!-- "كمل من هنا" moved off the home page entirely — see mzContinueRowSync()/
          mzMaybeShowContinuePopup()/mzGoToLastUnit() in JS. Students-only: hidden
          whenever isAdminUnlocked is true, admin has nothing to "continue". -->
     <button type="button" class="qm-item-btn" id="qmContinueRow" style="display:none;" onclick="closeQuickMenu(); mzGoToLastUnit();">
@@ -39110,5 +39114,66 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
 @media(min-width:900px){#fmSplash svg{width:min(560px,56vw)}}
 @keyframes fmSplashOut{0%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#fmSplash{animation-duration:.01s!important;animation-delay:.4s!important}}
-</style></body>
+</style>
+<script id="mzStuLogoutJS">
+/* تسجيل خروج الطالب: تأكيد بنافذة من تصميم التطبيق، وبعدها مسح الجلسة وربط الجهاز فقط */
+function mzStuIsStudent(){
+  try{ if(typeof myStudent!=='undefined' && myStudent) return true; }catch(e){}
+  try{ if(localStorage.getItem('mz_student_phone')) return true; }catch(e){}
+  return false;
+}
+function mzStuLogoutSync(){
+  var b=document.getElementById('qmStuLogoutRow');
+  if(!b) return;
+  var show=false;
+  try{ show = mzStuIsStudent() && !(isAdminUnlocked && adminToken); }catch(e){ show = mzStuIsStudent(); }
+  try{ if(window.mzoTok && window.mzoTok()) show=false; }catch(e){}
+  b.style.display = show ? 'flex' : 'none';
+}
+async function mzStuLogoutRun(){
+  var ph=null;
+  try{ ph=localStorage.getItem('mz_student_phone'); }catch(e){}
+  try{ myStudent=null; }catch(e){}
+  try{
+    localStorage.removeItem('mz_student_phone');
+    localStorage.removeItem('mz_device_token');
+    localStorage.removeItem('mz_pending_device_token');
+    if(ph) localStorage.removeItem('mz_last_status_'+ph);
+  }catch(e){}
+  try{ if(window._supabase && _supabase.auth) await _supabase.auth.signOut(); }catch(e){}
+  try{ location.reload(); }catch(e){ location.href = location.pathname + location.search; }
+}
+function mzStuLogoutAsk(){
+  var old=document.getElementById('mzStuLogoutAsk'); if(old) old.remove();
+  var o=document.createElement('div');
+  o.id='mzStuLogoutAsk'; o.dir='rtl';
+  o.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,12,24,.62);backdrop-filter:blur(5px);font-family:Cairo,sans-serif';
+  o.innerHTML='<div style="background:#fff;color:#2C2230;border-radius:24px;padding:22px 20px 16px;max-width:330px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4)">'
+    +'<div style="width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,#C24C43 12%,transparent);color:#C24C43;font-size:1.35rem"><i class="fa-solid fa-right-from-bracket"></i></div>'
+    +'<h3 style="margin:6px 0 16px;font-weight:900;font-size:1.1rem;line-height:1.6">متأكد إنك عايز تسجل خروج؟</h3>'
+    +'<div style="display:flex;gap:10px">'
+    +'<button id="mzStuAskNo" type="button" style="flex:1;padding:12px;border:0;border-radius:14px;background:#f0e9ee;color:#5b4b59;font:900 .9rem Cairo,sans-serif;cursor:pointer">لا</button>'
+    +'<button id="mzStuAskYes" type="button" style="flex:1;padding:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#C24C43,#8f342d);color:#fff;font:900 .9rem Cairo,sans-serif;cursor:pointer">نعم</button>'
+    +'</div></div>';
+  document.body.appendChild(o);
+  function close(){ o.remove(); }
+  o.querySelector('#mzStuAskNo').onclick=close;
+  o.onclick=function(e){ if(e.target===o) close(); };
+  o.querySelector('#mzStuAskYes').onclick=function(){
+    var y=o.querySelector('#mzStuAskYes'), n=o.querySelector('#mzStuAskNo');
+    y.disabled=true; n.disabled=true; y.textContent='بنسجّل الخروج…';
+    try{ mzStuLogoutRun(); }catch(e){ close(); }
+  };
+}
+window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; window.mzStuLogoutRun=mzStuLogoutRun;
+(function(){
+  var oq=window.openQuickMenu;
+  if(typeof oq==='function'){
+    window.openQuickMenu=function(){ var r=oq.apply(this,arguments); try{ mzStuLogoutSync(); }catch(e){} return r; };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ try{ mzStuLogoutSync(); }catch(e){} });
+  else setTimeout(function(){ try{ mzStuLogoutSync(); }catch(e){} }, 1200);
+})();
+</script>
+</body>
 </html>
