@@ -9227,7 +9227,14 @@ async function submitPaymentRequest(){
     const screenshotForAi = pendingScreenshotUrl;
     pendingScreenshotUrl = null; pendingScreenshotHash = null;
     subscribeRealtimeStatus(phone);
-    showGatePending();
+    if(reg && reg.result === 'moved_active'){
+      // رجوع نفس الحساب على صف مفعّل: يدخل على طول من غير رسالة مراجعة
+      try{ localStorage.setItem('mz_last_status_' + phone, 'active'); }catch(e){}
+      try{ mzPointsInit(); }catch(e){}
+      closeGate();
+    } else {
+      showGatePending();
+    }
     // Fire-and-forget: does NOT block the student's flow. Runs the real
     // Claude vision check server-side and writes the verdict back onto
     // this row a few seconds later — the admin list/lightbox picks it up
