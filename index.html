@@ -28867,10 +28867,17 @@ html.mz-dark .mzo-hname{background-image:linear-gradient(100deg,#fff,#CDB8F5 45%
 
 <script>
 /* ===== دخول المدرس بجوجل + تسجيل مدرس جديد + لوحة المالك ===== */
-function mzStudentLink(slug){ return mzTeacherUrl(slug || window.MZ_TENANT || ''); }
+function mzStudentLink(slug){ var sl = slug || window.MZ_TENANT || ''; return sl ? mzTeacherUrl(sl) : ''; }
 function mzCopyTeacherLink(){
   var l = mzStudentLink();
+  /* على لوحة المالك مفيش منصة محددة: مننسخش رابط فاضي، نقوله يفتح منصة الأول */
+  if(!l){
+    try{ showToast('مفيش منصة محددة هنا — افتح منصة المدرس الأول وبعدين انسخ رابط الطلاب'); }
+    catch(e){ try{ alert('مفيش منصة محددة هنا. افتح منصة المدرس الأول وبعدين انسخ رابط الطلاب.'); }catch(_){} }
+    return false;
+  }
   try{ navigator.clipboard.writeText(l); showToast('✅ تم نسخ الرابط'); }catch(e){ prompt('انسخ الرابط:', l); }
+  return true;
 }
 function mzoEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 
@@ -29819,31 +29826,6 @@ function mzAcctSync(){
   if(s && s.textContent !== _e) s.textContent = _e;
   try{ var u = appSettings && appSettings.avatar_url; if(im && u){ im.src = u; im.style.display = 'block'; var ic = document.getElementById('qmAcctIc'); if(ic) ic.style.display = 'none'; } }catch(e){}
 }
-function mzAcctOpen(){
-  try{ localStorage.setItem('mz_teacher_seen','1'); }catch(e){}
-  if(!mzAcctIsTeacher()){ try{ if(!((window.MZ_SB_USER && window.MZ_SB_USER.email) || (window.mzoTok && window.mzoTok()) || localStorage.getItem('mz_admin_token') || (typeof __MZ_ALLOW_ANY_ADMIN!=='undefined' && __MZ_ALLOW_ANY_ADMIN && isAdminUnlocked && adminToken))) return; }catch(e){ return; } }
-  try{ closeQuickMenu(); }catch(e){}
-  var old = document.getElementById('mzAcctSheet'); if(old) old.remove();
-  var av = ''; try{ av = (appSettings && appSettings.avatar_url) || ''; }catch(e){}
-  var em = mzAcctEmail();
-  /* الحساب اللي داخل بجوجل: الاسم والإيميل والصورة من جلسته الحقيقية، مش من كاش المدرس */
-  try{ var _su = window.MZ_SB_USER; if(_su && _su.email){ em = _su.email; if(_su.photo && !av) av = _su.photo; } }catch(e){}
-  var o = document.createElement('div'); o.id = 'mzAcctSheet'; o.dir = 'rtl';
-  o.style.cssText = 'position:fixed;inset:0;z-index:99995;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,28,.55);backdrop-filter:blur(5px);font-family:Cairo,sans-serif;';
-  o.onclick = function(e){ if(e.target === o) o.remove(); };
-  o.innerHTML = '<div style="width:100%;max-width:440px;background:var(--glass-bg-strong,#fff);color:var(--ink,#2C2230);border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -20px 60px rgba(0,0,0,.3);">'
-    + (av ? '<span style="display:inline-block;position:relative;width:76px;height:76px;border-radius:22px;overflow:hidden;border:2px solid var(--line,#eee);vertical-align:top;"><img src="' + escapeHtml(av) + '" style="width:76px;height:76px;border-radius:0;object-fit:cover;display:block;"></span>' : '<div style="font-size:2.4rem;">👩‍🏫</div>')
-    + '<div style="font-weight:900;font-size:1.05rem;margin-top:8px;">' + escapeHtml(mzAcctName()) + '</div>'
-    + '<div style="direction:ltr;font-weight:700;font-size:.8rem;color:var(--ink-soft,#8C7B8A);margin-top:2px;">' + escapeHtml(em || 'الجيميل هيظهر بعد دخولك بجوجل المرة الجاية') + '</div>'
-    + '<div style="margin-top:12px;padding:10px;border-radius:14px;background:var(--glass-bg,#f6f0f4);font-size:.74rem;font-weight:700;direction:ltr;word-break:break-all;">' + escapeHtml(mzStudentLink()) + '</div>'
-    + '<button type="button" id="mzAcctCopy" style="margin-top:8px;border:0;background:none;color:var(--primary-deep,#8E3856);font:800 .8rem Cairo,sans-serif;cursor:pointer;">📋 نسخ رابط الطلاب</button>'
-    + '<button type="button" id="mzAcctOut" style="display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:14px;font:900 .92rem Cairo,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,#C24C43,#8f342d);">🚪 تسجيل الخروج من الحساب</button>'
-    + '<button type="button" id="mzAcctClose" style="display:block;width:100%;margin-top:8px;padding:11px;border:0;background:none;font:800 .85rem Cairo,sans-serif;color:var(--ink-soft,#8C7B8A);cursor:pointer;">إغلاق</button></div>';
-  document.body.appendChild(o);
-  document.getElementById('mzAcctClose').onclick = function(){ o.remove(); };
-  document.getElementById('mzAcctCopy').onclick = function(){ try{ mzCopyTeacherLink(); }catch(e){} };
-  document.getElementById('mzAcctOut').onclick = mzTeacherLogout;
-}
 async function mzTeacherLogout(){
   /* التأكيد بقى جوه البطاقة نفسها — مش محتاجين نافذة المتصفح */
   var b = document.getElementById('mzAcctOut'); if(b){ b.disabled = true; b.textContent = '...'; }
@@ -29932,6 +29914,9 @@ window.addEventListener('load', function(){ setTimeout(mzTopBarSync, 1600); setI
 #mzAcctSheet .as-grip{width:40px;height:4px;border-radius:2px;background:var(--line,#ddd);margin:0 auto 16px;}
 #mzAcctSheet .as-head{display:flex;align-items:center;gap:14px;}
 #mzAcctSheet .as-av{width:64px;height:64px;border-radius:20px;object-fit:cover;flex-shrink:0;border:2px solid var(--line,#eee);display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--primary-deep,#8e3856);background:var(--glass-bg,#f6f0f4);}
+/* الصورة جوه مربع 64 مقفول، عشان قص الوش يشتغل عليها زي الدوك */
+#mzAcctSheet .as-avw{width:64px;height:64px;border-radius:20px;overflow:hidden;position:relative;flex-shrink:0;border:2px solid var(--line,#eee);display:block;}
+#mzAcctSheet .as-avw .as-av{width:100%;height:100%;border:0;border-radius:0;object-fit:cover;display:block;}
 #mzAcctSheet .as-n{font-weight:900;font-size:1.08rem;line-height:1.3;}
 #mzAcctSheet .as-m{direction:ltr;text-align:right;font-weight:600;font-size:.8rem;color:var(--ink-soft,#8c7b8a);margin-top:2px;word-break:break-all;}
 #mzAcctSheet .as-role{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800;color:var(--teal-deep,#1d7a72);background:color-mix(in srgb,var(--teal,#2aa198) 14%,transparent);}
@@ -30066,7 +30051,7 @@ function mzAcctOpen(){
   o.onclick = function(e){ if(e.target === o) close(); };
   document.addEventListener('keydown', esc);
   o.innerHTML = '<div class="as-card"><div class="as-grip"></div>'
-    + '<div class="as-head">' + (av ? '<img class="as-av" alt="" src="' + escapeHtml(av) + '">' : '<div class="as-av"><i class="fa-solid fa-user-tie"></i></div>')
+    + '<div class="as-head">' + (av ? '<span class="as-avw"><img class="as-av" alt="" src="' + escapeHtml(av) + '"></span>' : '<div class="as-av"><i class="fa-solid fa-user-tie"></i></div>')
     + '<div style="min-width:0"><div class="as-n">' + escapeHtml((window.MZ_SB_USER && window.MZ_SB_USER.name) || mzAcctName()) + '</div>'
     + '<div class="as-m">' + escapeHtml(em || 'سيظهر البريد بعد تسجيل الدخول بـ Google') + '</div>'
     + '<span class="as-role"><i class="fa-solid fa-circle-check"></i>مدرس · مدير المنصة</span></div></div>'
@@ -30080,7 +30065,8 @@ function mzAcctOpen(){
   if(_gb) _gb.onclick = function(){ try{ close(); }catch(e){} try{ mzGoogleLogin('teacher'); }catch(e){} };
   document.getElementById('mzAcctClose').onclick = close;
   document.getElementById('mzAcctCopy').onclick = function(){
-    try{ mzCopyTeacherLink(); }catch(e){}
+    var ok = false; try{ ok = mzCopyTeacherLink(); }catch(e){}
+    if(!ok) return;
     var sp = this.querySelector('span'); sp.textContent = 'تم النسخ'; var b = this; setTimeout(function(){ sp.textContent = 'نسخ'; }, 1800);
   };
   document.getElementById('mzAcctOut').onclick = function(){
