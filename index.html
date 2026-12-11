@@ -26510,6 +26510,11 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 #mzInstall button{border:0;border-radius:12px;padding:11px 14px;font:700 14px Cairo,sans-serif;cursor:pointer}
 #mzInstYes{background:var(--primary,#4f46e5);color:#fff;width:100%;margin-bottom:6px}
 #mzInstNo{background:transparent;color:inherit;opacity:.7;width:100%}
+html.mz-install-on .gate-overlay{align-items:flex-start!important;padding-top:14px!important;padding-bottom:calc(var(--mz-install-h,180px) + 20px)!important;}
+html.mz-install-on .gate-card{max-height:calc(100vh - var(--mz-install-h,180px) - 44px)!important;}
+html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
+#mzInstall{padding:13px 16px!important;}
+#mzInstall .d{font-size:12.5px!important;margin-bottom:9px!important;}
 </style>
 <div id="mzInstall" dir="rtl">
   <div class="t" id="mzInstTitle">📲 ثبّت التطبيق على موبايلك</div>
@@ -26524,11 +26529,15 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   var standalone=window.navigator.standalone===true || (window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   if(standalone) return;
   var deferred=null, DAYS=[3,7,14,30];
+  function mzInstMeasure(){ try{ var h=box.offsetHeight||0; if(h) document.documentElement.style.setProperty('--mz-install-h', h+'px'); }catch(_){} }
+  function mzInstPad(){ try{ document.documentElement.classList.add('mz-install-on'); mzInstMeasure(); requestAnimationFrame(mzInstMeasure); setTimeout(mzInstMeasure,350); setTimeout(mzInstMeasure,1200); }catch(_){} }
+  window.addEventListener('resize', function(){ try{ if(document.documentElement.classList.contains('mz-install-on')) mzInstMeasure(); }catch(_){} });
+  function mzInstUnpad(){ try{ document.documentElement.classList.remove('mz-install-on'); }catch(_){} }
   function reaskMs(){ var n=0; try{ n=+localStorage.getItem('mz_install_asked_n')||0; }catch(_){} return DAYS[Math.min(Math.max(n-1,0),DAYS.length-1)]*24*3600*1000; }
   function dismissed(){ try{ var t=+localStorage.getItem('mz_install_asked')||0; return t&&Date.now()-t<reaskMs(); }catch(_){ return false; } }
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; });
-  window.addEventListener('appinstalled',function(){ box.style.display='none'; deferred=null; });
-  function hide(){ box.style.display='none'; try{ var n=(+localStorage.getItem('mz_install_asked_n')||0)+1; localStorage.setItem('mz_install_asked_n',String(n)); localStorage.setItem('mz_install_asked',String(Date.now())); }catch(_){} }
+  window.addEventListener('appinstalled',function(){ box.style.display='none'; mzInstUnpad(); deferred=null; });
+  function hide(){ box.style.display='none'; mzInstUnpad(); try{ var n=(+localStorage.getItem('mz_install_asked_n')||0)+1; localStorage.setItem('mz_install_asked_n',String(n)); localStorage.setItem('mz_install_asked',String(Date.now())); }catch(_){} }
   no.addEventListener('click',hide);
   yes.addEventListener('click',async function(){
     if(deferred){ var ch=null; try{ deferred.prompt(); ch=await deferred.userChoice; }catch(_){} deferred=null; if(ch&&ch.outcome==='dismissed') hide(); else box.style.display='none'; }
@@ -26546,9 +26555,9 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     if(isIOS){
       desc.innerHTML='على الآيفون: اضغط زر <b>المشاركة</b> ⬆️ في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>. بعدها افتح المنصة من الأيقونة عشان تظهر الإشعارات.';
       yes.style.display='none'; no.textContent='تمام، فهمت';
-      box.style.display='block';
+      box.style.display='block'; mzInstPad();
     }else if(deferred){
-      yes.style.display='block'; box.style.display='block';
+      yes.style.display='block'; box.style.display='block'; mzInstPad();
     }else if(++tries<8){ setTimeout(tryShow,2000); }
   }
   window.addEventListener('beforeinstallprompt',function(){ setTimeout(tryShow,1500); });
