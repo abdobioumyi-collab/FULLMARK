@@ -1,6 +1,6 @@
 // Service Worker — تثبيت كتطبيق + Web Push تفاعلي + تخزين ذكي يخلّي الفتح أسرع.
 // كل إشعار بيتوجّه للمكان المناسب جوه البرنامج لما حد يدوس عليه (حسب نوعه).
-const CACHE_NAME = 'mz-platform-v20';
+const CACHE_NAME = 'mz-platform-v21';
 const META = 'mz-meta';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
