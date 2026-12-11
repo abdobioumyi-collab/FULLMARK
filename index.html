@@ -38948,11 +38948,6 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
 
 <!-- ===== v18 owner panel fixes (added, additive) ===== -->
 <style id="mzV18Css">
-#mzoOverlay .mzo-hero{padding:12px 0 4px !important;}
-#mzoOverlay .mzo-photo-wrap{width:104px !important;height:104px !important;margin:0 auto 8px !important;grid-row:auto !important;position:relative !important;}
-#mzoOverlay .mzo-photo{font-size:2.4rem !important;}
-#mzoOverlay .mzo-hname{font-size:1.6rem !important;margin-top:6px !important;}
-#mzoOverlay .mzo-cam{display:none !important;}
 #mzoV18PhotoBtn{display:inline-flex;align-items:center;gap:6px;margin:2px auto 10px;padding:7px 14px;border:1.5px solid rgba(150,120,170,.35);background:var(--card,#fff);color:var(--ink,#2C2230);border-radius:999px;font:800 .74rem Cairo,sans-serif;cursor:pointer;}
 #mzoV18PhotoBtn:hover{background:rgba(150,120,170,.08);}
 .mzo-stats .mzo-load{grid-column:1/-1;text-align:center;font:800 .9rem Cairo,sans-serif;color:var(--ink-soft,#6b5a68);padding:18px 0;}
@@ -39026,14 +39021,7 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
       var b = document.getElementById('mzoV18PhotoBtn');
       /* keep this stylesheet last and pin the hero sizes inline, because the panel injects its own stylesheets after page load */
       try{ var st = document.getElementById('mzV18Css'); if(st) document.body.appendChild(st); }catch(e){}
-      try{
-        var wr = hero.querySelector('.mzo-photo-wrap');
-        if(wr){ wr.style.setProperty('width','104px','important'); wr.style.setProperty('height','104px','important'); wr.style.setProperty('margin','0 auto 8px','important'); wr.style.setProperty('grid-row','auto','important'); }
-        var ph = hero.querySelector('.mzo-photo');
-        if(ph){ ph.style.setProperty('font-size','2.4rem','important'); }
-        var nm = hero.querySelector('.mzo-hname');
-        if(nm){ nm.style.setProperty('font-size','1.6rem','important'); nm.style.setProperty('margin-top','6px','important'); }
-      }catch(e){}
+      /* v4: sizes come from the owner stylesheet, not inline pins */
       if(!b){
         b = document.createElement('button');
         b.id = 'mzoV18PhotoBtn'; b.type = 'button';
@@ -39235,6 +39223,447 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ try{ mzStuLogoutSync(); }catch(e){} });
   else setTimeout(function(){ try{ mzStuLogoutSync(); }catch(e){} }, 1200);
 })();
+</script>
+
+<style id="fmOwnerV4">
+/* ===== لوحة المالك v4 — تصميم جديد (FULL MARK) ===== */
+#mzoOverlay{
+  --fm-purple:#5B2BB5; --fm-purple-deep:#3A1A85; --fm-purple-mid:#6A35C9;
+  --fm-gold:#E9C46A; --fm-gold-soft:#FFE9B0;
+  --fm-ink:#1B1533; --fm-soft:#6E6789; --fm-line:rgba(58,26,133,.10);
+  --fm-card:#FFFFFF; --fm-tint:#F1ECFB; --fm-tint2:#F7F5FD;
+  --fm-ok:#0F7A57; --fm-ok-bg:#E3F7ED; --fm-bad:#BE3A3A; --fm-bad-bg:#FDECEC; --fm-warn:#96610A; --fm-warn-bg:#FFF6E3;
+  background:
+    radial-gradient(110% 46% at 100% -6%, #EFE6FF 0%, rgba(239,230,255,0) 62%),
+    radial-gradient(110% 46% at 0% -6%, #FFEFF6 0%, rgba(255,239,246,0) 58%),
+    linear-gradient(180deg,#FBFAFF 0%,#F5F3FB 52%,#F1EFF7 100%) !important;
+  color:var(--fm-ink) !important;
+  font-family:'Cairo',sans-serif !important;
+}
+#mzoOverlay .mzo-wrap{max-width:900px;margin:0 auto;padding:12px 12px 96px !important;}
+@media(min-width:760px){#mzoOverlay .mzo-wrap{padding:18px 18px 110px !important;}}
+
+/* ===== الشريط العلوي ===== */
+#mzoOverlay .mzo-topbar{position:sticky;top:0;z-index:12;background:rgba(255,255,255,.88) !important;
+  -webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+  border-bottom:1px solid var(--fm-line) !important;box-shadow:0 6px 20px rgba(58,26,133,.06) !important;}
+#mzoOverlay .mzo-tb-in{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;}
+#mzoOverlay .mzo-brand{display:flex;align-items:center;gap:10px;min-width:0;}
+#mzoOverlay .mzo-brand-ic{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  background:linear-gradient(145deg,#FFF0C2,#EFC35C) !important;color:#5A3A00 !important;box-shadow:0 6px 14px rgba(196,146,40,.28) !important;}
+#mzoOverlay .mzo-brand b{display:block;font:900 .98rem/1.25 'Cairo',sans-serif !important;color:var(--fm-ink) !important;letter-spacing:0;}
+#mzoOverlay .mzo-brand small{display:block;font:700 .66rem/1.3 'Cairo',sans-serif !important;color:var(--fm-soft) !important;}
+#mzoOverlay .mzo-tb-btns{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+#mzoOverlay .mzo-tb-btns button{height:38px;padding:0 13px;border-radius:13px;border:1px solid var(--fm-line) !important;background:#fff !important;
+  color:var(--fm-ink) !important;font:800 .76rem 'Cairo',sans-serif !important;cursor:pointer;box-shadow:0 3px 10px rgba(58,26,133,.07);transition:transform .12s,background .18s;}
+#mzoOverlay .mzo-tb-btns button:active{transform:scale(.96);}
+#mzoOverlay .mzo-tb-btns button.out{background:#FFF4F4 !important;color:var(--fm-bad) !important;border-color:#F6D2D2 !important;}
+#mzoOverlay #mzoPushPill{height:38px !important;border-radius:13px !important;border:1px solid #EADFC0 !important;background:#FFFBF0 !important;color:#8A6400 !important;font:800 .72rem 'Cairo',sans-serif !important;padding:0 11px !important;}
+
+/* ===== كارت المالك ===== */
+#mzoOverlay .mzo-hero{position:relative;overflow:hidden;
+  display:grid !important;grid-template-columns:auto minmax(0,1fr) auto !important;flex-direction:row !important;
+  align-items:center !important;justify-items:start !important;text-align:right !important;
+  gap:2px 14px !important;padding:16px !important;margin-top:0 !important;border-radius:24px !important;
+  background:linear-gradient(135deg,#FFFFFF 0%,#FBF8FF 52%,#F2E9FF 100%) !important;
+  border:1px solid var(--fm-line) !important;box-shadow:0 16px 36px rgba(58,26,133,.10) !important;}
+#mzoOverlay .mzo-hero::after{content:'';position:absolute;inset-inline-start:-70px;top:-90px;width:210px;height:210px;border-radius:50%;
+  background:radial-gradient(circle,rgba(233,196,106,.26),rgba(233,196,106,0) 68%);pointer-events:none;}
+#mzoOverlay .mzo-photo-wrap{grid-row:1/6 !important;grid-column:auto !important;position:relative;z-index:1;cursor:pointer;
+  width:78px !important;height:78px !important;margin:0 !important;padding:0 !important;background:none !important;
+  display:flex;align-items:center;justify-content:center;box-shadow:none !important;}
+#mzoOverlay .mzo-photo-wrap::before{display:none !important;}
+#mzoOverlay .mzo-photo{width:78px !important;height:78px !important;border-radius:50% !important;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem !important;background:#fff !important;border:0 !important;
+  box-shadow:0 0 0 3px #fff,0 0 0 5px var(--fm-gold),0 10px 22px rgba(58,26,133,.16) !important;}
+#mzoOverlay .mzo-photo img{width:100% !important;height:100% !important;object-fit:cover !important;object-position:center top;background:#fff;border-radius:50% !important;}
+#mzoOverlay .mzo-photo:not(:has(img)){border-radius:50% !important;background:linear-gradient(150deg,#F6F0FF,#E2D2FF) !important;color:var(--fm-purple) !important;}
+#mzoOverlay .mzo-cam{display:none !important;}
+#mzoOverlay .mzo-hname{position:relative;z-index:2;margin:0 !important;padding:0 !important;
+  font:900 1.22rem/1.35 'Cairo',sans-serif !important;color:var(--fm-ink) !important;-webkit-text-fill-color:var(--fm-ink) !important;
+  background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;
+  text-align:right !important;direction:ltr;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#mzoOverlay .mzo-hrole{display:inline-block;margin:5px 0 0 !important;padding:4px 12px !important;border-radius:99px;
+  background:linear-gradient(135deg,var(--fm-gold-soft),var(--fm-gold)) !important;color:#5A3A00 !important;
+  font:800 .68rem/1.5 'Cairo',sans-serif !important;box-shadow:0 5px 12px rgba(196,146,40,.24) !important;}
+#mzoOverlay .mzo-hero small{display:block;margin:5px 0 0 !important;color:var(--fm-soft) !important;
+  font:700 .68rem/1.4 'Cairo',sans-serif !important;direction:ltr;text-align:right !important;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#mzoOverlay .mzo-hdiv{display:none !important;}
+#mzoOverlay #mzoV18PhotoBtn{grid-column:3 !important;grid-row:1/4 !important;align-self:center !important;z-index:3;
+  display:inline-flex !important;align-items:center;gap:5px;
+  margin:0 !important;padding:7px 13px !important;border:1.5px solid #E2D8F7 !important;background:#fff !important;
+  color:var(--fm-purple-deep) !important;border-radius:99px !important;font:800 .66rem 'Cairo',sans-serif !important;
+  cursor:pointer;box-shadow:0 4px 12px rgba(58,26,133,.08);}
+#mzoOverlay #mzoV18PhotoBtn:hover{background:#F8F4FF !important;}
+
+/* ===== الإحصائيات ===== */
+#mzoOverlay .mzo-stats{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;margin:14px 0 0 !important;}
+#mzoOverlay .mzo-stats .mzo-load{grid-column:1/-1;text-align:center;font:800 .88rem 'Cairo',sans-serif;color:var(--fm-soft);padding:22px 0;}
+#mzoOverlay .fmo-stat{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"n ic" "l ic" "s ic";column-gap:11px;align-items:center;text-align:right;direction:rtl;
+  padding:13px 14px;border-radius:20px;background:#fff;border:1px solid var(--fm-line);
+  box-shadow:0 10px 24px rgba(58,26,133,.07);cursor:pointer;transition:transform .12s,box-shadow .2s;}
+#mzoOverlay .fmo-stat:active{transform:scale(.975);}
+#mzoOverlay .fmo-stat-ic{grid-area:ic;width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;background:var(--g,var(--fm-tint));}
+#mzoOverlay .fmo-stat-n{grid-area:n;font:800 1.45rem/1.15 'Poppins','Cairo',sans-serif;color:var(--fm-purple-deep);direction:ltr;text-align:right;letter-spacing:-.5px;}
+#mzoOverlay .fmo-stat-l{grid-area:l;font:800 .75rem/1.3 'Cairo',sans-serif;color:var(--fm-ink);text-align:right;}
+#mzoOverlay .fmo-stat-s{grid-area:s;font:600 .63rem/1.4 'Cairo',sans-serif;color:var(--fm-soft);text-align:right;}
+@media(min-width:760px){#mzoOverlay .mzo-stats{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:12px !important;}}
+
+/* ===== شبكة الاختصارات ===== */
+#mzoOverlay .mzo-tabs{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;
+  padding:10px !important;margin:14px 0 !important;background:#fff !important;border:1px solid var(--fm-line) !important;
+  border-radius:22px !important;box-shadow:0 10px 24px rgba(58,26,133,.06) !important;overflow:visible !important;}
+#mzoOverlay .mzo-tabs button{display:flex !important;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;
+  min-height:76px;padding:12px 3px !important;border:0 !important;border-radius:16px !important;background:var(--fm-tint2) !important;
+  color:var(--fm-ink) !important;font:800 .65rem/1.3 'Cairo',sans-serif !important;box-shadow:none !important;
+  white-space:normal !important;text-align:center;cursor:pointer;transition:background .18s,transform .12s;}
+#mzoOverlay .mzo-tabs button i{font-style:normal;font-size:1.3rem;line-height:1;}
+#mzoOverlay .mzo-tabs button:active{transform:scale(.97);}
+#mzoOverlay .mzo-tabs button.on{background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep)) !important;
+  color:#fff !important;box-shadow:0 12px 24px rgba(91,43,181,.30) !important;}
+#mzoOverlay .mzo-tabs button.on i{filter:drop-shadow(0 2px 4px rgba(0,0,0,.25));}
+@media(min-width:620px){#mzoOverlay .mzo-tabs{grid-template-columns:repeat(5,minmax(0,1fr)) !important;}}
+
+/* ===== تبويب المدرسين: إضافة + بحث + فلاتر ===== */
+#mzoOverlay .fmo-add{border-radius:20px !important;border:1.5px dashed #C3ADEF !important;background:#F8F4FF !important;
+  overflow:hidden;margin-bottom:12px !important;padding:0 !important;}
+#mzoOverlay .fmo-add summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:14px 16px;
+  font:900 .92rem 'Cairo',sans-serif;color:var(--fm-purple) !important;border:0 !important;margin:0 !important;}
+#mzoOverlay .fmo-add summary::-webkit-details-marker{display:none;}
+#mzoOverlay .fmo-add-ic{width:28px;height:28px;flex:0 0 28px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep));color:#fff;font:900 .95rem/1 'Cairo',sans-serif;}
+#mzoOverlay .fmo-add-ar{margin-inline-start:auto;font:900 1.1rem/1 'Cairo',sans-serif;opacity:.6;transition:transform .2s;}
+#mzoOverlay .fmo-add[open] .fmo-add-ar{transform:rotate(90deg);}
+#mzoOverlay .fmo-add-in{padding:2px 16px 16px;display:grid;gap:6px;border-top:1px dashed #DCCEF8;margin-top:2px;padding-top:14px;}
+#mzoOverlay .fmo-fl{font:800 .7rem 'Cairo',sans-serif;color:var(--fm-soft);margin-top:6px;}
+#mzoOverlay .fmo-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#mzoOverlay .fmo-2col>div{display:grid;gap:6px;min-width:0;}
+#mzoOverlay .fmo-add input{height:46px !important;border-radius:13px !important;font:700 .86rem 'Cairo',sans-serif !important;}
+#mzoOverlay .fmo-add-go{height:48px;margin-top:12px;border:0;border-radius:14px;cursor:pointer;
+  background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep));color:#fff;font:900 .9rem 'Cairo',sans-serif;
+  box-shadow:0 10px 22px rgba(91,43,181,.26);}
+#mzoOverlay .fmo-msg{min-height:1.1em;margin-top:8px;font:800 .78rem 'Cairo',sans-serif;}
+#mzoOverlay .fmo-hint{margin-top:6px;font:600 .7rem/1.7 'Cairo',sans-serif;color:var(--fm-soft);}
+#mzoOverlay .fmo-tools{display:flex;gap:8px;margin-bottom:10px;}
+#mzoOverlay .fmo-search{flex:1;min-width:0;position:relative;display:flex;align-items:center;}
+#mzoOverlay .fmo-search-ic{position:absolute;inset-inline-start:14px;font-size:.9rem;opacity:.55;pointer-events:none;}
+#mzoOverlay .fmo-search input{width:100%;height:50px !important;padding:0 40px 0 14px !important;border-radius:16px !important;
+  font:700 .88rem 'Cairo',sans-serif !important;box-shadow:0 6px 16px rgba(58,26,133,.06);}
+#mzoOverlay .fmo-sel{height:50px;padding:0 15px;border-radius:16px;border:1.5px solid #D9D2EC;background:#fff;color:var(--fm-ink);
+  font:800 .8rem 'Cairo',sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 6px 16px rgba(58,26,133,.06);}
+#mzoOverlay .fmo-sel.on{background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep));color:#fff;border-color:transparent;}
+#mzoOverlay .fmo-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none;}
+#mzoOverlay .fmo-chips::-webkit-scrollbar{display:none;}
+#mzoOverlay .mzv-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:99px;
+  border:1.5px solid #E1DCF0 !important;background:#fff !important;color:var(--fm-soft) !important;
+  font:800 .76rem 'Cairo',sans-serif !important;cursor:pointer;transition:background .16s,color .16s;}
+#mzoOverlay .mzv-chip b{min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:flex;align-items:center;justify-content:center;
+  background:#F0EDF9 !important;color:var(--fm-purple-deep) !important;font:800 .68rem 'Poppins','Cairo',sans-serif;direction:ltr;}
+#mzoOverlay .mzv-chip.on{background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep)) !important;border-color:transparent !important;
+  color:#fff !important;box-shadow:0 8px 18px rgba(91,43,181,.28) !important;}
+#mzoOverlay .mzv-chip.on b{background:var(--fm-gold) !important;color:#3A1A85 !important;}
+#mzoOverlay .mzl-h{font:900 .82rem 'Cairo',sans-serif;color:var(--fm-soft);margin:8px 2px 8px;}
+
+/* ===== كارت المدرس ===== */
+#mzoOverlay .fmo-tc{position:relative;margin-bottom:12px;border-radius:22px;background:#fff;border:1px solid var(--fm-line);
+  box-shadow:0 12px 28px rgba(58,26,133,.08);overflow:hidden;transition:box-shadow .2s,transform .12s;}
+#mzoOverlay .fmo-tc::before{content:'';position:absolute;right:0;left:auto;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#CDBBF2,#8E68E0);}
+#mzoOverlay .fmo-tc.is-ok::before{background:linear-gradient(180deg,#7FDDB4,#0F9C6B);}
+#mzoOverlay .fmo-tc.is-bad::before{background:linear-gradient(180deg,#F5A7A7,#BE3A3A);}
+#mzoOverlay .fmo-tc.is-gray::before{background:linear-gradient(180deg,#D3D7E6,#98A0B8);}
+#mzoOverlay .fmo-tc-head{display:flex;gap:12px;align-items:flex-start;padding:15px 15px 0;}
+#mzoOverlay .fmo-tc .mzo-av-wrap{flex:0 0 56px !important;width:56px !important;height:56px !important;padding:0 !important;background:none !important;box-shadow:none !important;}
+#mzoOverlay .fmo-tc .mzo-av-wrap::before{display:none !important;}
+#mzoOverlay .fmo-tc .mzo-av{width:56px !important;height:56px !important;border-radius:50%;overflow:hidden;position:relative;display:flex;
+  align-items:center;justify-content:center;background:linear-gradient(150deg,#F0E9FF,#DFD1FB) !important;color:var(--fm-purple) !important;
+  font:900 1.35rem 'Cairo',sans-serif !important;box-shadow:0 0 0 3px #fff,0 0 0 5px #EFE4FF,0 8px 18px rgba(58,26,133,.14) !important;}
+#mzoOverlay .fmo-tc .mzo-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;}
+#mzoOverlay .fmo-tc .mzo-av .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+#mzoOverlay .fmo-tc-id{flex:1;min-width:0;}
+#mzoOverlay .fmo-tc-name{margin:0;font:900 1.02rem/1.4 'Cairo',sans-serif;color:var(--fm-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#mzoOverlay .fmo-tc-mail{margin-top:2px;font:700 .72rem/1.4 'Cairo',sans-serif;color:var(--fm-soft);direction:ltr;text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#mzoOverlay .fmo-tc-mail.none{color:#A39DB8;font-style:normal;}
+#mzoOverlay .fmo-tc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;}
+#mzoOverlay .fmo-tag{padding:3px 9px;border-radius:99px;font:800 .64rem/1.5 'Cairo',sans-serif;background:#F1EEF9;color:#4B3E6E;}
+#mzoOverlay .fmo-tag.ok{background:var(--fm-ok-bg);color:var(--fm-ok);}
+#mzoOverlay .fmo-tag.bad{background:var(--fm-bad-bg);color:var(--fm-bad);}
+#mzoOverlay .fmo-tag.ghost{background:#F5F4F9;color:#8C86A0;}
+#mzoOverlay .fmo-tag.info{background:#E7F0FD;color:#2B5F91;}
+
+/* الأرقام الأربعة بعناوينها */
+#mzoOverlay .fmo-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:13px 15px 0;
+  background:#EDE9F7;border:1px solid #EDE9F7;border-radius:16px;overflow:hidden;}
+#mzoOverlay .fmo-m{background:var(--fm-tint2);padding:10px 3px;text-align:center;}
+#mzoOverlay .fmo-m b{display:block;font:800 1rem/1.2 'Poppins','Cairo',sans-serif;color:var(--fm-purple-deep);direction:ltr;letter-spacing:-.4px;}
+#mzoOverlay .fmo-m span{display:block;margin-top:3px;font:700 .6rem/1.35 'Cairo',sans-serif;color:var(--fm-soft);}
+
+#mzoOverlay .fmo-meta{margin:11px 15px 0;display:grid;gap:9px;}
+#mzoOverlay .fmo-last{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:13px;
+  background:#F7F6FC;font:700 .74rem 'Cairo',sans-serif;color:var(--fm-soft);}
+#mzoOverlay .fmo-last b{color:var(--fm-ink);font-weight:800;}
+#mzoOverlay .fmo-eng{display:grid;gap:6px;}
+#mzoOverlay .fmo-eng-t{display:flex;align-items:center;justify-content:space-between;font:700 .72rem 'Cairo',sans-serif;color:var(--fm-soft);}
+#mzoOverlay .fmo-eng-t b{font:800 .78rem 'Poppins','Cairo',sans-serif;color:var(--fm-purple-deep);direction:ltr;}
+#mzoOverlay .fmo-eng-bar{height:8px;border-radius:99px;background:#ECE8F7;overflow:hidden;}
+#mzoOverlay .fmo-eng-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8E68E0,#5B2BB5);}
+#mzoOverlay .fmo-note{margin:10px 15px 0;padding:9px 12px;border-radius:13px;background:var(--fm-warn-bg);color:var(--fm-warn);
+  font:700 .74rem/1.6 'Cairo',sans-serif;}
+
+/* الأزرار */
+#mzoOverlay .fmo-acts{display:grid;gap:8px;padding:13px 15px 15px;}
+#mzoOverlay .fmo-visit{height:48px;border:0;border-radius:15px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep));font:900 .92rem 'Cairo',sans-serif;
+  box-shadow:0 10px 22px rgba(91,43,181,.26);}
+#mzoOverlay .fmo-visit:disabled{opacity:.42;box-shadow:none;cursor:not-allowed;}
+#mzoOverlay .fmo-acts-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+#mzoOverlay .fmo-acts-row.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+#mzoOverlay .fmo-b{height:42px;border-radius:13px;border:1.5px solid #E1DCF0;background:#fff;color:var(--fm-ink);
+  font:800 .76rem 'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;
+  transition:background .16s,transform .12s;}
+#mzoOverlay .fmo-b:active{transform:scale(.97);}
+#mzoOverlay .fmo-b.warn{background:var(--fm-warn-bg);border-color:#F0DCA8;color:var(--fm-warn);}
+#mzoOverlay .fmo-b.good{background:var(--fm-ok-bg);border-color:#A6DFC5;color:var(--fm-ok);}
+#mzoOverlay .fmo-b.danger{background:var(--fm-bad-bg);border-color:#F3C3C3;color:var(--fm-bad);}
+#mzoOverlay .mzv-sub{margin:0 15px 15px;padding:12px;border-radius:16px;background:#F8F6FD;border:1px solid #EDE8F8;
+  font:700 .78rem/1.6 'Cairo',sans-serif;color:var(--fm-ink);display:none;}
+#mzoOverlay .mzv-sub .mzo-st{border-bottom:1px solid #E7E2F3;padding:8px 0;}
+#mzoOverlay .mzv-sub .mzo-st:last-child{border-bottom:0;}
+#mzoOverlay .mzv-sub input,#mzoOverlay .mzv-sub textarea{width:100%;box-sizing:border-box;margin-bottom:8px;font:700 .84rem 'Cairo',sans-serif !important;}
+#mzoOverlay .mzv-sub .mzo-btn{width:100%;height:44px;border-radius:13px;border:0;color:#fff;
+  background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep));font:900 .86rem 'Cairo',sans-serif;}
+#mzoOverlay .mzv-sub b{color:var(--fm-purple-deep);}
+
+/* وضع التحديد */
+#mzoOverlay .mzv-chk{display:none;position:absolute;top:13px;inset-inline-start:13px;z-index:3;width:28px;height:28px;border-radius:9px;
+  border:2px solid #C9BEE6;background:#fff;align-items:center;justify-content:center;color:transparent;font-size:.95rem;}
+#mzoOverlay .mzv-selmode .mzv-chk{display:flex;}
+#mzoOverlay .mzv-selmode .fmo-tc *{pointer-events:none;}
+#mzoOverlay .mzv-selmode .fmo-tc{cursor:pointer;}
+#mzoOverlay .fmo-tc.sel{border-color:var(--fm-purple);box-shadow:0 0 0 3px rgba(91,43,181,.20),0 12px 28px rgba(58,26,133,.10);}
+#mzoOverlay .fmo-tc.sel .mzv-chk{background:var(--fm-purple);border-color:var(--fm-purple);color:#fff;}
+#mzoOverlay .mzv-empty{text-align:center;padding:42px 12px;color:var(--fm-soft);font:800 .92rem 'Cairo',sans-serif;}
+#mzoOverlay .mzv-empty i{display:block;font-style:normal;font-size:2.4rem;margin-bottom:8px;opacity:.8;}
+
+/* شريط التحديد المتعدد */
+#mzoOverlay .mzv-bulk{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:1250;
+  max-width:620px;margin:0 auto;padding:12px;border-radius:22px;display:none;
+  background:rgba(255,255,255,.97) !important;border:1px solid #D9CCF5 !important;
+  box-shadow:0 18px 44px rgba(40,30,90,.22) !important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
+#mzoOverlay .mzv-bulk.show{display:block;}
+#mzoOverlay .mzv-bulk .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;
+  font:900 .86rem 'Cairo',sans-serif;color:var(--fm-ink) !important;}
+#mzoOverlay .mzv-bulk .top button{height:32px;padding:0 11px;border:0;border-radius:10px;background:#F1EEF9 !important;
+  color:var(--fm-purple-deep) !important;font:800 .72rem 'Cairo',sans-serif;cursor:pointer;}
+#mzoOverlay .mzv-bulk .r{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+#mzoOverlay .mzv-bulk .mzv-b{height:42px;border-radius:12px;border:1.5px solid #E1DCF0;background:#fff;color:var(--fm-ink);
+  font:800 .76rem 'Cairo',sans-serif;cursor:pointer;}
+#mzoOverlay .mzv-bulk .mzv-b.warn{background:var(--fm-warn-bg);border-color:#F0DCA8;color:var(--fm-warn);}
+#mzoOverlay .mzv-bulk .mzv-b.good{background:var(--fm-ok-bg);border-color:#A6DFC5;color:var(--fm-ok);}
+#mzoOverlay .mzv-bulk .mzv-b.danger{background:var(--fm-bad-bg);border-color:#F3C3C3;color:var(--fm-bad);}
+#mzoOverlay .mzv-bulk .mzv-b:disabled{opacity:.45;}
+
+/* ===== باقي التبويبات (إعدادات / سجل / مستحقات / طلبات الرابط / البار / الفوتر / الخطوط) ===== */
+#mzoOverlay input,#mzoOverlay textarea,#mzoOverlay select{background:#fff !important;color:var(--fm-ink) !important;
+  border:1.5px solid #DDD8EE !important;border-radius:14px !important;font-family:'Cairo',sans-serif;}
+#mzoOverlay input:focus,#mzoOverlay textarea:focus,#mzoOverlay select:focus{border-color:var(--fm-purple) !important;
+  box-shadow:0 0 0 4px rgba(91,43,181,.12) !important;outline:none;}
+#mzoOverlay .mzo-set,#mzoOverlay .mzo-card{background:#fff !important;border:1px solid var(--fm-line) !important;
+  border-radius:20px !important;box-shadow:0 10px 24px rgba(58,26,133,.06) !important;color:var(--fm-ink) !important;
+  padding:16px !important;margin-bottom:10px !important;}
+#mzoOverlay .mzo-set h4{font:900 .95rem 'Cairo',sans-serif;color:var(--fm-ink);margin:0 0 8px !important;}
+#mzoOverlay .mzo-set p{font:600 .8rem/1.85 'Cairo',sans-serif;color:var(--fm-soft);margin:0 0 12px !important;}
+#mzoOverlay .mzo-set p b,#mzoOverlay .mzo-card b{color:var(--fm-purple-deep);}
+#mzoOverlay .mzo-btn{height:44px;padding:0 18px;border:0;border-radius:13px;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep));font:900 .82rem 'Cairo',sans-serif;
+  box-shadow:0 8px 18px rgba(91,43,181,.22);}
+#mzoOverlay .mzo-btn.ghost{background:#fff !important;color:var(--fm-ink) !important;border:1.5px solid #E1DCF0 !important;box-shadow:none;}
+#mzoOverlay .mzo-btn.warn{background:linear-gradient(135deg,#F0B450,#D08A12);color:#3A2600;box-shadow:0 8px 18px rgba(208,138,18,.24);}
+#mzoOverlay .mzo-btn.good{background:linear-gradient(135deg,#2FB984,#0F7A57);box-shadow:0 8px 18px rgba(15,122,87,.22);}
+#mzoOverlay .mzo-log{display:flex;justify-content:space-between;gap:10px;background:#fff !important;border:1px solid var(--fm-line) !important;
+  border-radius:16px !important;padding:11px 13px !important;margin-bottom:7px !important;font:700 .78rem/1.6 'Cairo',sans-serif;color:var(--fm-ink) !important;
+  box-shadow:0 6px 16px rgba(58,26,133,.05) !important;}
+#mzoOverlay .mzo-log b{color:var(--fm-purple-deep);}
+#mzoOverlay .mzo-log .t{color:var(--fm-soft);font-size:.7rem;white-space:nowrap;}
+#mzoOverlay .mzo-st{border-bottom:1px solid #EFEBF8;}
+#mzoOverlay .mzo-st .a{color:var(--fm-ink);}
+#mzoOverlay .mzo-st .b{color:var(--fm-soft);}
+#mzoOverlay .mzo-badge{border-radius:99px;padding:3px 9px;font:800 .66rem 'Cairo',sans-serif;}
+#mzoOverlay .mzo-badge.ok{background:var(--fm-ok-bg);color:var(--fm-ok);}
+#mzoOverlay .mzo-badge.bad{background:var(--fm-bad-bg);color:var(--fm-bad);}
+#mzoOverlay .mzo-badge.info{background:#E7F0FD;color:#2B5F91;}
+#mzoOverlay .mzo-badge.gray{background:#F2F0F8;color:#7B7492;}
+#mzoOverlay .mzo-chip{background:#F5F2FC !important;border:1px solid #E7E2F3 !important;color:var(--fm-ink) !important;
+  border-radius:99px !important;padding:4px 10px !important;font:700 .72rem 'Cairo',sans-serif;}
+#mzoOverlay .mzo-msg{font:800 .78rem 'Cairo',sans-serif;}
+#mzoOverlay .mzl-hint{font:600 .76rem/1.75 'Cairo',sans-serif;color:var(--fm-soft) !important;}
+#mzoOverlay .mzl-h{font:900 .82rem 'Cairo',sans-serif;color:var(--fm-soft);}
+#mzoOverlay .mzo-edit input,#mzoOverlay .mzo-edit textarea{margin-top:8px;}
+#mzoOverlay .mzo-acts{gap:6px;}
+#mzoOverlay .mzo-search{height:48px !important;border-radius:15px !important;font:700 .86rem 'Cairo',sans-serif !important;}
+#mzoOverlay .mzo-sub{font:700 .78rem/1.7 'Cairo',sans-serif;}
+#mzoOverlay .mzf{background:#fff !important;border:1px solid var(--fm-line) !important;border-radius:20px !important;
+  box-shadow:0 10px 24px rgba(58,26,133,.06) !important;padding:14px !important;}
+
+/* ===== شيت التأكيد ===== */
+#mzoOverlay ~ .mzs-ov .mzs,.mzs-ov .mzs{background:#fff !important;color:var(--fm-ink,#1B1533) !important;
+  border:1px solid #ECE6F8 !important;border-radius:26px 26px 0 0 !important;box-shadow:0 -12px 44px rgba(40,30,90,.22) !important;}
+.mzs-ov .mzs .ic{background:#F1ECFB !important;border-radius:18px !important;}
+.mzs-ov .mzs.danger .ic{background:var(--fm-bad-bg,#FDECEC) !important;}
+.mzs-ov .mzs h3{color:#1B1533 !important;font:900 1.06rem/1.6 'Cairo',sans-serif !important;}
+.mzs-ov .mzs p{color:#6E6789 !important;font:700 .85rem/1.8 'Cairo',sans-serif !important;}
+.mzs-ov .mzs input{background:#F7F6FC !important;color:#1B1533 !important;border:1.5px solid #DDD8EE !important;border-radius:14px !important;}
+.mzs-ov .mzs .hint{color:#96610A !important;}
+.mzs-ov .mzs .bt button{background:#F1EEF9 !important;color:#3A1A85 !important;border-radius:15px !important;font:900 .92rem 'Cairo',sans-serif !important;}
+.mzs-ov .mzs button.ok{background:linear-gradient(135deg,#6A35C9,#3A1A85) !important;color:#fff !important;}
+.mzs-ov .mzs.danger button.ok{background:linear-gradient(135deg,#E25555,#B91C1C) !important;color:#fff !important;}
+.mzs-ov{background:rgba(28,18,44,.5) !important;}
+
+/* ===== لمسات سطح المكتب ===== */
+@media(min-width:760px){
+  #mzoOverlay .mzo-hero{padding:20px 22px !important;gap:3px 18px !important;}
+  #mzoOverlay .mzo-photo-wrap,#mzoOverlay .mzo-photo{width:92px !important;height:92px !important;}
+  #mzoOverlay .mzo-hname{font-size:1.5rem !important;}
+  #mzoOverlay #mzoV18PhotoBtn{top:16px;inset-inline-start:16px;}
+  #mzoOverlay .fmo-tc-head{padding:17px 17px 0;}
+  #mzoOverlay .fmo-acts{padding:15px 17px 17px;}
+  #mzoOverlay .fmo-metrics{margin:15px 17px 0;}
+  #mzoOverlay .fmo-meta{margin:12px 17px 0;}
+}
+@media(min-width:900px){
+  #mzoOverlay #mzoList{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:14px !important;align-items:start;}
+  #mzoOverlay #mzoList>.mzl-h{grid-column:1/-1;margin:6px 2px 0 !important;}
+  #mzoOverlay #mzoList>.fmo-tc{margin-bottom:0;}
+  #mzoOverlay #mzoList>.mzv-empty{grid-column:1/-1;}
+}
+@media(prefers-reduced-motion:reduce){
+  #mzoOverlay *{animation:none !important;transition:none !important;}
+}
+
+</style>
+<script id="fmOwnerV4JS">
+/* ===== لوحة المالك v4: نفس الداتا ونفس الأزرار، ماركب جديد ===== */
+(function(){
+  function E(s){ return mzoEsc(s); }
+  function mailOf(t){
+    var e = String((t && t.email) || '').trim();
+    if(!e) return '';
+    if(/@change-me\.invalid$/i.test(e)) return '';   /* عنوان placeholder مش حقيقي — مايتعرضش */
+    return e;
+  }
+  function isDead(t){
+    return t.status !== 'suspended' && !(t.students > 0) &&
+      (!t.last_login_at || (Date.now() - new Date(t.last_login_at).getTime()) / 864e5 > 14);
+  }
+
+  /* ===== الإحصائيات ===== */
+  window.mzoRenderStats = function(){
+    var o = MZO.overview || {};
+    var tiles = [
+      ['👩‍🏫', o.teachers_total || 0, 'المدرسون', (o.teachers_active || 0) + ' نشط · ' + (o.teachers_suspended || 0) + ' موقوف', "mzoGoFilter('all')", 'rgba(91,43,181,.13)'],
+      ['🎓', o.students_total || 0, 'كل الطلاب', 'في كل المنصات', "mzoGoFilter('all')", 'rgba(96,165,250,.18)'],
+      ['🔥', o.students_7d || 0, 'نشطون آخر ٧ أيام', 'فتحوا المنصة', "mzoGoFilter('on')", 'rgba(251,146,60,.20)'],
+      ['🔑', o.logins_24h || 0, 'دخول مدرسين', 'آخر ٢٤ ساعة', "mzoShowTab('log')", 'rgba(233,196,106,.30)']
+    ];
+    var box = document.getElementById('mzoStats'); if(!box) return;
+    box.innerHTML = tiles.map(function(t){
+      return '<button type="button" class="fmo-stat" style="--g:' + t[5] + '" onclick="' + t[4] + '">' +
+        '<span class="fmo-stat-ic">' + t[0] + '</span>' +
+        '<span class="fmo-stat-n">' + t[1] + '</span>' +
+        '<span class="fmo-stat-l">' + t[2] + '</span>' +
+        '<span class="fmo-stat-s">' + t[3] + '</span></button>';
+    }).join('');
+  };
+
+  /* ===== تبويب المدرسين ===== */
+  var prevShow = window.mzoShowTab;
+  window.mzoShowTab = function(tab, keep){
+    if(tab !== 'teachers') return prevShow(tab, keep);
+    MZO.tab = tab;
+    document.querySelectorAll('#mzoTabs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === tab); });
+    var body = document.getElementById('mzoBody');
+    if(!keep || !document.getElementById('mzoList')){
+      body.innerHTML =
+        '<details class="fmo-add" id="mzoAddBox"><summary><span class="fmo-add-ic">+</span><span>إضافة مدرس بالجيميل</span><span class="fmo-add-ar">‹</span></summary>' +
+          '<div class="fmo-add-in">' +
+            '<label class="fmo-fl" for="mzoAddEmail">جيميل المدرس</label>' +
+            '<input class="mzo-ltr" id="mzoAddEmail" type="email" placeholder="teacher@gmail.com" style="direction:ltr;text-align:left">' +
+            '<label class="fmo-fl" for="mzoAddName">اسم المدرس (اللي يظهر للطلاب)</label>' +
+            '<input id="mzoAddName" placeholder="مثال: ميس زينب" maxlength="60">' +
+            '<div class="fmo-2col">' +
+              '<div><label class="fmo-fl" for="mzoAddSlug">كود الرابط</label><input class="mzo-ltr" id="mzoAddSlug" placeholder="nora" maxlength="30" style="direction:ltr;text-align:left"></div>' +
+              '<div><label class="fmo-fl" for="mzoAddSubject">المادة (اختياري)</label><input id="mzoAddSubject" placeholder="إنجليزي" maxlength="40"></div>' +
+            '</div>' +
+            '<button class="fmo-add-go" type="button" onclick="mzoAdd()">إضافة المدرس</button>' +
+            '<div class="fmo-msg" id="mzoAddMsg"></div>' +
+            '<div class="fmo-hint">بعد الإضافة يدخل المدرس بزرار «دخول بجوجل» بنفس الجيميل ويلاقي منصته جاهزة.</div>' +
+          '</div></details>' +
+        '<div class="fmo-tools">' +
+          '<div class="fmo-search"><span class="fmo-search-ic">🔍</span><input id="mzoSearch" placeholder="ابحث بالاسم أو الجيميل أو الكود" value="' + E(MZO.q) + '" oninput="MZO.q=this.value;mzoRenderList()"></div>' +
+          '<button class="fmo-sel" id="mzoSelBtn" type="button" onclick="mzoToggleSel()">☑ تحديد</button>' +
+        '</div>' +
+        '<div class="fmo-chips" id="mzoChips"></div>' +
+        '<div id="mzoList"></div>' +
+        '<div class="mzv-bulk" id="mzoBulk"></div>';
+    }
+    mzoRenderList();
+  };
+
+  /* ===== كارت المدرس ===== */
+  window.mzoCard = function(t){
+    var sus = t.status === 'suspended', wk = mzoWorking(t), dead = isDead(t);
+    var cls = sus ? 'is-bad' : (wk ? 'is-ok' : 'is-gray');
+    var pct = t.students ? Math.min(100, Math.round((t.students_7d || 0) / t.students * 100)) : 0;
+    var mail = mailOf(t), id = t.id;
+    var never = !t.linked && !t.login_count;
+    return '<article class="fmo-tc ' + cls + (MZO.sel[id] ? ' sel' : '') + '" id="mzo-t-' + id + '" onclick="mzoCardTap(\'' + id + '\')">' +
+      '<div class="mzv-chk">✓</div>' +
+      '<div class="fmo-tc-head">' +
+        '<div class="mzo-av-wrap" ' + (sus ? '' : 'onclick="event.stopPropagation();mzoOpenTeacher(\'' + id + '\')"') + '><div class="mzo-av" id="mzo-av-' + id + '">' + mzoAvatarHtml(t) + '</div></div>' +
+        '<div class="fmo-tc-id">' +
+          '<h3 class="fmo-tc-name">' + E(t.name) + '</h3>' +
+          '<div class="fmo-tc-mail' + (mail ? '' : ' none') + '">' + (mail ? E(mail) : 'بدون جيميل مسجّل') + '</div>' +
+          '<div class="fmo-tc-tags">' +
+            '<span class="fmo-tag ' + (sus ? 'bad' : (wk ? 'ok' : '')) + '">' + (sus ? '⏸ موقوف' : (wk ? 'شغال' : 'مش شغال')) + '</span>' +
+            (t.subject ? '<span class="fmo-tag info">📚 ' + E(t.subject) + '</span>' : '') +
+            '<span class="fmo-tag ghost">' + (t.created_by === 'owner' ? 'أضفته أنت' : 'سجّل بنفسه') + '</span>' +
+            (dead ? '<span class="fmo-tag ghost">مهجور</span>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fmo-metrics">' +
+        '<div class="fmo-m"><b>' + (t.students || 0) + '</b><span>الطلاب</span></div>' +
+        '<div class="fmo-m"><b>' + (t.students_active || 0) + '</b><span>مفعّل</span></div>' +
+        '<div class="fmo-m"><b>' + (t.students_7d || 0) + '</b><span>نشط ٧ أيام</span></div>' +
+        '<div class="fmo-m"><b>' + (t.login_count || 0) + '</b><span>مرات الدخول</span></div>' +
+      '</div>' +
+      '<div class="fmo-meta">' +
+        '<div class="fmo-last"><span>آخر دخول</span><b>' + (never ? 'لسه ما دخلش' : mzoAgo(t.last_login_at)) + '</b></div>' +
+        '<div class="fmo-eng"><div class="fmo-eng-t"><span>تفاعل الطلاب هذا الأسبوع</span><b>' + pct + '%</b></div><div class="fmo-eng-bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '</div>' +
+      (t.notes ? '<div class="fmo-note">📝 ' + E(t.notes) + '</div>' : '') +
+      '<div class="fmo-acts">' +
+        '<button class="fmo-visit" type="button" onclick="event.stopPropagation();mzoOpenTeacher(\'' + id + '\')"' + (sus ? ' disabled' : '') + '>زيارة منصته</button>' +
+        '<div class="fmo-acts-row">' +
+          '<button class="fmo-b" type="button" onclick="event.stopPropagation();mzoStudents(\'' + id + '\')">الطلاب</button>' +
+          '<button class="fmo-b" type="button" onclick="event.stopPropagation();mzoEditToggle(\'' + id + '\')">تعديل</button>' +
+          '<button class="fmo-b" type="button" onclick="event.stopPropagation();mzoCopy(\'' + E(t.slug) + '\')">نسخ الرابط</button>' +
+        '</div>' +
+        '<div class="fmo-acts-row two">' +
+          (sus ? '<button class="fmo-b good" type="button" onclick="event.stopPropagation();mzoSetStatus(\'' + id + '\',\'active\')">تفعيل</button>'
+               : '<button class="fmo-b warn" type="button" onclick="event.stopPropagation();mzoSetStatus(\'' + id + '\',\'suspended\')">إيقاف مؤقت</button>') +
+          '<button class="fmo-b danger" type="button" onclick="event.stopPropagation();mzoDelete(\'' + id + '\')">حذف نهائي</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mzv-sub mzo-sub" id="mzo-sub-' + id + '"></div>' +
+    '</article>';
+  };
+})();
+
 </script>
 </body>
 </html>
