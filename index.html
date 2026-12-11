@@ -29175,11 +29175,14 @@ function mzoPhotoPicked(inp){
   r.readAsDataURL(f);
 }
 function mzoLogout(expired){
-  window.mzOwnerTokClear(); try{ sessionStorage.removeItem('mz_owner_return'); sessionStorage.removeItem('mz_owner_open'); localStorage.removeItem('mz_owner_return'); }catch(e){}
-  document.getElementById('mzoOverlay').classList.remove('show');
-  document.documentElement.classList.remove('mzo-lock');
+  try{ document.getElementById('mzoOverlay').classList.remove('show'); }catch(e){}
+  try{ document.documentElement.classList.remove('mzo-lock'); }catch(e){}
   var back = document.getElementById('mzoBackBtn'); if(back) back.remove();
-  if(expired === true) showToast('انتهت جلسة المالك — ادخل تاني');
+  if(expired === true){ try{ showToast('انتهت جلسة المالك — ادخل تاني'); }catch(e){} }
+  /* نفس الخروج الكامل: مفيش علامة إدارة تفضل بعده */
+  Promise.resolve().then(function(){ return (window.mzLogoutAll ? window.mzLogoutAll() : null); }).then(function(){
+    try{ location.replace('/'); }catch(e){}
+  }, function(){ try{ location.replace('/'); }catch(e){} });
 }
 async function mzoRefresh(){
   try{
@@ -29826,20 +29829,34 @@ function mzAcctSync(){
   if(s && s.textContent !== _e) s.textContent = _e;
   try{ var u = appSettings && appSettings.avatar_url; if(im && u){ im.src = u; im.style.display = 'block'; var ic = document.getElementById('qmAcctIc'); if(ic) ic.style.display = 'none'; } }catch(e){}
 }
+/* خروج واحد لكل الأزرار (بطاقة الحساب + لوحة المالك): نمسح كل علامة مدرس/مالك/منصة،
+   ونقفل جلسة جوجل، وبعدها شاشة الدخول. إعادة التحميل بعد كده لازم تفضل مسجّلة خروج. */
+async function mzLogoutAll(){
+  var KEYS = ['mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name','mz_tenant',
+    'mz_teacher_email','mz_teacher_name','mz_teacher_seen','mz_owner_token','mz_owner_return',
+    'mz_owner_open','mz_owner_name','mz_owner_photo','mz_owner_photo_v4','mz_owner_device','mz_owner_gphoto',
+    'mz_oauth_pending','mz_oauth_tenant','mz_preview','mz_app_mode'];
+  KEYS.forEach(function(k){
+    try{ localStorage.removeItem(k); }catch(e){}
+    try{ sessionStorage.removeItem(k); }catch(e){}
+  });
+  function dropSb(){ try{ Object.keys(localStorage).forEach(function(k){ if(/^sb-/.test(k) && /auth-token/.test(k)) localStorage.removeItem(k); }); }catch(e){} }
+  dropSb();
+  try{ if(window.mzOwnerTokClear) window.mzOwnerTokClear(); }catch(e){}
+  try{ isAdminUnlocked = false; adminAccessLevel = null; adminToken = null; stopAdminAlerts(); }catch(e){}
+  try{ window.MZ_SB_USER = null; }catch(e){}
+  try{ await Promise.race([ _supabase.auth.signOut().catch(function(){}), new Promise(function(r){ setTimeout(r, 2500); }) ]); }catch(e){}
+  dropSb();
+}
+window.mzLogoutAll = mzLogoutAll;
 async function mzTeacherLogout(){
   /* التأكيد بقى جوه البطاقة نفسها — مش محتاجين نافذة المتصفح */
   var b = document.getElementById('mzAcctOut'); if(b){ b.disabled = true; b.textContent = '...'; }
   try{
-    await Promise.race([ _supabase.rpc('log_admin_activity', { p_token: adminToken, p_action: 'logout', p_details: 'سجّل خروج من الحساب' }), new Promise(function(r){ setTimeout(r, 1500); }) ]);
+    await Promise.race([ _supabase.rpc('log_admin_activity', { p_token: adminToken, p_action: 'logout', p_details: 'سجّل خروج من الحساب' }), new Promise(function(r){ setTimeout(r, 800); }) ]);
   }catch(e){}
-  try{
-    ['mz_admin_token', 'mz_admin_device', 'mz_tenant', 'mz_admin_tenant', 'mz_admin_name', 'mz_teacher_email', 'mz_teacher_name', 'mz_owner_name', 'mz_owner_photo', 'mz_oauth_pending', 'mz_owner_token'].forEach(function(k){ localStorage.removeItem(k); });
-    try{ if(window.mzOwnerTokClear) window.mzOwnerTokClear(); }catch(e){}
-    sessionStorage.removeItem('mz_owner_return'); sessionStorage.removeItem('mz_owner_open'); localStorage.removeItem('mz_owner_return');
-  }catch(e){}
-  try{ isAdminUnlocked = false; adminAccessLevel = null; adminToken = null; stopAdminAlerts(); }catch(e){}
-  await Promise.race([ _supabase.auth.signOut().catch(function(){}), new Promise(function(r){ setTimeout(r, 1200); }) ]);
-  location.href = mzHomeUrl();
+  await mzLogoutAll();
+  location.replace('/');
 }
 (function(){
   var o = window.openQuickMenu;
