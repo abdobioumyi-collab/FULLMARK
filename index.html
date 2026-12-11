@@ -7197,6 +7197,13 @@ try{
 }catch(e){}
 
 window.__mzBoot = async () => {
+  /* بعد الخروج: كارت الدخول بجوجل يفضل مفتوح لحد ما يسجّل دخول تاني */
+  try{
+    if(localStorage.getItem('mz_signin_intent')==='1' && !localStorage.getItem('mz_admin_token') && !localStorage.getItem('mz_owner_token')){
+      var _land = document.getElementById('mzpLand');
+      if(_land){ _land.classList.add('show'); }
+    }
+  }catch(e){}
   /* التطبيق المثبّت على لينك طالب ومش قادر يفتح وضع الطالب هنا: شاشة بتفتح اللينك في المتصفح */
   if(window.MZ_APP_CAPTURE){ try{ window.mzShowAppStudentLink(); }catch(e){} return; }
   /* غير كده: وضع الطالب نفسه، وزرار صغير للرجوع للوحة المدرس */
@@ -28883,6 +28890,7 @@ function mzoEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, functi
 
 /* زرار واحد لكل الناس. بعد الرجوع من جوجل الموقع هو اللي بيعرف مين صاحب الحساب */
 async function mzGoogleLogin(){
+  try{ localStorage.removeItem('mz_signin_intent'); }catch(e){}
   try{ localStorage.setItem('mz_oauth_pending', 'teacher'); document.documentElement.classList.add('mz-cover-on','mz-cover-fade'); }catch(e){}
   try{ if(window.MZ_TENANT) localStorage.setItem('mz_oauth_tenant', window.MZ_TENANT); }catch(e){}
   var redirectTo = (window.MZ_TENANT && typeof mzTeacherUrl==='function') ? mzTeacherUrl(window.MZ_TENANT) : (location.origin + mzHomeUrl());
@@ -29856,6 +29864,7 @@ async function mzTeacherLogout(){
     await Promise.race([ _supabase.rpc('log_admin_activity', { p_token: adminToken, p_action: 'logout', p_details: 'سجّل خروج من الحساب' }), new Promise(function(r){ setTimeout(r, 800); }) ]);
   }catch(e){}
   await mzLogoutAll();
+  try{ localStorage.setItem('mz_signin_intent','1'); }catch(e){}
   location.replace('/');
 }
 (function(){
