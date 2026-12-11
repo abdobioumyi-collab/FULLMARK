@@ -29832,7 +29832,7 @@ function mzAcctOpen(){
   o.style.cssText = 'position:fixed;inset:0;z-index:99995;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,28,.55);backdrop-filter:blur(5px);font-family:Cairo,sans-serif;';
   o.onclick = function(e){ if(e.target === o) o.remove(); };
   o.innerHTML = '<div style="width:100%;max-width:440px;background:var(--glass-bg-strong,#fff);color:var(--ink,#2C2230);border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));text-align:center;box-shadow:0 -20px 60px rgba(0,0,0,.3);">'
-    + (av ? '<img src="' + escapeHtml(av) + '" style="width:76px;height:76px;border-radius:22px;object-fit:cover;border:2px solid var(--line,#eee);">' : '<div style="font-size:2.4rem;">👩‍🏫</div>')
+    + (av ? '<span style="display:inline-block;position:relative;width:76px;height:76px;border-radius:22px;overflow:hidden;border:2px solid var(--line,#eee);vertical-align:top;"><img src="' + escapeHtml(av) + '" style="width:76px;height:76px;border-radius:0;object-fit:cover;display:block;"></span>' : '<div style="font-size:2.4rem;">👩‍🏫</div>')
     + '<div style="font-weight:900;font-size:1.05rem;margin-top:8px;">' + escapeHtml(mzAcctName()) + '</div>'
     + '<div style="direction:ltr;font-weight:700;font-size:.8rem;color:var(--ink-soft,#8C7B8A);margin-top:2px;">' + escapeHtml(em || 'الجيميل هيظهر بعد دخولك بجوجل المرة الجاية') + '</div>'
     + '<div style="margin-top:12px;padding:10px;border-radius:14px;background:var(--glass-bg,#f6f0f4);font-size:.74rem;font-weight:700;direction:ltr;word-break:break-all;">' + escapeHtml(mzStudentLink()) + '</div>'
