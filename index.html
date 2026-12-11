@@ -3087,7 +3087,15 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 }
 </style>
 </head>
-<body><div id="fmSplash" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FULL MARK" viewBox="84.33 175.6 1141.67 241.8">
+<body><script id="mzBootGuardJS">try{document.documentElement.classList.add('mz-booting')}catch(e){}</script><style id="mzBootGuardCSS">
+/* nothing paints before the app is ready except the page's own ground.
+   The splash goes transparent instead of being painted a colour of its own,
+   so the holding state is literally the background the app then paints:
+   the same gradient, dark theme included, with no colour jump on reveal. */
+html.mz-booting #fmSplash{background:transparent !important;animation:none !important;opacity:1 !important;visibility:visible !important}
+html.mz-booting #fmSplash svg{display:none !important}
+html.mz-booting body > *:not(#fmSplash):not(script):not(style){visibility:hidden !important}
+</style><div id="fmSplash" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FULL MARK" viewBox="84.33 175.6 1141.67 241.8">
  <defs><linearGradient id="fm-gmark" gradientUnits="userSpaceOnUse" x1="84.33" y1="0" x2="315.38" y2="0"><stop offset="0" stop-color="#2714BB"/><stop offset="0.59" stop-color="#7F23A8"/><stop offset="1" stop-color="#FB349B"/></linearGradient><linearGradient id="fm-gchev" gradientUnits="userSpaceOnUse" x1="128.36" y1="0" x2="234.48" y2="0"><stop offset="0" stop-color="#15058A"/><stop offset="1" stop-color="#CA339E"/></linearGradient><linearGradient id="fm-gbar" gradientUnits="userSpaceOnUse" x1="359.7" y1="175.6" x2="383.9" y2="417.4"><stop offset="0" stop-color="#3D18C0"/><stop offset="1" stop-color="#FA329C"/></linearGradient><linearGradient id="fm-gword" gradientUnits="userSpaceOnUse" x1="416.4" y1="0" x2="1226" y2="0"><stop offset="0" stop-color="#2A12B4"/><stop offset="0.62" stop-color="#5E1AB8"/><stop offset="1" stop-color="#D02C9E"/></linearGradient></defs>
  <path fill="url(#fm-gmark)" fill-rule="nonzero" d="M84.34,202.8 L203.53,271.91 L315.38,204.8 L315.36,389.13 L287.29,368.6 L287.37,253.95 L203.76,303.6 L112.68,250.8 L112.66,368.69 L84.36,389.41 Z"/>
  <path fill="url(#fm-gchev)" fill-rule="nonzero" d="M128.36,283.85 L234.48,344.59 L234.49,371.19 L128.38,310.8 Z"/>
@@ -40242,6 +40250,20 @@ html.mz-screen-open .mzo-back{
 }
 </style>
 
+<style id="mz-dock-cheap">
+/* ===== the dock must never animate layout =====
+   width/height/border-radius transitions made the top bar crawl behind the
+   page: every frame re-laid the bar out for a full second. Only opacity,
+   transform and paint properties animate now, so scrolling stays cheap. */
+html #mzDock{
+  transition: background .25s ease, box-shadow .25s ease, opacity .2s ease, transform .22s cubic-bezier(.22,.78,.2,1) !important;
+  will-change: transform;
+}
+html #mzDock .quick-menu-btn,
+html #mzDock #mzAv{ transition: background .2s ease, opacity .2s ease !important; }
+html #mzDock .g{ transition: opacity .3s ease, transform .3s cubic-bezier(.22,.78,.2,1), filter .3s ease !important; }
+</style>
+
 <style id="mz-smooth">
 /* ===== smoothness pass: no layout shift, no white flash, no jank =====
    Everything here moves pixels with transform/opacity only, so opening or
@@ -40287,5 +40309,22 @@ html.mz-screen-open .mzo-back{ transform: translate3d(-50%, 12px, 0); }
   background-color: #fff;
 }
 </style>
+<script id="mzBootRevealJS">
+(function(){
+  var de=document.documentElement, done=false;
+  function ready(){
+    if(done) return; done=true;
+    var s=document.getElementById('fmSplash');
+    if(s){ s.style.transition='opacity .22s ease'; s.style.opacity='0'; setTimeout(function(){ try{ s.parentNode && s.parentNode.removeChild(s); }catch(e){} },260); }
+    de.classList.remove('mz-booting');
+  }
+  function ok(){
+    try{ return !!(window.__mzBooted && typeof appSettings!=='undefined' && appSettings && Object.keys(appSettings).length>3); }catch(e){ return false; }
+  }
+  var t=setInterval(function(){ if(ok()){ clearInterval(t); ready(); } },80);
+  window.addEventListener('load', function(){ setTimeout(function(){ if(ok()){ clearInterval(t); ready(); } },120); });
+  setTimeout(function(){ clearInterval(t); ready(); }, 4000);
+})();
+</script>
 </body>
 </html>
