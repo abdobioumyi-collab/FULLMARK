@@ -40064,8 +40064,34 @@ img.mz-face{ object-fit: cover !important; }
     ca.__mzDoorZ = 1; window.closeAdmin = ca;
   }
 
-  var FACE_SEL = '.mzo-av img, #mzoOverlay .mzo-photo img, .gate-photo img, .mzg-logo img, #mzTopBar .tb-img img, .gchat-avatar img, .mzo-av-wrap img';
+  var FACE_SEL = '.mzo-av img, #mzoOverlay .mzo-photo img, .gate-photo img, .mzg-logo img, #mzTopBar .tb-img img, .gchat-avatar img, .mzo-av-wrap img, .hx-about-img img, .hx-side img, #mzdLogo img, .mzst-card img';
+  /* any other element that shows the teacher's own photo gets the same
+     crop, whatever container it sits in - except the big hero shot */
+  function faceSel(){
+    var sel = FACE_SEL;
+    try{ var a = window.appSettings; if(a && a.avatar_url) sel += ', img[src="' + a.avatar_url + '"]'; }catch(e){}
+    return sel;
+  }
   var metricsCache = {};
+
+  /* one crop geometry for every place the teacher's photo appears, so the
+     hero circle, the sheet avatar and the dock avatar always agree */
+  function faceGeom(m, iw, ih, S){
+    var q, left, top;
+    if(m.already){
+      q = (0.9 * S) / Math.min(iw, ih);
+      left = S / 2 - m.cx * q;
+      top = S / 2 - m.cy * q;
+    }else{
+      var headH = m.headW * 1.45;
+      q = (0.64 * S) / headH;
+      if(q * iw < S) q = S / iw;
+      if(q * iw > 3.4 * S) q = (3.4 * S) / iw;
+      left = S / 2 - m.fx * q;
+      top = 0.16 * S - (m.top != null ? m.top : m.fy) * q;
+    }
+    return { q: q, left: left, top: top, dispW: iw * q };
+  }
 
   function applyFace(img){
     if(!img) return;
@@ -40085,31 +40111,21 @@ img.mz-face{ object-fit: cover !important; }
     img.classList.add('mz-face');
     if(!m.headW) return;
     var host = img.parentElement;
-    if(host && getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    if(host){
+      var hcs = getComputedStyle(host);
+      if(hcs.position === 'static') host.style.position = 'relative';
+      /* an avatar box must clip the enlarged photo; only do it to a small
+         square-ish box, never to a big content container */
+      if(hcs.overflow === 'visible'){
+        var hr = host.getBoundingClientRect();
+        if(Math.abs(hr.width - hr.height) < 12 && hr.width <= 220) host.style.overflow = 'hidden';
+      }
+    }
     /* teacher photos are shot on pure white: make the circle white so the
        thin margin above the head never shows the old gradient behind it */
     if(host){ host.style.backgroundImage = 'none'; host.style.backgroundColor = '#fff'; }
-    /* fit the head, not the frame: the head is about 1.45x as tall as it is
-       wide, and it should fill ~62% of the circle with its top at 12% - so
-       the chin always lands inside, whatever the photo or the size */
-    var q, leftPx, topPx;
-    if(m.already){
-      /* the pixels are already a head crop (the app's own 192px square):
-         show all of it, centred, and do not zoom into it */
-      /* a little air all round: the crop is white-backed, so the margin
-         blends with the circle instead of clipping the top of the head */
-      q = (0.9 * S) / Math.min(iw, ih);
-      leftPx = S / 2 - m.cx * q;
-      topPx = S / 2 - m.cy * q;
-    }else{
-      var headH = m.headW * 1.45;
-      q = (0.64 * S) / headH;
-      if(q * iw < S) q = S / iw;
-      if(q * iw > 3.4 * S) q = (3.4 * S) / iw;
-      leftPx = S / 2 - m.fx * q;
-      topPx = 0.16 * S - (m.top != null ? m.top : m.fy) * q;
-    }
-    var dispW = iw * q;
+    var g = faceGeom(m, iw, ih, S);
+    var leftPx = g.left, topPx = g.top, dispW = g.dispW;
     img.style.position = 'absolute';
     img.style.inset = 'auto';
     img.style.right = 'auto';
@@ -40160,7 +40176,10 @@ img.mz-face{ object-fit: cover !important; }
             if(b >= a && (b - a + 1) > headW){ headW = b - a + 1; headCx = (a + b + 1) / 2; }
           }
           var kx = iw / w, ky = ih / h;
-          var already = (bw * kx >= iw * 0.78 && bh * ky >= ih * 0.78);
+          /* a head that fills half the frame means the pixels are already a
+             head crop (the app's own 192px square); a head that fills a tenth
+             of it is a full-length shot and must be cropped into */
+          var already = (headW * kx >= iw * 0.5);
           /* a head narrower than a fifth of the subject is not a head - the
              band caught a shoulder or an arm, so fall back to the box */
           var sane = headW >= Math.max(2, bw * 0.2);
@@ -40186,16 +40205,49 @@ img.mz-face{ object-fit: cover !important; }
         res = { fx: iw / 2, fy: ih * 0.5, top: 0, headW: 0 };
       }
       metricsCache[url] = res;
-      document.querySelectorAll(FACE_SEL).forEach(function(img){
+      document.querySelectorAll(faceSel()).forEach(function(img){
         if(img.getAttribute('src') === url){ delete img.dataset.mzFaceDone; applyFace(img); }
       });
+      dockFace();
     };
     probe.onerror = function(){ metricsCache[url] = { fx: 0, fy: 0, top: 0, headW: 0 }; };
     probe.src = url;
   }
 
+  /* the dock's small circle paints the photo as a background, so it needs the
+     same geometry expressed as background-size/background-position */
+  function dockFace(){
+    var el = document.getElementById('mzAvIm');
+    if(!el) return;
+    var cs = getComputedStyle(el);
+    var bi = cs.backgroundImage || '';
+    var murl = bi.match(/url\(["']?(.*?)["']?\)/);
+    if(!murl || !murl[1]) return;
+    var url = murl[1];
+    var S = el.clientWidth || 0;
+    if(S < 8) return;
+    var m = metricsCache[url];
+    if(m === undefined){ analyze(url); return; }
+    if(!m || !m.headW) return;
+    var probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.onload = function(){
+      var g = faceGeom(m, probe.naturalWidth, probe.naturalHeight, S);
+      var size = Math.round(g.dispW) + 'px';
+      var pos = Math.round(g.left) + 'px ' + Math.round(g.top) + 'px';
+      /* compare against what is on the element, not a stored key: the app
+         repaints this background on its own timer and would otherwise win */
+      if(el.style.backgroundSize === size + ' auto' && el.style.backgroundPosition === pos) return;
+      el.style.backgroundSize = size + ' auto';
+      el.style.backgroundPosition = pos;
+      el.style.backgroundRepeat = 'no-repeat';
+    };
+    probe.src = url;
+  }
+
   function faceScan(){
-    document.querySelectorAll(FACE_SEL).forEach(function(img){
+    document.querySelectorAll(faceSel()).forEach(function(img){
+      if(img.id === 'heroPhoto' || (img.parentElement && img.parentElement.id === 'heroPhoto')) return;
       var src = img.getAttribute('src');
       if(!src) return;
       if(metricsCache[src] === undefined) analyze(src);
@@ -40207,6 +40259,8 @@ img.mz-face{ object-fit: cover !important; }
     measureDock();
     syncScreens();
     faceScan();
+    dockFace();
+    setInterval(dockFace, 700);
     installWrappers();
 
     var d = document.getElementById('mzDock');
@@ -40231,7 +40285,7 @@ img.mz-face{ object-fit: cover !important; }
     var mo = new MutationObserver(function(){
       syncScreens();
       if(window.__mzFaceScanT) return;
-      window.__mzFaceScanT = setTimeout(function(){ window.__mzFaceScanT = 0; faceScan(); }, 250);
+      window.__mzFaceScanT = setTimeout(function(){ window.__mzFaceScanT = 0; faceScan(); dockFace(); }, 250);
     });
     SCREENS.forEach(function(id){ var el = document.getElementById(id); if(el) mo.observe(el, { attributes:true, attributeFilter:['class'] }); });
     try{ mo.observe(document.body, { childList:true, subtree:true }); }catch(_){}
