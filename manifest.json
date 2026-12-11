@@ -1,8 +1,8 @@
 {
  "name": "FULL MARK",
  "short_name": "FULL MARK",
- "start_url": "/",
- "scope": "/",
+ "start_url": "/app/",
+ "scope": "/app/",
  "display": "standalone",
  "background_color": "#2a0a5e",
  "theme_color": "#5B2BB5",

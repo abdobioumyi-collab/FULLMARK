@@ -49,15 +49,23 @@
     /* جلسة الإدارة تخص منصة واحدة: لو فتحنا رابط منصة تانية نتعامل كطالب هناك */
     try{ if(sessionStorage.getItem('mz_owner_return')!=='1' && localStorage.getItem('mz_owner_return')==='1' && localStorage.getItem('mz_owner_token')){ sessionStorage.setItem('mz_owner_return','1'); if(!sessionStorage.getItem('mz_owner_token')) sessionStorage.setItem('mz_owner_token',localStorage.getItem('mz_owner_token')); } }catch(e){} /* إصلاح: علامة زيارة المالك كانت بتضيع لما المتصفح يقفل التاب بعد ساعات */
     var ownerVisit=false; try{ ownerVisit=sessionStorage.getItem('mz_owner_return')==='1'; }catch(e){}
-    /* رابط الطلاب (?t=) يفتح وضع الطالب دايمًا حتى لو الجهاز مسجّل بجيميل المدرس. المدرس يدخل من الرابط الرئيسي من غير ?t= */
-    /* التطبيق المثبّت (PWA) بيفتح على رابط منصة المدرس (/slug) وده نفس رابط الطلاب، فكان المدرس بيدخل كطالب. الحل: لو الفتح من التطبيق المثبّت وعلى منصة المدرس نفسه (وعليها جلسة إدارة) يبقى دخول مدرس، مش طالب. الطالب ما عندوش جلسة إدارة فمفيش أي تأثير عليه. الرابط العادي في المتصفح لسه بيفتح وضع الطالب زي ما هو. */
+    /* رابط الطلاب (?t=) يفتح وضع الطالب دايمًا، حتى لو الجهاز ده مسجّل بجلسة المدرس.
+       المدرس بيدخل من الرابط الرئيسي من غير ?t=، أو من التطبيق المثبّت على /app/. */
+    /* التطبيق المثبّت (PWA) بقى بيفتح على /app/?t=slug (شوف المانيفست تحت)، والـ scope بتاعه /app/ بس،
+       فكل لينكات الطلاب على / أو /?t= بتفضل في المتصفح. لو أندرويد لسه بيحوّل ضغطة لينك الطالب على
+       التطبيق المثبّت (نسخة قديمة قبل تحديث الـ WebAPK)، بنعرض شاشة بتفتح الرابط في المتصفح (MZ_APP_STUDENT_LINK). */
     var inApp=false; try{ inApp=(navigator.standalone===true)||!!(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||matchMedia('(display-mode: fullscreen)').matches)); }catch(e){}
     window.MZ_STANDALONE=inApp;
-    var ownApp=!!(inApp && adm && p && String(p).toLowerCase()===String(adm).toLowerCase());
-    /* منصة المدرس نفسه: لو الرابط فيه كود منصته هو (بالشكل /slug أو ?t=slug) فده مش منصة تانية —
-       الجلسة المحفوظة بتشتغل عادي. وضع الطالب للتجربة من زرار "عرض كطالب مشترك" جوه لوحة الإدارة. */
-    var ownLink=!!(adm && p && String(p).toLowerCase()===String(adm).toLowerCase());
-    window.MZ_ADMIN_FOREIGN = !!(tok && ((p && /^[a-z][a-z0-9-]{2,29}$/i.test(p) && !ownerVisit && !ownApp && !ownLink) || (adm && slug && adm!==slug)));
+    var appPath=String(location.pathname||'').indexOf('/app/')===0;      /* جوه التطبيق المثبّت */
+    var appMode=false; try{ appMode=sessionStorage.getItem('mz_app_mode')==='1'; }catch(e){}
+    var ownTenant=!!(adm && p && String(p).toLowerCase()===String(adm).toLowerCase());
+    var appHome=!!(inApp && (appPath || !p));                            /* فتح التطبيق نفسه: /app/... أو الأيقونة على الجذر من غير ?t= */
+    if(appHome){ try{ sessionStorage.setItem('mz_app_mode','1'); }catch(e){} }
+    /* التطبيق المثبّت اتفتح على رابط طالب (مش على /app/ ومش على شاشة البداية) = أندرويد حوّل اللينك للتطبيق */
+    window.MZ_APP_STUDENT_LINK=!!(inApp && !appPath && p && ownTenant && !appMode);
+    /* دخول مدرس جوه التطبيق المثبّت: على /app/، أو بعد ما يختار "أنا المدرس" من شاشة لينك الطالب */
+    var ownApp=!!(ownTenant && (appPath || appMode) && !window.MZ_APP_STUDENT_LINK);
+    window.MZ_ADMIN_FOREIGN = !!(tok && ((p && /^[a-z][a-z0-9-]{2,29}$/i.test(p) && !ownerVisit && !ownApp) || (adm && slug && adm!==slug)));
     /* هوية الطالب (الرقم + توكن الجهاز) لكل منصة لوحدها، عشان زيارة منصة تانية ما تمسحش دخول الطالب */
     if(slug){
       var SK=['mz_student_phone','mz_device_token','mz_pending_device_token'], cur=localStorage.getItem('mz_student_tenant');
@@ -73,9 +81,29 @@
     }
   }catch(e){}
   window.MZ_TENANT = slug || null;
-window.mzTeacherUrl = function(sl){ return window.MZ_PATHS ? location.origin + '/' + sl : location.origin + location.pathname + '?t=' + sl; };
+/* رابط التلاميذ دايمًا على الجذر /?t=slug — بره /app/ (scope التطبيق المثبّت) عشان يفتح في المتصفح */
+window.mzTeacherUrl = function(sl){ return window.MZ_PATHS ? location.origin + '/' + sl : location.origin + '/?t=' + sl; };
 window.mzHomeUrl = function(){ return window.MZ_PATHS ? '/' : location.pathname; };
 if(!window.MZ_TENANT){ try{ document.documentElement.classList.add('mz-no-tenant'); var s=document.createElement('style'); s.textContent='html.mz-no-tenant:not(.mz-hero-on) #heroPhotoWrap,html.mz-no-tenant:not(.mz-hero-on) #teacherNameDisplay,html.mz-no-tenant:not(.mz-hero-on) #teacherNameEnDisplay{display:none!important}html.mz-no-tenant #heroPhotoWrap:has(.fa-graduation-cap){display:none!important} html.mz-no-tenant .hero-photo:has(.fa-graduation-cap){display:none!important}'; document.head.appendChild(s); }catch(e){} }
+/* شاشة: التطبيق المثبّت اتفتح على لينك طالب — الرابط بيتفتح في المتصفح */
+window.mzShowAppStudentLink=function(){
+  try{ if(document.getElementById('mzAppStuLink')) return; }catch(e){}
+  var u=String(location.href||'');
+  var box=document.createElement('div'); box.id='mzAppStuLink';
+  box.setAttribute('style','position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#2a0a5e,#5B2BB5);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px;text-align:center;font-family:Cairo,sans-serif;direction:rtl');
+  box.innerHTML='<div style="font-size:2.6rem;line-height:1">🎓</div>'+
+    '<div style="font-size:1.15rem;font-weight:900">ده لينك طالب</div>'+
+    '<div style="font-size:.95rem;font-weight:700;opacity:.92;max-width:330px;line-height:1.8">التطبيق المثبّت على الموبايل للتطبيق / المدرس. لينك الطالب بيتفتح في المتصفح عشان تسجّل دخول كطالب.</div>'+
+    '<button id="mzAppStuOpen" type="button" style="border:0;border-radius:16px;padding:15px 28px;font:900 1rem Cairo,sans-serif;color:#3a0f6b;background:#fff;cursor:pointer">افتح في المتصفح</button>'+
+    '<a id="mzAppStuTeacher" href="/" style="color:#e9dcff;font-weight:800;font-size:.9rem;text-decoration:underline">أنا المدرس — افتح لوحة المدرس</a>';
+  try{ document.body.appendChild(box); }catch(e){ return; }
+  var b=document.getElementById('mzAppStuOpen');
+  if(b) b.onclick=function(){ try{ window.open(u,'_blank'); }catch(e){} };
+  var t=document.getElementById('mzAppStuTeacher');
+  if(t) t.onclick=function(ev){ try{ ev.preventDefault(); }catch(e){} try{ sessionStorage.setItem('mz_app_mode','1'); }catch(e){} location.replace('/'); };
+  /* محاولة تلقائية واحدة — لو المتصفح سمح بيها، الرابط بيفتح في تاب على طول */
+  setTimeout(function(){ try{ window.open(u,'_blank'); }catch(e){} }, 600);
+};
 })();
 </script>
 <script id="mz-net">
@@ -7112,6 +7140,8 @@ try{
 }catch(e){}
 
 window.__mzBoot = async () => {
+  /* التطبيق المثبّت اتفتح على لينك طالب: نعرض شاشة تفتحه في المتصفح بدل لوحة المدرس */
+  if(window.MZ_APP_STUDENT_LINK){ try{ window.mzShowAppStudentLink(); }catch(e){} return; }
   // ---- Recognize a remembered admin device, before anything else ----
   // If this browser previously logged into the admin panel successfully,
   // it holds a real server-issued session token (see tryAdminLogin /
@@ -21180,7 +21210,7 @@ window.mzaiFabClick=function(e){ if(mzaiDragged){ mzaiDragged=false; return; } t
 <script>
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register(window.MZ_PATHS ? '/sw.js' : 'sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{ if(window.MZ_TENANT && r.active) r.active.postMessage({type:'tenant', slug:window.MZ_TENANT}); }).catch(e=>console.warn('SW register failed:', e));
+    navigator.serviceWorker.register('/sw.js')   /* مسار مطلق: التطبيق المثبّت بيفتح على /app/، و'sw.js' النسبي هناك بيرجّع صفحة HTML بدل السكربت */.then(()=>navigator.serviceWorker.ready).then(r=>{ if(window.MZ_TENANT && r.active) r.active.postMessage({type:'tenant', slug:window.MZ_TENANT}); }).catch(e=>console.warn('SW register failed:', e));
   });
 }
 </script>
@@ -26617,9 +26647,11 @@ html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
       var tch=!!(tk && ad && String(ad).toLowerCase()===String(slug).toLowerCase()); /* الجهاز ده جهاز المدرس صاحب المنصة */
       var key=slug+'|'+n+'|'+(tch?'t':'s'); if(key===last) return; last=key;
       var o=location.origin;
-      var start=tch ? (window.MZ_PATHS ? o+'/' : o+location.pathname) : (window.MZ_PATHS ? o+'/'+slug : o+location.pathname+'?t='+slug);
-      var m={ id: tch ? (o+'/?app=teacher-'+slug) : (window.MZ_PATHS ? '/'+slug : start), name: tch ? (n ? ('إدارة '+n) : 'إدارة المنصة') : (n ? (n+' — منصة تعليمية') : 'FULL MARK'), short_name: tch ? ('إدارة '+(n||'')).trim().slice(0,12) : (n||'المنصة').slice(0,12),
-        start_url:start, scope:o+'/', display:'standalone', background_color:'#ffffff', theme_color:'#5B2BB5', lang:'ar', dir:'rtl',
+      /* التطبيق المثبّت عايش جوه /app/ بس، والـ scope /app/ — فأي لينك على / أو /?t=slug بيفضل في المتصفح
+         (أندرويد بيفتح أي لينك جوه scope التطبيق جوه التطبيق، web.dev/articles/webapks). */
+      var start=o+'/app/?t='+slug;
+      var m={ id: tch ? (o+'/?app=teacher-'+slug) : (o+'/?t='+slug)   /* نفس هوية التطبيق اللي اتثبّت قبل كده، ما يتغيّرش */, name: tch ? (n ? ('إدارة '+n) : 'إدارة المنصة') : (n ? (n+' — منصة تعليمية') : 'FULL MARK'), short_name: tch ? ('إدارة '+(n||'')).trim().slice(0,12) : (n||'المنصة').slice(0,12),
+        start_url:start, scope:o+'/app/', display:'standalone', background_color:'#ffffff', theme_color:'#5B2BB5', lang:'ar', dir:'rtl',
         icons:[ {src:o+'/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'}, {src:o+'/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'}, {src:o+'/icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'} ] };
       var url=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
       var l=document.getElementById('mzManifest'); if(l) l.setAttribute('href',url);

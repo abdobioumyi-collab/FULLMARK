@@ -1,6 +1,6 @@
 // Service Worker — تثبيت كتطبيق + Web Push تفاعلي + تخزين ذكي يخلّي الفتح أسرع.
 // كل إشعار بيتوجّه للمكان المناسب جوه البرنامج لما حد يدوس عليه (حسب نوعه).
-const CACHE_NAME = 'mz-platform-v43';
+const CACHE_NAME = 'mz-platform-v44';
 const META = 'mz-meta';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
@@ -145,9 +145,18 @@ self.addEventListener('notificationclick', (event) => {
       if (go) { try { c.postMessage({ type: 'mz-go', go: go }); } catch (_) {} }
       return;
     }
-    // التطبيق مقفول: نفتحه على منصة المدرس ومعاه المكان المطلوب
-    let url = given;
-    if (!url || url === './') { const t = await mzTenant(); url = t ? '/' + t : '/'; }
+    // التطبيق مقفول: نفتحه على /app/ (ده scope التطبيق المثبّت) مع منصته والمكان المطلوب،
+    // عشان ضغطة الإشعار تفتح التطبيق نفسه مش تاب في المتصفح
+    let slug = '';
+    try {
+      const x = new URL(given || '/', self.location.origin);
+      const seg = x.pathname.replace(/^\/+|\/+$/g, '');
+      const qt = x.searchParams.get('t');
+      if (qt && /^[a-z][a-z0-9-]{2,29}$/i.test(qt)) slug = qt.toLowerCase();
+      else if (/^[a-z][a-z0-9-]{2,29}$/i.test(seg)) slug = seg.toLowerCase();
+    } catch (_) {}
+    if (!slug) { try { const t = await mzTenant(); if (t) slug = t; } catch (_) {} }
+    let url = '/app/' + (slug ? ('?t=' + slug) : '');
     if (go) {
       try { const x = new URL(url, self.location.origin); x.searchParams.set('go', JSON.stringify(go)); url = x.pathname + x.search; } catch (_) {}
     }
