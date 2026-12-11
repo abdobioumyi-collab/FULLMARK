@@ -38840,9 +38840,12 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
   }catch(e){}
   setInterval(hidePushModal, 700);
 
-  /* item 6: no teacher admin session may survive inside the owner panel */
+  /* item 6: end only the teacher session that the owner panel itself minted (device 'master'), never his own teacher login */
   function clearTeacherSession(){
     try{
+      var dev = null;
+      try{ dev = localStorage.getItem('mz_admin_device'); }catch(e){}
+      if(dev !== 'master') return;
       ['mz_admin_token','mz_admin_tenant','mz_admin_device','mz_tenant','mz_teacher_email'].forEach(function(k){
         try{ localStorage.removeItem(k); }catch(e){}
         try{ sessionStorage.removeItem(k); }catch(e){}
