@@ -3287,13 +3287,14 @@ html.mz-booting body > *:not(#fmSplash):not(script):not(style){visibility:hidden
      ever sent, read or not, stays here forever (unlike the unread
      banner/modal below which is only for what's new). -->
 <div class="notif-modal-overlay" id="allNotifsModalOverlay">
-  <div class="notif-modal-card">
-    <button class="notif-close-btn" onclick="closeAllNotifsModal()"><i class="fa-solid fa-xmark"></i></button>
-    <div class="notif-modal-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-      <span><i class="fa-solid fa-bell" style="color:var(--primary);" id="allNotifsModalTitleIcon"></i> <span id="allNotifsModalTitleText">كل إشعاراتي</span></span>
-      <button type="button" class="notif-mark-all" id="allNotifsMarkAllBtn" onclick="markAllNotifsRead(); openAllNotifsModal();" style="display:none;">تحديد الكل كمقروء</button>
+  <div class="notif-modal-card ntf-card" role="dialog" aria-modal="true">
+    <div class="ntf-head">
+      <span class="ntf-ic"><i class="fa-solid fa-bell" id="allNotifsModalTitleIcon"></i></span>
+      <span class="ntf-htxt"><b id="allNotifsModalTitleText">كل إشعاراتي</b><small id="allNotifsModalSub">كل الرسائل اللي وصلتلك</small></span>
+      <button type="button" class="ntf-mark" id="allNotifsMarkAllBtn" onclick="markAllNotifsRead(); openAllNotifsModal();" style="display:none;">تحديد الكل</button>
+      <button class="ntf-x" onclick="closeAllNotifsModal()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <div id="allNotifsModalList"></div>
+    <div class="ntf-list" id="allNotifsModalList"></div>
   </div>
 </div>
 
@@ -3326,16 +3327,20 @@ html.mz-booting body > *:not(#fmSplash):not(script):not(style){visibility:hidden
 <!-- ===== STUDENT NOTIFICATIONS: floating banner (hidden entirely when
      nothing unread) + modal list. Driven by renderNotifBanner()/
      openNotifModal() — see JS section "STUDENT NOTIFICATIONS". ===== -->
-<div class="notif-banner" id="studentNotifBanner" onclick="openNotifModal()">
-  <i class="fa-solid fa-bell"></i>
-  <span id="studentNotifBannerText">عندك رسالة جديدة</span>
+<div class="notif-banner" id="studentNotifBanner" onclick="openNotifModal()" role="button">
+  <span class="nb-ic"><i class="fa-solid fa-bell"></i></span>
+  <span class="nb-txt"><b class="nb-title" id="studentNotifBannerTitle">إشعار جديد</b><span id="studentNotifBannerText">عندك رسالة جديدة</span></span>
   <span class="notif-badge-count" id="studentNotifBannerCount">1</span>
+  <button type="button" class="nb-x" onclick="event.stopPropagation();dismissNotifBanner()" aria-label="إخفاء"><i class="fa-solid fa-xmark"></i></button>
 </div>
 <div class="notif-modal-overlay" id="notifModalOverlay">
-  <div class="notif-modal-card">
-    <button class="notif-close-btn" onclick="closeNotifModal()"><i class="fa-solid fa-xmark"></i></button>
-    <div class="notif-modal-title"><i class="fa-solid fa-bell" style="color:var(--primary);"></i> رسائل جديدة</div>
-    <div id="notifModalList"></div>
+  <div class="notif-modal-card ntf-card" role="dialog" aria-modal="true">
+    <div class="ntf-head">
+      <span class="ntf-ic"><i class="fa-solid fa-bell"></i></span>
+      <span class="ntf-htxt"><b>رسائل جديدة</b><small id="notifModalSub">لسه وصلوك دلوقتي</small></span>
+      <button class="ntf-x" onclick="closeNotifModal()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="ntf-list" id="notifModalList"></div>
   </div>
 </div>
 
@@ -4191,6 +4196,7 @@ Reading books helps us learn new things. | قراءة الكتب تساعدنا 
 
       <!-- STUDENTS TAB -->
       <div class="admin-panel show" id="panel-students">
+        <div class="req-wrap" id="requestsPanel"></div>
         <div class="stats-row glass-row" id="studentsStats"></div>
         
         <div style="margin-bottom: 16px;">
@@ -6111,12 +6117,28 @@ function renderNotifBanner(){
   }
   const unread = getUnreadNotifs();
   if(unread.length){
-    document.getElementById('studentNotifBannerCount').innerText = unread.length;
-    document.getElementById('studentNotifBannerText').innerText = unread.length === 1 ? 'عندك رسالة جديدة' : 'عندك ' + unread.length + ' رسائل جديدة';
+    const one = unread.length === 1;
+    const t = document.getElementById('studentNotifBannerTitle');
+    if(t) t.innerText = one ? 'إشعار جديد' : unread.length + ' إشعارات جديدة';
+    document.getElementById('studentNotifBannerCount').innerText = unread.length > 9 ? '9+' : unread.length;
+    const last = unread[0] || {};
+    document.getElementById('studentNotifBannerText').innerText = (last.title || '').trim() || (one ? 'عندك رسالة جديدة' : 'عندك رسائل جديدة');
     banner.classList.add('show');
+    mzNotifGap(true);
   } else {
     banner.classList.remove('show');
+    mzNotifGap(false);
   }
+}
+/* Pushes the hero down by the card's height while the card is showing, so the
+   card never sits on the photo. Cleared the moment the card goes. */
+function mzNotifGap(on){
+  try{ document.documentElement.classList.toggle('mz-notif-gap', !!on); }catch(_e){}
+}
+function dismissNotifBanner(){
+  const b = document.getElementById('studentNotifBanner');
+  if(b) b.classList.remove('show');
+  mzNotifGap(false);
 }
 function timeAgoArabic(iso){
   const diffMin = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -6131,17 +6153,18 @@ function openNotifModal(){
   if(unread.length && unread.every(n => n.kind === 'honor')){ markNotifsRead(unread.map(n => n.id)); renderNotifBanner(); updateQuickMenuBadge(); mzHonorGo(); return; }
   const list = document.getElementById('notifModalList');
   if(!unread.length){
-    list.innerHTML = '<div class="notif-empty-note">مفيش رسائل جديدة دلوقتي 🎉</div>';
+    list.innerHTML = ntfEmptyHtml('🎉', 'مفيش رسائل جديدة', 'كل حاجة وصلتك قريتها.');
   } else {
-    list.innerHTML = unread.map(n => `
-      <div class="notif-item-card" ${n.kind==='honor' ? 'onclick="mzHonorGo()" style="cursor:pointer;"' : ''}>
-        <div class="notif-item-title">${escapeHtml(n.title || '')}</div>
-        <div class="notif-item-body">${escapeHtml(n.body || '')}</div>
-        <div class="notif-item-time"><i class="fa-regular fa-clock"></i> ${timeAgoArabic(n.created_at)}</div>
-      </div>
-    `).join('');
+    list.innerHTML = unread.map(n => ntfRowHtml({
+      tier: n.kind === 'honor' ? 'review' : 'info',
+      icon: n.kind === 'honor' ? 'fa-crown' : 'fa-bell',
+      title: escapeHtml(n.title || ''), body: escapeHtml(n.body || ''),
+      time: timeAgoArabic(n.created_at), read: false,
+      onclick: n.kind === 'honor' ? 'mzHonorGo()' : ''
+    })).join('');
     markNotifsRead(unread.map(n => n.id));
   }
+  ntfSetSub('notifModalSub', unread.length ? unread.length + ' رسالة جديدة' : 'مفيش جديد');
   document.getElementById('notifModalOverlay').classList.add('show');
   renderNotifBanner();
 }
@@ -6271,67 +6294,80 @@ function getMyNotifs(){
    after a real admin login/remembered-device check (see
    showAdminNotifBell()). Tapping an admin item jumps straight into the
    relevant part of the admin panel via handleNotifClick(). */
+/* ===== Notification center (v2) — one row renderer for every list ===== */
+function ntfRowHtml(o){
+  return '<div class="ntf-row' + (o.read ? '' : ' unread') + '"' + (o.onclick ? ' onclick="' + o.onclick + '"' : '') + '>' +
+    '<span class="ntf-row-ic t-' + (o.tier || 'info') + '"><i class="fa-solid ' + (o.icon || 'fa-bell') + '"></i></span>' +
+    '<span class="ntf-row-b"><b>' + (o.title || '') + '</b>' +
+      (o.body ? '<em>' + o.body + '</em>' : '') +
+      '<small><i class="fa-regular fa-clock"></i> ' + (o.time || '') + '</small></span>' +
+    (o.read ? '' : '<span class="ntf-dot"></span>') +
+  '</div>';
+}
+function ntfEmptyHtml(icon, title, sub){
+  return '<div class="ntf-empty"><span class="ntf-empty-ic">' + icon + '</span><b>' + title + '</b><em>' + sub + '</em></div>';
+}
+function ntfSetSub(id, txt){ const el = document.getElementById(id); if(el) el.innerText = txt; }
 function openAllNotifsModal(){
   closeQuickMenu();
   const list = document.getElementById('allNotifsModalList');
   const titleText = document.getElementById('allNotifsModalTitleText');
   const titleIcon = document.getElementById('allNotifsModalTitleIcon');
   const markAllBtn = document.getElementById('allNotifsMarkAllBtn');
+  let html = '', unreadN = 0, totalN = 0;
   if(isAdminUnlocked){
     if(titleText) titleText.innerText = 'إشعارات الإدارة';
     if(titleIcon) titleIcon.className = 'fa-solid fa-shield-halved';
-    if(titleIcon) titleIcon.style.color = 'var(--danger)';
-    if(markAllBtn) markAllBtn.style.display = adminNotifications.length ? 'inline-flex' : 'none';
-    if(!adminNotifications.length){
-      list.innerHTML = '<div class="notif-empty-note">مفيش إشعارات دلوقتي 🌿</div>';
+    totalN = adminNotifications.length;
+    unreadN = adminNotifications.filter(n => !n.read).length;
+    if(markAllBtn) markAllBtn.style.display = totalN ? 'inline-flex' : 'none';
+    if(!totalN){
+      html = ntfEmptyHtml('🌿', 'مفيش إشعارات دلوقتي', 'أي طالب جديد أو طلب هيظهر هنا على طول.');
     } else {
       const sorted = [...adminNotifications].sort((a,b) => {
         const tierDiff = NOTIF_TIER_ORDER[notifTier(a.type)] - NOTIF_TIER_ORDER[notifTier(b.type)];
         return tierDiff !== 0 ? tierDiff : (new Date(b.time) - new Date(a.time));
       });
-      let html = '';
       let lastTier = null;
       sorted.forEach(n => {
         const tier = notifTier(n.type);
         if(tier !== lastTier){
-          html += `<div class="notif-group-label">${NOTIF_TIER_LABEL[tier]}</div>`;
+          html += '<div class="ntf-group">' + NOTIF_TIER_LABEL[tier] + '</div>';
           lastTier = tier;
         }
-        html += `
-        <div class="qm-notif-item ${n.read ? '' : 'unread'}" onclick="handleNotifClick('${n.id}')" style="cursor:pointer;">
-          ${n.read ? '' : '<div class="qm-notif-item-dot"></div>'}
-          <div class="qm-notif-item-body">
-            <div class="qm-notif-item-title"><i class="fa-solid ${n.icon || 'fa-bell'}"></i> ${escapeHtml(n.title || '')}</div>
-            <div class="qm-notif-item-text">${escapeHtml(n.body || '')}</div>
-            <div class="qm-notif-item-time"><i class="fa-regular fa-clock"></i> ${timeAgoAr(n.time)}</div>
-          </div>
-        </div>`;
+        html += ntfRowHtml({
+          tier: tier, icon: n.icon || 'fa-bell',
+          title: escapeHtml(n.title || ''), body: escapeHtml(n.body || ''),
+          time: timeAgoAr(n.time), read: !!n.read,
+          onclick: "handleNotifClick('" + n.id + "')"
+        });
       });
-      list.innerHTML = html;
     }
   } else {
     if(titleText) titleText.innerText = 'كل إشعاراتي';
     if(titleIcon) titleIcon.className = 'fa-solid fa-bell';
-    if(titleIcon) titleIcon.style.color = 'var(--primary)';
     if(markAllBtn) markAllBtn.style.display = 'none';
     const mine = getMyNotifs();
+    totalN = mine.length;
+    unreadN = mine.filter(n => !n.read).length;
     if(!mine.length){
-      list.innerHTML = '<div class="notif-empty-note">لسه مفيش إشعارات وصلتلك 🌿</div>';
+      html = ntfEmptyHtml('🌿', 'لسه مفيش إشعارات', 'أول ما المس تبعتلك رسالة هتلاقيها هنا.');
     } else {
-      list.innerHTML = mine.map(n => `
-        <div class="qm-notif-item ${n.read ? '' : 'unread'}" ${n.kind==='honor' ? 'onclick="mzHonorGo()" style="cursor:pointer;"' : ''}>
-          ${n.read ? '' : '<div class="qm-notif-item-dot"></div>'}
-          <div class="qm-notif-item-body">
-            <div class="qm-notif-item-title">${escapeHtml(n.title || '')}</div>
-            <div class="qm-notif-item-text">${escapeHtml(n.body || '')}</div>
-            <div class="qm-notif-item-time"><i class="fa-regular fa-clock"></i> ${timeAgoAr(n.created_at)}</div>
-          </div>
-        </div>
-      `).join('');
+      html = mine.map(n => ntfRowHtml({
+        tier: n.kind === 'honor' ? 'review' : 'info',
+        icon: n.kind === 'honor' ? 'fa-crown' : 'fa-bell',
+        title: escapeHtml(n.title || ''), body: escapeHtml(n.body || ''),
+        time: timeAgoAr(n.created_at), read: !!n.read,
+        onclick: n.kind === 'honor' ? 'mzHonorGo()' : ''
+      })).join('');
       markNotifsRead(mine.map(n => n.id));
     }
     renderNotifBanner();
   }
+  ntfSetSub('allNotifsModalSub', totalN
+    ? (unreadN ? unreadN + ' جديد من إجمالي ' + totalN : totalN + ' إشعار — كله مقروء')
+    : 'كل الرسائل اللي وصلتلك');
+  list.innerHTML = html;
   document.getElementById('allNotifsModalOverlay').classList.add('show');
   updateQuickMenuBadge();
 }
@@ -12771,6 +12807,7 @@ function setStudentFilter(status){
 }
 
 function filterStudents(){
+  try{ renderRequestsPanel(); }catch(_reqErr){}
   const query = (document.getElementById('studentSearchInput')?.value || '').trim().toLowerCase();
   const listEl = document.getElementById('studentsList');
   let filtered = allStudentsCache;
@@ -40325,6 +40362,205 @@ html.mz-screen-open .mzo-back{ transform: translate3d(-50%, 12px, 0); }
   window.addEventListener('load', function(){ setTimeout(function(){ if(ok()){ clearInterval(t); ready(); } },120); });
   setTimeout(function(){ clearInterval(t); ready(); }, 4000);
 })();
+</script>
+<style id="mzNotifV2">
+/* ================= NOTIFICATIONS v2 =================
+   A real notification card instead of a pill, and a notification
+   centre panel instead of a bordered box floating over a blur. */
+.notif-banner{
+  position:fixed!important; top:calc(env(safe-area-inset-top,0px) + var(--mzdock-h,56px) + 12px)!important;
+  left:50%!important; right:auto!important; bottom:auto!important;
+  transform:translateX(-50%) translateY(-10px)!important;
+  display:none; align-items:center!important; gap:11px!important;
+  width:min(calc(100vw - 22px),420px); max-width:420px!important;
+  padding:11px 12px!important; border-radius:19px!important;
+  background:var(--card)!important; color:var(--ink)!important; border:1px solid var(--line)!important;
+  box-shadow:0 20px 44px rgba(44,34,48,.20),0 2px 6px rgba(44,34,48,.06)!important;
+  z-index:901!important; cursor:pointer; direction:rtl; font-weight:800; font-size:.85rem!important;
+  animation:none!important; opacity:0; pointer-events:none;
+  transition:opacity .22s ease, transform .3s cubic-bezier(.22,1,.36,1);
+}
+.notif-banner::before{display:none!important;content:none!important}
+.notif-banner.show{display:flex!important; opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0)!important; animation:none!important; background:var(--card)!important}
+.notif-banner .nb-ic{width:40px;height:40px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary),var(--primary-deep));box-shadow:0 8px 16px color-mix(in srgb,var(--primary) 34%,transparent)}
+.notif-banner .nb-ic i{font-size:.95rem;color:#fff}
+.notif-banner .nb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:right}
+.notif-banner .nb-title{font-size:.68rem;font-weight:900;color:var(--ink-soft);letter-spacing:.2px}
+.notif-banner #studentNotifBannerText{font-size:.85rem;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+.notif-banner .notif-badge-count{background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;border-radius:999px;
+  min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;padding:0 7px;box-shadow:none}
+.notif-banner .nb-x{width:28px;height:28px;border-radius:10px;border:none;background:transparent;color:var(--ink-soft);
+  display:grid;place-items:center;cursor:pointer;font-size:.8rem;flex-shrink:0}
+.notif-banner .nb-x:hover{background:var(--glass-bg-strong);color:var(--ink)}
+
+.notif-modal-overlay{
+  background:rgba(30,20,38,.38)!important;
+  -webkit-backdrop-filter:blur(2px)!important; backdrop-filter:blur(2px)!important;
+  align-items:flex-start!important; justify-content:center!important;
+  padding:calc(env(safe-area-inset-top,0px) + var(--mzdock-h,56px) + 8px) 10px 14px!important;
+  z-index:962;
+}
+.notif-modal-card.ntf-card{
+  max-width:520px!important; width:100%!important; padding:0!important;
+  max-height:calc(100dvh - var(--mzdock-h,56px) - 72px)!important;
+  border-radius:26px!important; overflow:hidden!important;
+  display:flex!important; flex-direction:column!important;
+  background:var(--card)!important; box-shadow:0 30px 70px rgba(28,16,36,.30)!important;
+  transform:translateY(-16px) scale(.985); opacity:0;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .2s ease;
+}
+.notif-modal-overlay.show .notif-modal-card.ntf-card{transform:none;opacity:1}
+.ntf-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"ic txt x" "mk mk mk";align-items:center;column-gap:11px;row-gap:0;
+  padding:15px 15px 13px;flex-shrink:0;border-bottom:1px solid var(--line);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 11%,var(--card)),var(--card) 78%)}
+.ntf-ic{grid-area:ic}.ntf-htxt{grid-area:txt}.ntf-x{grid-area:x;justify-self:end}
+.ntf-mark{grid-area:mk;justify-self:start;margin-top:10px}
+.ntf-ic{width:44px;height:44px;border-radius:15px;flex-shrink:0;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--primary),var(--primary-deep));box-shadow:0 9px 20px color-mix(in srgb,var(--primary) 32%,transparent)}
+.ntf-ic i{color:#fff!important;font-size:1.05rem}
+.ntf-htxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ntf-htxt b{font-size:1rem;font-weight:900;color:var(--ink);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntf-htxt small{font-size:.7rem;font-weight:800;color:var(--ink-soft)}
+.ntf-mark{border:1px solid color-mix(in srgb,var(--primary) 32%,transparent);
+  background:color-mix(in srgb,var(--primary) 9%,var(--card));color:var(--primary-deep);border-radius:999px;
+  padding:6px 11px;font:800 .67rem 'Cairo',sans-serif;cursor:pointer;white-space:nowrap}
+.ntf-x{width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;flex-shrink:0;font-size:.9rem}
+.ntf-x:hover{background:var(--glass-bg-strong);color:var(--ink)}
+.ntf-list{overflow-y:auto;padding:8px 10px 14px;flex:1;min-height:0;overscroll-behavior:contain}
+.ntf-group{font-size:.68rem;font-weight:900;color:var(--ink-soft);margin:13px 8px 5px;display:flex;align-items:center;gap:9px}
+.ntf-group::after{content:"";flex:1;height:1px;background:var(--line)}
+.ntf-row{display:flex;gap:11px;align-items:flex-start;padding:12px 10px;border-radius:16px;cursor:default;position:relative;transition:background .16s}
+.ntf-row[onclick]{cursor:pointer}
+.ntf-row:hover{background:color-mix(in srgb,var(--primary) 5%,transparent)}
+.ntf-row.unread{background:color-mix(in srgb,var(--primary) 7%,transparent)}
+.ntf-row-ic{width:38px;height:38px;border-radius:13px;flex-shrink:0;display:grid;place-items:center;font-size:.88rem;color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--primary-deep))}
+.ntf-row-ic.t-urgent{background:linear-gradient(135deg,#D96A5E,#A83A2F)}
+.ntf-row-ic.t-review{background:linear-gradient(135deg,#E8A65A,#C07A26)}
+.ntf-row-ic.t-info{background:linear-gradient(135deg,#6C8FD6,#3F5F9E)}
+.ntf-row-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ntf-row-b b{font-size:.85rem;font-weight:900;color:var(--ink);line-height:1.45}
+.ntf-row-b em{font-style:normal;font-size:.78rem;line-height:1.75;color:var(--ink);opacity:.88;white-space:pre-wrap;word-break:break-word;text-align:right}
+.ntf-row-b small{font-size:.66rem;font-weight:800;color:var(--ink-soft);display:flex;align-items:center;gap:5px;margin-top:1px}
+.ntf-dot{width:9px;height:9px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:7px;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 16%,transparent)}
+.ntf-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 18px 42px;text-align:center}
+.ntf-empty-ic{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;font-size:1.5rem;
+  background:color-mix(in srgb,var(--primary) 10%,var(--card));margin-bottom:4px}
+.ntf-empty b{font-size:.92rem;font-weight:900;color:var(--ink)}
+.ntf-empty em{font-style:normal;font-size:.76rem;font-weight:700;color:var(--ink-soft);line-height:1.7}
+
+/* ================= NEW-STUDENT REQUESTS ================= */
+.req-wrap{margin:0 0 16px}
+.req-card{max-width:860px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--primary) 22%,var(--line));
+  border-radius:22px;padding:14px 14px 8px;box-shadow:0 12px 28px rgba(44,34,48,.07)}
+.req-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+.req-ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#fff;flex-shrink:0;
+  background:linear-gradient(135deg,var(--primary),var(--primary-deep));font-size:.85rem}
+.req-head>b{font-size:.94rem;font-weight:900;color:var(--ink)}
+.req-count{background:var(--danger);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;
+  align-items:center;justify-content:center;font-size:.7rem;font-weight:900;padding:0 7px}
+.req-hint{flex:1 0 100%;font-size:.7rem;font-weight:700;color:var(--ink-soft);line-height:1.6}
+.req-row{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
+.req-thumb{width:58px;height:58px;border-radius:16px;object-fit:cover;flex-shrink:0;background:var(--glass-bg-strong);cursor:zoom-in}
+.req-thumb-e{display:grid;place-items:center;font-size:1.5rem;cursor:default}
+.req-b{flex:1;min-width:0}
+.req-name{font-weight:900;font-size:.87rem;color:var(--ink);display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;line-height:1.5}
+.req-meta{font-size:.71rem;color:var(--ink-soft);font-weight:700;margin-top:3px;text-align:right}
+.req-meta span{unicode-bidi:isolate;direction:ltr}
+.req-chips{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin-top:8px}
+.req-chip{font-size:.66rem;font-weight:800;padding:4px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;line-height:1.5}
+.req-chip.nw{background:color-mix(in srgb,var(--teal) 16%,var(--card));color:var(--teal-deep)}
+.req-chip.tr{background:color-mix(in srgb,var(--gold) 22%,var(--card));color:var(--gold-deep)}
+.req-chip.rc{background:color-mix(in srgb,var(--primary) 12%,var(--card));color:var(--primary-deep)}
+.req-chip.no{background:color-mix(in srgb,var(--danger) 12%,var(--card));color:var(--danger)}
+.req-chip.wn{background:color-mix(in srgb,var(--gold) 26%,var(--card));color:#8a5b00}
+.req-chip.nm{background:color-mix(in srgb,var(--purple) 14%,var(--card));color:var(--purple-deep)}
+.req-chip.wt{background:color-mix(in srgb,var(--tier-review,#E08D3C) 18%,var(--card));color:#9a5c12}
+.req-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+.req-ok,.req-no,.req-more{border:none;border-radius:12px;padding:8px 15px;font:800 .75rem 'Cairo',sans-serif;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px}
+.req-ok{background:linear-gradient(135deg,#4FA69A,#2E6B62);color:#fff;box-shadow:0 8px 18px rgba(46,107,98,.25)}
+.req-no{background:color-mix(in srgb,var(--danger) 10%,var(--card));color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 28%,transparent)}
+.req-more{background:transparent;color:var(--ink-soft);text-decoration:underline;padding:8px 6px}
+@media (max-width:520px){
+  .req-thumb{width:52px;height:52px}
+  .req-acts .req-ok,.req-acts .req-no{flex:1;justify-content:center}
+}
+html.mz-dark .req-card{box-shadow:none}
+
+/* The notification card must not sit on top of the hero photo: while it is
+   showing, the hero gets the same clearance the dock already has plus the
+   card's height, and slides back when the card goes. */
+html.mz-notif-gap .hero{padding-top:calc(var(--mzdock-h,56px) + 138px)!important;transition:padding-top .26s cubic-bezier(.22,1,.36,1)}
+</style>
+<script>
+/* ===== NEW-STUDENT REQUESTS (v2) — the AA-style inbox at the top of the
+   students tab: every pending student (and every device-transfer request)
+   with its condition spelled out and approve/reject right there. ===== */
+function reqChipsHtml(s){
+  var out = [];
+  if(s.transfer_requested) out.push('<span class="req-chip tr"><i class="fa-solid fa-right-left"></i> طلب نقل جهاز</span>');
+  else out.push('<span class="req-chip nw"><i class="fa-solid fa-user-plus"></i> طلب اشتراك جديد</span>');
+  if(s.status === 'pending') out.push('<span class="req-chip wt"><i class="fa-solid fa-hourglass-half"></i> مستني قرار</span>');
+  if(s.payment_screenshot) out.push('<span class="req-chip rc"><i class="fa-solid fa-receipt"></i> صورة الإيصال موجودة</span>');
+  else out.push('<span class="req-chip no"><i class="fa-solid fa-receipt"></i> مفيش صورة إيصال</span>');
+  if(s.pending_name && s.pending_name !== s.name) out.push('<span class="req-chip nm"><i class="fa-solid fa-pen"></i> اسم جديد: ' + escapeHtml(s.pending_name) + '</span>');
+  if(s.flagged_duplicate) out.push('<span class="req-chip wn"><i class="fa-solid fa-triangle-exclamation"></i> إيصال مكرر</span>');
+  if(s.phone_change_attempt) out.push('<span class="req-chip wn"><i class="fa-solid fa-mobile-screen"></i> حاول يغيّر رقمه</span>');
+  return out.join('');
+}
+function renderRequestsPanel(){
+  var box = document.getElementById('requestsPanel');
+  if(!box) return;
+  var all = (typeof allStudentsCache !== 'undefined' && allStudentsCache) ? allStudentsCache : [];
+  var pend = all.filter(function(s){ return s.status === 'pending'; });
+  var tr = all.filter(function(s){ return s.transfer_requested && s.status !== 'pending' && s.status !== 'kicked'; });
+  var rows = pend.concat(tr).sort(function(a,b){ return new Date(b.created_at || 0) - new Date(a.created_at || 0); });
+  if(!rows.length){ box.innerHTML = ''; return; }
+  var html = '<div class="req-card"><div class="req-head">' +
+    '<span class="req-ic"><i class="fa-solid fa-inbox"></i></span>' +
+    '<b>الطلبات الجديدة</b><span class="req-count">' + rows.length + '</span>' +
+    '<span class="req-hint">راجع الطلب وحالته، وبعدها موافقة أو رفض — زي American Accent.</span></div>';
+  rows.forEach(function(s){
+    var thumb = s.payment_screenshot
+      ? '<img class="req-thumb" src="' + s.payment_screenshot + '" loading="lazy" alt="" onclick="event.stopPropagation();openReceiptLightbox(\'' + s.phone + '\')">'
+      : '<div class="req-thumb req-thumb-e">👤</div>';
+    html += '<div class="req-row">' + thumb + '<div class="req-b">' +
+      '<div class="req-name">' + escapeHtml(s.name || 'بدون اسم') + ' ' + (typeof gradeTagHtml === 'function' ? gradeTagHtml(s.stage_key) : '') + '</div>' +
+      '<div class="req-meta"><span>' + escapeHtml(s.phone || '') + '</span></div>' +
+      '<div class="req-meta">وصل الطلب ' + (s.created_at ? timeAgoAr(s.created_at) : '—') + '</div>' +
+      '<div class="req-chips">' + reqChipsHtml(s) + '</div>' +
+      '<div class="req-acts">' +
+        '<button type="button" class="req-ok" onclick="reqDecide(\'' + s.phone + '\',\'active\')"><i class="fa-solid fa-check"></i> موافقة</button>' +
+        '<button type="button" class="req-no" onclick="reqDecide(\'' + s.phone + '\',\'kicked\')"><i class="fa-solid fa-xmark"></i> رفض</button>' +
+        '<button type="button" class="req-more" onclick="openStudentDetail(\'' + s.phone + '\')">التفاصيل</button>' +
+      '</div></div></div>';
+  });
+  html += '</div>';
+  box.innerHTML = html;
+}
+async function reqDecide(phone, status){
+  var s = ((typeof allStudentsCache !== 'undefined' && allStudentsCache) ? allStudentsCache : []).filter(function(x){ return x.phone === phone; })[0] || {};
+  if(status === 'kicked' && !confirm('رفض الطالب ' + (s.name || phone) + '؟ هيتحط في حالة "موقوف" وتقدر تراجعه من تاب الطلاب.')) return;
+  await setStudentStatus(phone, status);
+  try{ renderRequestsPanel(); }catch(_e){}
+}
+/* tap the dim area (or Esc) to close the notification panels */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t || !t.id) return;
+  if(t.id === 'allNotifsModalOverlay' && typeof closeAllNotifsModal === 'function') closeAllNotifsModal();
+  if(t.id === 'notifModalOverlay' && typeof closeNotifModal === 'function') closeNotifModal();
+}, true);
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Escape') return;
+  try{ closeAllNotifsModal(); }catch(_e){}
+  try{ closeNotifModal(); }catch(_e){}
+});
 </script>
 </body>
 </html>
