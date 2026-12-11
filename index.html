@@ -39683,12 +39683,14 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
 })();
 
 
-/* ===== هوية المالك: الاسم والصورة بتاعته هو، وجوجل مجرد قيمة أولى ===== */
+/* ===== هوية المالك: بروفايل على السيرفر + كاش محلي، وجوجل قيمة أولى بس ===== */
 (function(){
   var KEY = 'mz_owner_profile_v4';
+  var lastSync = 0;
   function P(){ try{ var p = JSON.parse(localStorage.getItem(KEY) || '{}'); return (p && typeof p === 'object') ? p : {}; }catch(e){ return {}; } }
   function save(p){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function tenant(){ try{ return (window.MZ_TENANT || 'master'); }catch(e){ return 'master'; } }
   function gid(){
     var n = '', ph = '';
     try{ if(window.MZ_SB_USER){ n = String(window.MZ_SB_USER.name || ''); ph = String(window.MZ_SB_USER.photo || ''); } }catch(e){}
@@ -39696,17 +39698,46 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
     try{ if(!ph) ph = String(localStorage.getItem('mz_owner_gphoto') || ''); }catch(e){}
     return { name: n, photo: ph };
   }
+  var lastPush = '';
+  function push(p){
+    try{
+      if(!window.mzoRpc || !window.mzoTok || !mzoTok()) return;
+      var sig = (p.name || '') + '|' + (p.photo || '').length + '|' + (p.photo || '').slice(-24);
+      if(sig === lastPush) return;
+      lastPush = sig;
+      mzoRpc('owner_profile_save', { p_tenant: tenant(), p_name: p.name || null, p_photo: p.photo || null })
+        .then(function(){}, function(e){ lastPush = ''; });
+    }catch(e){}
+  }
+  function sync(){
+    var now = Date.now();
+    if(now - lastSync < 60000) return;
+    lastSync = now;
+    try{
+      if(!window.mzoRpc || !window.mzoTok || !mzoTok()) return;
+      mzoRpc('owner_profile_get', { p_tenant: tenant() }).then(function(d){
+        var row = Array.isArray(d) ? d[0] : d, p = P(), changed = false;
+        if(row && (row.name || row.photo)){
+          if(row.name && row.name !== p.name){ p.name = row.name; changed = true; }
+          if(row.photo && row.photo !== p.photo){ p.photo = row.photo; changed = true; }
+          if(changed){ save(p); apply(); }
+          return;
+        }
+        if(p.name || p.photo) push(p);   /* أول مرة: نرفع اللي على الجهاز للسيرفر */
+      }, function(){});
+    }catch(e){}
+  }
   window.mzoOwnerProfileSet = function(k, v){
     var p = P();
     if(k === 'name'){ v = String(v || '').trim(); if(v) p.name = v; else delete p.name; }
     if(k === 'photo'){ if(v) p.photo = String(v); else delete p.photo; }
     save(p);
+    push(p);
     try{ mzoApplyHero(); }catch(e){}
   };
   function apply(){
     var p = P(), g = gid(), effName = '', effPhoto = '';
     var lname = ls('mz_owner_name'), lphoto = ls('mz_owner_photo'), gph = ls('mz_owner_gphoto');
-    /* ترحيل اللي كان محفوظ قبل ما البروفايل ده يتعمل */
     if(!p.name && lname && lname !== g.name) p.name = lname;
     if(!p.photo && lphoto && lphoto !== gph && lphoto !== g.photo) p.photo = lphoto;
     effName = p.name ? p.name : (g.name || 'المالك');
@@ -39732,8 +39763,14 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
     if(b) b.textContent = (ph && ph.querySelector('img')) ? '📷 تغيير الصورة' : '📷 أضف صورة';
   }
   var prev = window.mzoApplyHero;
-  window.mzoApplyHero = function(){ var r; try{ r = prev.apply(this, arguments); }catch(e){} try{ apply(); }catch(e){} return r; };
-  window.addEventListener('load', function(){ setTimeout(function(){ try{ apply(); }catch(e){} }, 900); });
+  window.mzoApplyHero = function(){
+    var r; try{ r = prev.apply(this, arguments); }catch(e){}
+    try{ apply(); }catch(e){}
+    try{ sync(); }catch(e){}
+    return r;
+  };
+  window.mzoOwnerProfileSync = function(){ lastSync = 0; sync(); };
+  window.addEventListener('load', function(){ setTimeout(function(){ try{ apply(); sync(); }catch(e){} }, 900); });
 })();
 
 </script>
@@ -39880,20 +39917,30 @@ img.mz-face{ object-fit: cover !important; }
     if(!m) return;
     img.dataset.mzFaceDone = '1';
     img.classList.add('mz-face');
-    if(m.k <= 1.02) return;
+    if(!m.headW) return;
     var host = img.parentElement;
     if(host && getComputedStyle(host).position === 'static') host.style.position = 'relative';
     /* teacher photos are shot on pure white: make the circle white so the
        thin margin above the head never shows the old gradient behind it */
     if(host){ host.style.backgroundImage = 'none'; host.style.backgroundColor = '#fff'; }
-    var dispW = S * m.k, q = dispW / iw;
+    /* fit the head, not the frame: the head is about 1.45x as tall as it is
+       wide, and it should fill ~62% of the circle with its top at 12% - so
+       the chin always lands inside, whatever the photo or the size */
+    var headH = m.headW * 1.45;
+    var q = (0.62 * S) / headH;
+    if(q * iw < S) q = S / iw;
+    if(q * iw > 3.4 * S) q = (3.4 * S) / iw;
+    var dispW = iw * q;
     img.style.position = 'absolute';
+    img.style.inset = 'auto';
+    img.style.right = 'auto';
+    img.style.bottom = 'auto';
     img.style.maxWidth = 'none';
     img.style.width = dispW + 'px';
     img.style.height = (ih * q) + 'px';
     img.style.objectFit = 'fill';
     img.style.left = (S / 2 - m.fx * q) + 'px';
-    img.style.top = (0.44 * S - m.fy * q) + 'px';
+    img.style.top = (0.12 * S - (m.top != null ? m.top : m.fy) * q) + 'px';
   }
 
   function analyze(url){
@@ -39919,38 +39966,48 @@ img.mz-face{ object-fit: cover !important; }
           }
         }
         if(x1 >= x0 && y1 >= y0){
-          var bandEnd = Math.min(y1, y0 + Math.max(2, Math.round((y1 - y0) * 0.14)));
-          var headW = 0;
+          /* the subject is the whole non-white region: that box gives a top
+             edge that is right for hair, a hijab, a hat or a bald head alike,
+             and a horizontal centre that does not depend on the face */
+          var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+          var bandEnd = Math.min(y1, y0 + Math.max(2, Math.round(bh * 0.16)));
+          var headW = 0, headCx = 0;
           for(var by=y0; by<=bandEnd; by++){
             var a = w, b = -1;
             for(var bx=0; bx<w; bx++){
               var j = (by*w+bx)*4;
               if(d[j] < 244 || d[j+1] < 244 || d[j+2] < 244){ if(bx < a) a = bx; if(bx > b) b = bx; }
             }
-            if(b >= a && (b - a + 1) > headW) headW = b - a + 1;
+            if(b >= a && (b - a + 1) > headW){ headW = b - a + 1; headCx = (a + b + 1) / 2; }
           }
           var kx = iw / w, ky = ih / h;
+          /* a head narrower than a fifth of the subject is not a head - the
+             band caught a shoulder or an arm, so fall back to the box */
+          var sane = headW >= Math.max(2, bw * 0.2);
           res = {
-            fx: (x0 + x1 + 1) / 2 * kx,
-            fy: (y0 + (y1 - y0) * 0.10 + 0.5) * ky,
-            headW: Math.max(4, headW) * kx
+            fx: (sane ? headCx : (x0 + x1 + 1) / 2) * kx,
+            fy: (y0 + bh * 0.10 + 0.5) * ky,
+            top: y0 * ky,
+            headW: (sane ? headW : bw * 0.55) * kx
           };
         }
       }catch(_){ res = null; }
 
       if(res){
-        res.k = Math.min(2.6, Math.max(1.2, iw / (res.headW * 2.0)));
+        /* no zoom factor up front: applyFace fits the head to the circle it
+           is actually rendered into, so a 192px thumbnail and a 1400px
+           original crop the same way */
       }else if(ih / iw >= 1.15){
-        res = { fx: iw / 2, fy: ih * 0.10, k: 1.8 };
+        res = { fx: iw / 2, fy: ih * 0.10, top: ih * 0.06, headW: iw * 0.3 };
       }else{
-        res = { fx: iw / 2, fy: ih * 0.5, k: 1 };
+        res = { fx: iw / 2, fy: ih * 0.5, top: 0, headW: 0 };
       }
       metricsCache[url] = res;
       document.querySelectorAll(FACE_SEL).forEach(function(img){
         if(img.getAttribute('src') === url){ delete img.dataset.mzFaceDone; applyFace(img); }
       });
     };
-    probe.onerror = function(){ metricsCache[url] = { fx: 0, fy: 0, k: 1 }; };
+    probe.onerror = function(){ metricsCache[url] = { fx: 0, fy: 0, top: 0, headW: 0 }; };
     probe.src = url;
   }
 
@@ -39999,5 +40056,79 @@ img.mz-face{ object-fit: cover !important; }
 })();
 </script>
 
+
+<style id="mz-overlap-fix">
+/* ===== floating buttons belong to the app screen, not to a sheet on top of it ===== */
+html.mz-screen-open #mzaiFab,
+html.mz-screen-open #gchatFab,
+html.mz-screen-open #mzfz,
+html.mz-screen-open #mzoBackBtn,
+html.mz-screen-open .mzo-back{
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ===== a popup's close button never sits on its title ===== */
+.popup-box .popup-close{ z-index: 3; }
+.popup-box .popup-close ~ .popup-title{ padding-inline: 46px; }
+
+/* ===== admin bar at 390: the title shrinks, the buttons keep their size ===== */
+#adminOverlay .adm-bar{ gap: 6px; padding-inline: 8px; }
+#adminOverlay .adm-mid{ min-width: 0; flex: 1 1 auto; overflow: hidden; }
+#adminOverlay .adm-t,
+#adminOverlay .adm-cur{ max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#adminOverlay .adm-b{ flex: 0 0 auto; }
+@media (max-width: 430px){
+  #adminOverlay .adm-bar{ gap: 4px; }
+  #adminOverlay .adm-b span{ display: none !important; }
+}
+</style>
+
+<style id="mz-smooth">
+/* ===== smoothness pass: no layout shift, no white flash, no jank =====
+   Everything here moves pixels with transform/opacity only, so opening or
+   closing a screen never reflows the page underneath it. */
+html{ scrollbar-gutter: stable; }
+#mzDock, #mzTopBar, #mzaiFab, #gchatFab, #mzfz, #mzoBackBtn, .mzo-back{
+  transition: opacity .18s ease, transform .22s cubic-bezier(.22,.68,.28,1), visibility 0s linear .18s;
+  will-change: opacity, transform;
+  backface-visibility: hidden;
+}
+html:not(.mz-screen-open) #mzDock,
+html:not(.mz-screen-open) #mzTopBar,
+html:not(.mz-screen-open) #mzaiFab,
+html:not(.mz-screen-open) #gchatFab,
+html:not(.mz-screen-open) #mzfz,
+html:not(.mz-screen-open) #mzoBackBtn,
+html:not(.mz-screen-open) .mzo-back{ transition-delay: 0s; }
+html.mz-screen-open #mzDock{ transform: translate3d(0, 14px, 0); }
+html.mz-screen-open #mzTopBar{ transform: translate3d(0, -10px, 0); }
+html.mz-screen-open #mzaiFab,
+html.mz-screen-open #gchatFab,
+html.mz-screen-open #mzfz{ transform: scale(.9); }
+html.mz-screen-open #mzoBackBtn,
+html.mz-screen-open .mzo-back{ transform: translate3d(-50%, 12px, 0); }
+
+/* screens fade in on open instead of snapping in */
+@keyframes mzFadeIn{ from{ opacity: 0 } to{ opacity: 1 } }
+#adminOverlay.show, #mzoOverlay.show, .popup-overlay.show,
+#receiptLightboxOverlay.show, #notifModalOverlay.show, #allNotifsModalOverlay.show,
+#statsHubOverlay.show, #studentDetailOverlay.show, #examOverlay.show, #favModalOverlay.show{
+  animation: mzFadeIn .16s ease-out both;
+}
+.popup-box{ animation: mzFadeIn .18s ease-out both; }
+
+/* avatar boxes are painted white from the first frame, so a late image
+   never leaves a hole or shifts the row it sits in */
+.mzo-av, .mzo-av-wrap, .gchat-avatar, #mzTopBar .tb-img, .gate-photo{
+  background-color: #fff;
+  overflow: hidden;
+}
+.mzo-av img, .mzo-av-wrap img, .gchat-avatar img, #mzTopBar .tb-img img{
+  display: block;
+  background-color: #fff;
+}
+</style>
 </body>
 </html>
