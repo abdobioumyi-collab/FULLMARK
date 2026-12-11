@@ -39390,7 +39390,7 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
 #mzoOverlay .mzo-hname{position:relative;z-index:2;margin:0 !important;padding:0 !important;
   font:900 1.22rem/1.35 'Cairo',sans-serif !important;color:var(--fm-ink) !important;-webkit-text-fill-color:var(--fm-ink) !important;
   background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;
-  text-align:right !important;direction:ltr;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  text-align:right !important;direction:ltr;cursor:pointer;max-width:100%;overflow-wrap:break-word;white-space:normal;line-height:1.25 !important;}
 #mzoOverlay .mzo-hrole{display:inline-block;margin:5px 0 0 !important;padding:4px 12px !important;border-radius:99px;
   background:linear-gradient(135deg,var(--fm-gold-soft),var(--fm-gold)) !important;color:#5A3A00 !important;
   font:800 .68rem/1.5 'Cairo',sans-serif !important;box-shadow:0 5px 12px rgba(196,146,40,.24) !important;}
@@ -39658,8 +39658,9 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
 }
 
 /* ===== أزرار صورة المالك (تغيير / إزالة) ===== */
-#mzoOverlay #mzoOwnerPhotoBtns{grid-column:3;grid-row:1/4;align-self:center;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:stretch;}
+#mzoOverlay #mzoOwnerPhotoBtns{grid-column:3;grid-row:1/4;align-self:center;z-index:4;display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:96px;}
 #mzoOverlay #mzoOwnerPhotoBtns #mzoV18PhotoBtn{grid-column:auto !important;grid-row:auto !important;margin:0 !important;justify-content:center;}
+#mzoOverlay #mzoOwnerPhotoBtns button{width:100%;white-space:nowrap;}
 #mzoOverlay #mzoOwnerPhotoDel{display:none;align-items:center;justify-content:center;gap:5px;padding:7px 13px;
   border:1.5px solid #F3C3C3 !important;background:#FFF6F6 !important;color:#BE3A3A !important;border-radius:99px !important;
   font:800 .66rem 'Cairo',sans-serif !important;cursor:pointer;box-shadow:0 4px 12px rgba(190,58,58,.10);}
