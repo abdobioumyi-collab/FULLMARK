@@ -9407,7 +9407,7 @@ async function mzPointsRefresh(){
   }
   try{
     const { data, error } = await _supabase.rpc('get_my_points', { p_phone: myStudent.phone });
-    if(error || !data || !data[0]) return; // RPC not set up yet — degrade silently, keep old card if any
+    if(error || !data || !data[0]){ mzPointsFail(error ? (error.message || String(error)) : 'get_my_points returned no row'); return; } // RPC not set up yet — degrade silently, keep old card if any
     const p = data[0];
     if(p.enabled === false){ mzPointsHide(); return; }
     // Defensive: the SQL function is supposed to coalesce every field to 0,
@@ -9431,9 +9431,19 @@ async function mzPointsRefresh(){
       listen_words: p.listen_words || 0,
     };
     mzPointsRenderCard();
-  }catch(e){ /* not set up yet in this Supabase project — fine, stay quiet */ }
+  }catch(e){ mzPointsFail(e && e.message ? e.message : String(e)); }
 }
 
+function mzPointsFail(msg){
+  try{ console.error('[points] get_my_points failed:', msg); }catch(e){}
+  try{
+    var wrap = document.getElementById('mzPointsCardWrap');
+    if(!wrap) return;
+    var m = String(msg == null ? '' : msg).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; });
+    wrap.style.display = 'block';
+    wrap.innerHTML = '<div dir="rtl" style="margin:10px 0;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#c24c43 10%,transparent);border:1px solid color-mix(in srgb,#c24c43 35%,transparent);color:#8f342d;font:800 .82rem Cairo,sans-serif;line-height:1.8">تعذّر تحميل النقاط دلوقتي — جرّب تحديث الصفحة.<div style="margin-top:4px;font-weight:700;opacity:.75;direction:ltr;text-align:left">' + m + '</div></div>';
+  }catch(e){}
+}
 function mzPointsHide(){
   const wrap = document.getElementById('mzPointsCardWrap'); if(wrap){ wrap.style.display = 'none'; wrap.innerHTML = ''; }
   const qr = document.getElementById('qmPointsRow'); if(qr) qr.style.display = 'none';
