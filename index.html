@@ -12869,26 +12869,37 @@ async function resetStudentDevice(phone){
 
 async function deleteStudent(phone){
   if(!confirm('هل تريد حذف هذا الطالب نهائيًا؟')) return;
+  // العدّ قبل الحذف: الـ trigger بيمسح نتايج الاختبارات والشهادات مع الطالب،
+  // فلو عدّينا بعد الحذف هنجيب صفر دايمًا (وكانت الرسالة بتقول 0).
+  const countRows = async (table) => {
+    try{
+      const r = await _supabase.from(table).select('id', { count:'exact', head:true }).eq('student_phone', phone);
+      return r.error ? 0 : (r.count || 0);
+    }catch(e){ return 0; }
+  };
   try{
-    // 1) الطالب نفسه (teacher_student_delete)
+    const qrBefore = await countRows('quiz_results');
+    const certBefore = await countRows('certificate_log');
+    // 1) الطالب نفسه (teacher_student_delete + الـ trigger اللي بيمسح تاريخه)
     const { error } = await TS.remove(phone);
     if(error) throw error;
-    // 2) نتايج الاختبارات وسجل الشهادات — teacher_student_delete مش بيمسحهم،
-    //    وكانت بتفضل معلّقة بعد حذف الطالب. بنمسحهم بالـ id عبر دالة السيرفر.
-    let qr = 0, cert = 0;
+    // 2) احتياطي: لو الـ trigger مش موجود، نمسح أي صف فاضل بالـ id عبر دالة السيرفر
     const failed = [];
-    try{ qr = await adminDeleteContentRowsByPhone('quiz_results', phone); }
+    try{ await adminDeleteContentRowsByPhone('quiz_results', phone); }
     catch(e){ failed.push('نتايج الاختبارات (' + ((e && (e.message || e.details)) || '') + ')'); }
-    try{ cert = await adminDeleteContentRowsByPhone('certificate_log', phone); }
+    try{ await adminDeleteContentRowsByPhone('certificate_log', phone); }
     catch(e){ failed.push('سجل الشهادات (' + ((e && (e.message || e.details)) || '') + ')'); }
-    if(failed.length){
+    // 3) تأكيد إن مفيش حاجة فضلت
+    const qrLeft = await countRows('quiz_results');
+    const certLeft = await countRows('certificate_log');
+    if(failed.length || qrLeft || certLeft){
       // فشل جزئي لازم يبان — مش نخبّي إن فيه صفوف فضلت
-      showToast('⚠️ الطالب اتحذف، لكن فضلت بياناته: ' + failed.join(' / '), 10000);
-      console.error('student delete cascade failed', failed);
+      showToast('⚠️ الطالب اتحذف، لكن فضلت بياناته: ' + (failed.join(' / ') || ((qrLeft + certLeft) + ' صف')), 10000);
+      console.error('student delete cascade failed', { failed, qrLeft, certLeft });
     } else {
-      showToast('🗑️ تم حذف الطالب + ' + qr + ' نتيجة اختبار + ' + cert + ' شهادة');
+      showToast('🗑️ تم حذف الطالب + ' + qrBefore + ' نتيجة اختبار + ' + certBefore + ' شهادة');
     }
-    logAdminActivity('student_delete', `حذف الطالب ${phone} نهائيًا (+${qr} نتيجة +${cert} شهادة)`);
+    logAdminActivity('student_delete', `حذف الطالب ${phone} نهائيًا (+${qrBefore} نتيجة +${certBefore} شهادة)`);
     renderAdminStudentsTab();
   }catch(e){ console.error(e); showToast('❌ حدث خطأ أثناء الحذف: ' + ((e && (e.message || e.details)) || ''), 8000); }
 }
