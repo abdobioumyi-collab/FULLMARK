@@ -27215,6 +27215,8 @@ window.mzoRenderDock=function(){
 
   /* ---------- تغيير الرقم: 3 تأكيدات ---------- */
   async function changePhone(oldPh){
+    /* أمان: تغيير الرقم للمسؤول الرئيسي بس — مش لأي أدمن/تيم، وممنوع يلمس طالب من منصة تانية (الحارس الحقيقي في الداتابيز) */
+    if(typeof adminAccessLevel==='undefined' || adminAccessLevel!=='master'){ showToast('⛔ تغيير الرقم للمسؤول الرئيسي فقط'); return; }
     const st = (typeof findCachedStudent==='function' && findCachedStudent(oldPh)) || {};
     const nm = st.name || 'الطالب';
     const o = sheet('');
@@ -27229,7 +27231,7 @@ window.mzoRenderDock=function(){
         this.disabled = true; this.textContent = 'بنفحص…';
         const { data, error } = await _supabase.rpc('admin_change_student_phone', { p_token: tok(), p_old: oldPh, p_new: np, p_dry: true });
         if(error){ return step1(/Could not find|does not exist/i.test(error.message)?'شغّلي ملف student_admin_tools.sql في Supabase الأول':E(error.message)); }
-        if(!data.ok) return step1({exists:'الرقم ده مسجّل بالفعل للطالب: '+E(data.owner||''),same:'ده نفس الرقم الحالي',unauthorized:'جلسة الأدمن انتهت',no_student:'الطالب مش موجود',bad_phone:'رقم غير صحيح'}[data.error]||data.error);
+        if(!data.ok) return step1({exists:'الرقم ده مسجّل بالفعل للطالب: '+E(data.owner||''),same:'ده نفس الرقم الحالي',unauthorized:'جلسة الأدمن انتهت',no_student:'الطالب مش موجود',bad_phone:'رقم غير صحيح',forbidden_tenant:'ممنوع: الطالب ده تابع لمنصة تانية — مش منصتك'}[data.error]||data.error);
         step2(np, data);
       };
     };
@@ -27250,7 +27252,7 @@ window.mzoRenderDock=function(){
       b.onclick = async function(){
         this.disabled = true; this.textContent = 'جاري التغيير…';
         const { data, error } = await _supabase.rpc('admin_change_student_phone', { p_token: tok(), p_old: oldPh, p_new: np, p_dry: false });
-        if(error || !data || !data.ok){ showToast('❌ '+((error&&error.message)||(data&&data.error)||'فشل')); this.disabled=false; this.textContent='حاولي تاني'; return; }
+        if(error || !data || !data.ok){ var _m={forbidden_tenant:'ممنوع: الطالب ده تابع لمنصة تانية',no_student:'الطالب مش موجود',unauthorized:'جلسة الأدمن انتهت',bad_phone:'رقم غير صحيح',exists:'الرقم ده مسجّل بالفعل'}; showToast('❌ '+(_m[(data&&data.error)]||(error&&error.message)||(data&&data.error)||'فشل')); this.disabled=false; this.textContent='حاولي تاني'; return; }
         close(); showToast('✅ اتغيّر الرقم في '+data.total+' سجل'); 
         [typeof allStudentsCache!=='undefined'&&allStudentsCache, typeof analyticsCache!=='undefined'&&analyticsCache].forEach(c=>{ if(c){ const x=c.find(y=>y.phone===oldPh); if(x) x.phone=np; }});
         try{ if(studentLookupCache[oldPh]){ studentLookupCache[np]=Object.assign({},studentLookupCache[oldPh],{phone:np}); delete studentLookupCache[oldPh]; } }catch(e){}
@@ -27447,7 +27449,7 @@ window.mzoRenderDock=function(){
     const ph = s.phone, st = (typeof getGradeStages==='function'?getGradeStages():[]);
     const c = document.createElement('div'); c.className='sk-card'; c.id='skAdminCard';
     c.innerHTML = '<h4>🛠️ إدارة الملف (للمس فقط) <small style="opacity:.5;font-weight:700">· إصدار 10</small></h4><div class="sk-grid">'+
-      '<button class="sk-b pur" data-a="phone"><span>📱</span>تغيير الرقم</button>'+
+      ((typeof adminAccessLevel!=='undefined'&&adminAccessLevel==='master')?'<button class="sk-b pur" data-a="phone"><span>📱</span>تغيير الرقم</button>':'')+
       '<button class="sk-b pur" data-a="stage"><span>📚</span>تغيير الصف</button>'+
       '<button class="sk-b" data-a="name"><span>✏️</span>تعديل الاسم</button>'+
       '<button class="sk-b" data-a="nameen"><span>🔤</span>الاسم بالإنجليزي</button>'+
