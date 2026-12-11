@@ -9157,8 +9157,27 @@ async function submitPaymentRequest(){
     // paid/approved account to protect here.
     const { data: existing } = await SS.status(phone);
     if(existing && existing.status === 'active' && !isMyDevice(existing)){
-      showDeviceTransferConfirm(existing, name);
-      return;
+      // نفس حساب جوجل صاحب الصف؟ يبقى ده رجوع طبيعي، مش طلب نقل جهاز.
+      let sameGoogle = false;
+      try{
+        const cc = client();
+        let uid = '';
+        if(cc && cc.auth && cc.auth.getSession){
+          const se = await cc.auth.getSession();
+          uid = (se && se.data && se.data.session && se.data.session.user) ? String(se.data.session.user.id || '') : '';
+        }
+        if(uid && existing.google_sub && String(existing.google_sub) === uid) sameGoogle = true;
+        if(!sameGoogle && uid && cc && cc.rpc){
+          const chk = await cc.rpc('student_google_check', {});
+          const bound = chk && chk.data && chk.data.phone;
+          if(bound && normPhone(bound) === normPhone(phone)) sameGoogle = true;
+        }
+      }catch(e){ log('samegoogle', e); }
+      if(!sameGoogle){
+        showDeviceTransferConfirm(existing, name);
+        return;
+      }
+      // نفس الحساب: نكمل للـ register وهو اللي هيحوّل التوكن على نفس الصف.
     }
     // A PENDING student opening from a new/different device is a totally
     // different case: nothing has been approved yet, so there's nothing
@@ -9197,6 +9216,7 @@ async function submitPaymentRequest(){
     const { data: reg, error } = await SS.register({ phone, name, stage: selectedStage, device: deviceToken, screenshot: pendingScreenshotUrl, hash: pendingScreenshotHash });
     if(error) throw error;
     if(reg && reg.result === 'needs_transfer'){ showDeviceTransferConfirm(reg.row, name); return; }
+    // 'moved_active' = نفس حساب جوجل رجع على جهاز جديد: دخول عادي على نفس الصف.
     const data = reg && reg.row;
     if(!data) throw new Error('no row');
     myStudent = data;
@@ -39159,7 +39179,20 @@ async function mzStuLogoutRun(){
     localStorage.removeItem('mz_pending_device_token');
     if(ph) localStorage.removeItem('mz_last_status_'+ph);
   }catch(e){}
-  try{ if(window._supabase && _supabase.auth) await _supabase.auth.signOut(); }catch(e){}
+  // إنهاء جلسة جوجل فعلاً: كل عميل معروف + مسح مفاتيح الجلسة من التخزين المحلي كضمان
+  try{
+    var _cls = [];
+    try{ if(window._supabase) _cls.push(window._supabase); }catch(e){}
+    try{ if(typeof client === 'function'){ var _c2 = client(); if(_c2 && _cls.indexOf(_c2) < 0) _cls.push(_c2); } }catch(e){}
+    for(var _i = 0; _i < _cls.length; _i++){
+      try{ await Promise.race([ _cls[_i].auth.signOut({ scope: 'local' }), new Promise(function(r){ setTimeout(r, 1500); }) ]); }catch(e){}
+    }
+  }catch(e){}
+  try{
+    Object.keys(localStorage).forEach(function(k){
+      if(k.indexOf('sb-') === 0 || k.indexOf('supabase.auth') === 0){ localStorage.removeItem(k); }
+    });
+  }catch(e){}
   try{ location.reload(); }catch(e){ location.href = location.pathname + location.search; }
 }
 function mzStuLogoutAsk(){
