@@ -26443,13 +26443,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   }
   if(document.readyState==='complete') init(); else window.addEventListener('load',init);
   /* لوحة المالك فتحت: لو الإشعارات مسموحة نربط الجهاز بالمالك، ولو لسه ما اتسألش نسأل (من غير مواعيد إعادة السؤال) */
-  window.mzOwnerPushInit=function(){
-    try{
-      if(isIOS&&!standalone) return; if(!supported()) return;
-      if(Notification.permission==='granted'){ subscribe().catch(function(){}); }
-      else if(Notification.permission==='default'){ box.style.display='flex'; }
-    }catch(_){}
-  };
+  window.mzOwnerPushInit=function(){ /* v18: replaced by the owner block at the end of the page */ };
 
   // لما التطبيق يتفتح: صفّر الرقم على الأيقونة وشيل الإشعارات اللي على الشاشة
   async function clearBadge(){
@@ -31790,11 +31784,7 @@ function mzAsk(title,text,yes,cb){
   o.querySelector('#mzaN').onclick=function(){o.remove();}; o.onclick=function(e){if(e.target===o)o.remove();};
   o.querySelector('#mzaY').onclick=function(){o.remove(); cb();};
 }
-var _ol=window.mzoLogout;
-if(typeof _ol==='function') window.mzoLogout=function(expired){
-  if(expired===true) return _ol.apply(this,arguments);
-  mzAsk('تسجيل الخروج؟','هتخرج من لوحة المالك وهتحتاج تدخل تاني بجوجل وكلمة السر.','تسجيل الخروج',function(){ _ol(); });
-};
+/* v18: logout wrapper replaced by the owner block at the end of the page */
 
 /* قفل سكرول الصفحة اللي ورا أي شاشة/بوب مفتوح */
 (function(){
@@ -38805,5 +38795,211 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
   window.mzOwnerEntryShow = show;
 })();
 </script>
+
+<!-- ===== v18 owner panel fixes (added, additive) ===== -->
+<style id="mzV18Css">
+#mzoOverlay .mzo-hero{padding:12px 0 4px !important;}
+#mzoOverlay .mzo-photo-wrap{width:104px !important;height:104px !important;margin:0 auto 8px !important;grid-row:auto !important;position:relative !important;}
+#mzoOverlay .mzo-photo{font-size:2.4rem !important;}
+#mzoOverlay .mzo-hname{font-size:1.6rem !important;margin-top:6px !important;}
+#mzoOverlay .mzo-cam{display:none !important;}
+#mzoV18PhotoBtn{display:inline-flex;align-items:center;gap:6px;margin:2px auto 10px;padding:7px 14px;border:1.5px solid rgba(150,120,170,.35);background:var(--card,#fff);color:var(--ink,#2C2230);border-radius:999px;font:800 .74rem Cairo,sans-serif;cursor:pointer;}
+#mzoV18PhotoBtn:hover{background:rgba(150,120,170,.08);}
+.mzo-stats .mzo-load{grid-column:1/-1;text-align:center;font:800 .9rem Cairo,sans-serif;color:var(--ink-soft,#6b5a68);padding:18px 0;}
+</style>
+<script>
+(function(){
+  var OWNER_TITLE = 'لوحة المالك — مركز التحكم بالمنصات';
+  var BASE_TITLE = document.title;
+  var prevTitle = null;
+
+  function overlayOpen(){
+    var ov = document.getElementById('mzoOverlay');
+    return !!(ov && ov.classList.contains('show'));
+  }
+
+  /* item 3: the full-screen notifications prompt must never cover the owner panel */
+  function hidePushModal(){
+    if(!overlayOpen()) return;
+    var b = document.getElementById('mzPushAsk');
+    if(b && b.style.display !== 'none'){ b.style.display = 'none'; }
+  }
+  try{
+    new MutationObserver(hidePushModal).observe(document.documentElement, {subtree:true, attributes:true, attributeFilter:['style','class']});
+  }catch(e){}
+  setInterval(hidePushModal, 700);
+
+  /* item 6: no teacher admin session may survive inside the owner panel */
+  function clearTeacherSession(){
+    try{
+      ['mz_admin_token','mz_admin_tenant','mz_admin_device','mz_tenant','mz_teacher_email'].forEach(function(k){
+        try{ localStorage.removeItem(k); }catch(e){}
+        try{ sessionStorage.removeItem(k); }catch(e){}
+      });
+    }catch(e){}
+  }
+
+  /* item 3: ask once, remember, never block: a small button in the panel header */
+  window.mzOwnerPushInit = function(){
+    try{
+      if(!('Notification' in window)) return;
+      if(Notification.permission === 'granted'){ if(window.mzPushSubscribe){ try{ window.mzPushSubscribe(); }catch(e){} } return; }
+      if(Notification.permission !== 'default') return;
+      if(localStorage.getItem('mz_owner_push_hint') === '1') return;
+      var bar = document.querySelector('.mzo-tb-btns');
+      if(!bar || document.getElementById('mzoPushPill')) return;
+      var b = document.createElement('button');
+      b.id = 'mzoPushPill'; b.type = 'button'; b.textContent = '🔔 تفعيل الإشعارات';
+      b.style.cssText = 'border:1.5px solid var(--gold,#d9b25f);background:transparent;color:inherit;border-radius:12px;padding:6px 10px;font:800 .72rem Cairo,sans-serif;cursor:pointer';
+      b.onclick = async function(){
+        b.disabled = true;
+        try{
+          var p = await Notification.requestPermission();
+          try{ localStorage.setItem('mz_owner_push_hint','1'); }catch(e){}
+          if(p === 'granted' && window.mzPushSubscribe){ try{ await window.mzPushSubscribe(); }catch(e){} }
+          b.remove();
+        }catch(e){ b.disabled = false; }
+      };
+      bar.insertBefore(b, bar.firstChild);
+    }catch(e){}
+  };
+
+  /* item 5: one clean photo control on the card instead of the floating camera chip */
+  function heroPhotoBtn(){
+    try{
+      var hero = document.querySelector('#mzoOverlay .mzo-hero'); if(!hero) return;
+      var hasImg = false;
+      try{ hasImg = !!(localStorage.getItem('mz_owner_photo') || localStorage.getItem('mz_owner_gphoto')); }catch(e){}
+      var b = document.getElementById('mzoV18PhotoBtn');
+      /* keep this stylesheet last and pin the hero sizes inline, because the panel injects its own stylesheets after page load */
+      try{ var st = document.getElementById('mzV18Css'); if(st) document.body.appendChild(st); }catch(e){}
+      try{
+        var wr = hero.querySelector('.mzo-photo-wrap');
+        if(wr){ wr.style.setProperty('width','104px','important'); wr.style.setProperty('height','104px','important'); wr.style.setProperty('margin','0 auto 8px','important'); wr.style.setProperty('grid-row','auto','important'); }
+        var ph = hero.querySelector('.mzo-photo');
+        if(ph){ ph.style.setProperty('font-size','2.4rem','important'); }
+        var nm = hero.querySelector('.mzo-hname');
+        if(nm){ nm.style.setProperty('font-size','1.6rem','important'); nm.style.setProperty('margin-top','6px','important'); }
+      }catch(e){}
+      if(!b){
+        b = document.createElement('button');
+        b.id = 'mzoV18PhotoBtn'; b.type = 'button';
+        b.onclick = function(ev){ try{ if(ev) ev.stopPropagation(); }catch(e){} var f = document.getElementById('mzoPhotoFile'); if(f) f.click(); };
+        var role = hero.querySelector('.mzo-hrole');
+        if(role && role.parentNode){ role.parentNode.insertBefore(b, role.nextSibling); }
+        else { hero.appendChild(b); }
+      }
+      b.textContent = hasImg ? '📷 تغيير الصورة' : '📷 أضف صورة';
+    }catch(e){}
+  }
+  var _applyHero = window.mzoApplyHero;
+  if(typeof _applyHero === 'function'){
+    window.mzoApplyHero = function(){ var r = _applyHero.apply(this, arguments); heroPhotoBtn(); return r; };
+  }
+
+  /* items 4,5,6,7: opening the panel clears teacher state, shows a loading line instead of an empty crown, and sets the tab title */
+  var _open = window.mzoOpen;
+  if(typeof _open === 'function'){
+    window.mzoOpen = function(){
+      try{ if(!prevTitle) prevTitle = document.title; }catch(e){}
+      clearTeacherSession();
+      try{
+        var st = document.getElementById('mzoStats');
+        var hasData = false;
+        try{ hasData = !!(window.MZO && window.MZO.overview); }catch(e){}
+        if(st && !hasData){ st.innerHTML = '<div class="mzo-load">بنحمّل بيانات المنصات…</div>'; }
+      }catch(e){}
+      var r = _open.apply(this, arguments);
+      try{ document.title = OWNER_TITLE; }catch(e){}
+      try{ if(window.mzOwnerPushInit) window.mzOwnerPushInit(); }catch(e){}
+      heroPhotoBtn();
+      return r;
+    };
+  }
+
+  /* items 1,2,6: logout that really ends the session on the server */
+  function ownerClearLocal(){
+    try{ window.mzOwnerTokClear(); }catch(e){}
+    try{
+      ['mz_owner_return','mz_owner_open','mz_owner_email'].forEach(function(k){
+        try{ sessionStorage.removeItem(k); }catch(e){}
+        try{ localStorage.removeItem(k); }catch(e){}
+      });
+    }catch(e){}
+    clearTeacherSession();
+    var ov = document.getElementById('mzoOverlay'); if(ov) ov.classList.remove('show');
+    document.documentElement.classList.remove('mzo-lock');
+    var back = document.getElementById('mzoBackBtn'); if(back) back.remove();
+    var pill = document.getElementById('mzoPushPill'); if(pill) pill.remove();
+    try{ document.title = prevTitle || BASE_TITLE; }catch(e){}
+  }
+
+  async function ownerLogoutRun(){
+    var tok = null;
+    try{ tok = (typeof mzoTok === 'function') ? mzoTok() : null; }catch(e){}
+    if(!tok){ ownerClearLocal(); return true; }
+    var row = null;
+    try{
+      var r = await window.__mzSb.rpc('owner_logout', { p_token: tok });
+      if(r && r.error) throw r.error;
+      row = Array.isArray(r.data) ? r.data[0] : r.data;
+    }catch(e){ row = null; }
+    if(!row || row.ok !== true){
+      if(row && row.error === 'unauthorized'){
+        ownerClearLocal();
+        try{ if(window.showToast) showToast('✅ الجلسة كانت منتهية خلاص — تم الخروج', 4000); }catch(e){}
+        return true;
+      }
+      try{ if(window.showToast) showToast('❌ تعذّر إنهاء الجلسة على السيرفر — جرّب تاني', 6000); }catch(e){}
+      return false;
+    }
+    ownerClearLocal();
+    try{ if(window.showToast) showToast('✅ تم تسجيل الخروج', 4000); }catch(e){}
+    return true;
+  }
+  window.mzOwnerLogoutNow = ownerLogoutRun;
+
+  /* own confirm dialog: the page's mzAsk lives inside its own scope, so we do not rely on it */
+  function ownerConfirmLogout(){
+    var old = document.getElementById('mzV18LogoutAsk'); if(old) old.remove();
+    var o = document.createElement('div');
+    o.id = 'mzV18LogoutAsk'; o.dir = 'rtl';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,12,24,.62);backdrop-filter:blur(5px);font-family:Cairo,sans-serif';
+    o.innerHTML = '<div style="background:#fff;color:#2C2230;border-radius:24px;padding:22px 20px 16px;max-width:330px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4)">'+
+      '<div style="font-size:2.1rem">👋</div>'+
+      '<h3 style="margin:6px 0;font-weight:900;font-size:1.1rem">تسجيل الخروج؟</h3>'+
+      '<p id="mzV18AskTx" style="margin:0 0 14px;font-weight:700;font-size:.84rem;line-height:1.7;color:#6b5a68">هتخرج من لوحة المالك وهتحتاج تكتب كلمة السر تاني.</p>'+
+      '<div style="display:flex;gap:10px">'+
+        '<button id="mzV18AskNo" type="button" style="flex:1;padding:12px;border:0;border-radius:14px;background:#f0e9ee;color:#5b4b59;font:900 .9rem Cairo,sans-serif;cursor:pointer">إلغاء</button>'+
+        '<button id="mzV18AskYes" type="button" style="flex:1;padding:12px;border:0;border-radius:14px;background:#C24C43;color:#fff;font:900 .9rem Cairo,sans-serif;cursor:pointer">تسجيل الخروج</button>'+
+      '</div></div>';
+    document.body.appendChild(o);
+    function close(){ o.remove(); }
+    o.querySelector('#mzV18AskNo').onclick = close;
+    o.onclick = function(e){ if(e.target === o) close(); };
+    o.querySelector('#mzV18AskYes').onclick = async function(){
+      var yes = o.querySelector('#mzV18AskYes'), no = o.querySelector('#mzV18AskNo'), tx = o.querySelector('#mzV18AskTx');
+      yes.disabled = true; no.disabled = true;
+      yes.textContent = 'بنسجّل الخروج…';
+      var ok = await ownerLogoutRun();
+      if(ok){ close(); return; }
+      yes.disabled = false; no.disabled = false;
+      yes.textContent = 'جرّب تاني';
+      tx.textContent = 'الخروج ما تمّش على السيرفر. الجلسة لسه شغالة — جرّب تاني.';
+      tx.style.color = '#C24C43';
+    };
+  }
+
+  window.mzoLogout = function(expired){
+    if(expired === true){
+      ownerClearLocal();
+      try{ if(window.showToast) showToast('انتهت جلسة المالك — ادخل تاني'); }catch(e){}
+      return;
+    }
+    ownerConfirmLogout();
+  };
+})();
+</script>
+
 </body>
 </html>
