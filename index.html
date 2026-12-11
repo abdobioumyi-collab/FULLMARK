@@ -8922,7 +8922,7 @@ function showGatePayment(){
   card.innerHTML = `
     <div class="gate-photo-wrap"><div class="gate-photo">${photoInner}</div></div>
     <div class="gate-protected-badge"><i class="fa-solid fa-shield-halved"></i> المنصة محمية بالكامل</div>
-    <div class="gate-title">كمّل مع <b>${teacherName}</b> 🌸</div>
+    <div class="gate-title">كمّل مع <b>${teacherName}</b></div>
     <div class="gate-sub">سمعت الكلمات المجانية المتاحة! عشان تكمل باقي الكلمات والوحدات، تابع خطوات الاشتراك تحت 👇</div>
     <div class="pay-box">
       <div class="row"><span>حوّل مبلغ الاشتراك على فودافون كاش</span></div>
@@ -26517,7 +26517,7 @@ html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
 #mzInstall .d{font-size:12.5px!important;margin-bottom:9px!important;}
 </style>
 <div id="mzInstall" dir="rtl">
-  <div class="t" id="mzInstTitle">📲 ثبّت التطبيق على موبايلك</div>
+  <div class="t" id="mzInstTitle">ثبّت التطبيق على موبايلك</div>
   <div class="d" id="mzInstDesc">افتحه من الشاشة الرئيسية زي أي تطبيق، وتوصلك الإشعارات حتى لو مقفول.</div>
   <button id="mzInstYes" type="button">تثبيت</button>
   <button id="mzInstNo" type="button">مش دلوقتي</button>
@@ -26551,7 +26551,7 @@ html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
     var ask=document.getElementById('mzPushAsk');
     if(ask&&ask.style.display==='flex') return setTimeout(tryShow,3000); // استنى لحد ما يرد على سؤال الإشعارات
     var tt=document.getElementById('mzInstTitle'), nm=teacherName();
-    if(tt) tt.textContent = nm ? ('📲 ثبّت تطبيق ' + nm + ' على موبايلك') : '📲 ثبّت التطبيق على موبايلك';
+    if(tt) tt.textContent = nm ? ('ثبّت تطبيق ' + nm + ' على موبايلك') : 'ثبّت التطبيق على موبايلك';
     if(isIOS){
       desc.innerHTML='على الآيفون: اضغط زر <b>المشاركة</b> ⬆️ في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>. بعدها افتح المنصة من الأيقونة عشان تظهر الإشعارات.';
       yes.style.display='none'; no.textContent='تمام، فهمت';
@@ -38351,7 +38351,7 @@ html.mz-shell-lock body{position:fixed;left:0;right:0;width:100%;}
     card.innerHTML =
       '<div class="mzg-gcard">' +
         photo +
-        '<div class="mzg-title">أهلاً بيك مع <b>' + esc(teacher) + '</b> 🌸</div>' +
+        '<div class="mzg-title">أهلاً بيك مع <b>' + esc(teacher) + '</b></div>' +
         '<div class="mzg-sub">سجّل بحساب جوجل مرة واحدة، وبعدها بياناتك وإيصال التحويل في نفس الشاشة زي الأول.</div>' +
         '<button type="button" class="mzg-google" id="mzgGoogle">' +
           '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.6-5.8l-7.6-5.9c-2 1.4-4.8 2.4-8 2.4-6.3 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>' +
@@ -39159,7 +39159,7 @@ function mzStuLogoutAsk(){
   o.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,12,24,.62);backdrop-filter:blur(5px);font-family:Cairo,sans-serif';
   o.innerHTML='<div style="background:#fff;color:#2C2230;border-radius:24px;padding:22px 20px 16px;max-width:330px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4)">'
     +'<div style="width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,#C24C43 12%,transparent);color:#C24C43;font-size:1.35rem"><i class="fa-solid fa-right-from-bracket"></i></div>'
-    +'<h3 style="margin:6px 0 16px;font-weight:900;font-size:1.1rem;line-height:1.6">متأكد إنك عايز تسجل خروج؟</h3>'
+    +'<h3 dir="rtl" lang="ar" style="margin:6px 0 16px;font-weight:900;font-size:1.1rem;line-height:1.6;direction:rtl;unicode-bidi:isolate;text-align:center">متأكد إنك عايز تسجل خروج؟</h3>'
     +'<div style="display:flex;gap:10px">'
     +'<button id="mzStuAskNo" type="button" style="flex:1;padding:12px;border:0;border-radius:14px;background:#f0e9ee;color:#5b4b59;font:900 .9rem Cairo,sans-serif;cursor:pointer">لا</button>'
     +'<button id="mzStuAskYes" type="button" style="flex:1;padding:12px;border:0;border-radius:14px;background:linear-gradient(135deg,#C24C43,#8f342d);color:#fff;font:900 .9rem Cairo,sans-serif;cursor:pointer">نعم</button>'
