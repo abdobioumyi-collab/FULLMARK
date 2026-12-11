@@ -39957,6 +39957,15 @@ html.mz-screen-open #mzTopBar{
   pointer-events: none !important;
 }
 img.mz-face{ object-fit: cover !important; }
+/* the dock photo has to reach the ring. The ring is a 57px circle inside the
+   66px button, so the photo gets that same circle instead of the app's smaller
+   inset box - otherwise a band of ring colour runs right round the photo.
+   Percentages, so a teacher's page and the master page cannot drift apart. */
+#mzAvIm{
+  left: 6.818% !important; top: 6.818% !important;
+  right: auto !important; bottom: auto !important;
+  width: 86.364% !important; height: 86.364% !important;
+}
 </style>
 
 <script id="mz-layout-fix-js">
@@ -40266,6 +40275,40 @@ img.mz-face{ object-fit: cover !important; }
     probe.src = url;
   }
 
+  /* the same crop for every box that paints the photo as a background image
+     instead of an <img>. The app builds several screens this way (the dock,
+     the gate card, the teacher sheet) and they all inherit its fixed
+     background-size / position, which crops the head off. */
+  function bgFaceScan(){
+    var nodes;
+    try{ nodes = document.querySelectorAll('[style*="background-image"]'); }catch(_){ return; }
+    for(var i=0;i<nodes.length;i++){
+      var el = nodes[i];
+      var bi = el.style.backgroundImage || '';
+      if(bi.indexOf('app-images') < 0 && bi.indexOf('/storage/v1/object/') < 0) continue;
+      var murl = bi.match(/url\(["']?(.*?)["']?\)/);
+      if(!murl || !murl[1]) continue;
+      var url = murl[1];
+      var r = el.getBoundingClientRect();
+      if(r.width < 8 || r.width > 220 || Math.abs(r.width - r.height) >= 12) continue;
+      var m = metricsCache[url];
+      if(m === undefined){ analyze(url); continue; }
+      if(!m || !m.headW) continue;
+      bgPaint(el, url, m, r.width);
+    }
+  }
+  function bgPaint(el, url, m, S){
+    var probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.onload = function(){
+      var g = faceGeom(m, probe.naturalWidth, probe.naturalHeight, S);
+      el.style.backgroundSize = Math.round(g.dispW) + 'px auto';
+      el.style.backgroundPosition = Math.round(g.left) + 'px ' + Math.round(g.top) + 'px';
+      el.style.backgroundRepeat = 'no-repeat';
+    };
+    probe.src = url;
+  }
+
   function faceScan(){
     document.querySelectorAll(faceSel()).forEach(function(img){
       if(img.id === 'heroPhoto' || (img.parentElement && img.parentElement.id === 'heroPhoto')) return;
@@ -40281,7 +40324,9 @@ img.mz-face{ object-fit: cover !important; }
     syncScreens();
     faceScan();
     dockFace();
+    bgFaceScan();
     setInterval(dockFace, 700);
+    setInterval(bgFaceScan, 1500);
     installWrappers();
 
     var d = document.getElementById('mzDock');
@@ -40306,7 +40351,7 @@ img.mz-face{ object-fit: cover !important; }
     var mo = new MutationObserver(function(){
       syncScreens();
       if(window.__mzFaceScanT) return;
-      window.__mzFaceScanT = setTimeout(function(){ window.__mzFaceScanT = 0; faceScan(); dockFace(); }, 250);
+      window.__mzFaceScanT = setTimeout(function(){ window.__mzFaceScanT = 0; faceScan(); dockFace(); bgFaceScan(); }, 250);
     });
     SCREENS.forEach(function(id){ var el = document.getElementById(id); if(el) mo.observe(el, { attributes:true, attributeFilter:['class'] }); });
     try{ mo.observe(document.body, { childList:true, subtree:true }); }catch(_){}
