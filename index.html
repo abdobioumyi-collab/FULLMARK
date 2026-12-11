@@ -40084,11 +40084,11 @@ img.mz-face{ object-fit: cover !important; }
       top = S / 2 - m.cy * q;
     }else{
       var headH = m.headW * 1.45;
-      q = (0.64 * S) / headH;
+      q = (0.58 * S) / headH;
       if(q * iw < S) q = S / iw;
       if(q * iw > 3.4 * S) q = (3.4 * S) / iw;
       left = S / 2 - m.fx * q;
-      top = 0.16 * S - (m.top != null ? m.top : m.fy) * q;
+      top = 0.13 * S - (m.top != null ? m.top : m.fy) * q;
     }
     return { q: q, left: left, top: top, dispW: iw * q };
   }
@@ -40340,6 +40340,17 @@ html.mz-screen-open .mzo-back{
   .mzd-bar .mzd-home{ flex: 0 0 auto; margin-inline-start: auto; font-size: .74rem !important; padding: 8px 11px !important; white-space: nowrap; }
   .mzd-bar .mzd-cur{ flex: 1 1 100%; order: 3; min-width: 0; text-align: center; font-size: .95rem; }
 }
+</style>
+
+<style id="mz-av-standard">
+/* ===== one avatar size for every teacher =====
+   The dock's avatar measures 54px across the photo (66px button) on the live
+   tenant pages. It was drifting because the size is 50px x the per-tenant
+   --dk-k scale. Pinned here so every teacher gets that exact circle, and the
+   photo inside it is the same 54px everywhere. */
+html:root:root #mzDock.big:not(.c) #mzAv{ width: 66px; height: 66px; }
+html:root:root #mzDock.big:not(.c) #mzAv .im{ inset: 6px; }
+html:root:root #mzDock.big:not(.c) #mzAv{ left: 11px; }
 </style>
 
 <style id="mz-dock-cheap">
