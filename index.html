@@ -75,7 +75,7 @@
   window.MZ_TENANT = slug || null;
 window.mzTeacherUrl = function(sl){ return window.MZ_PATHS ? location.origin + '/' + sl : location.origin + location.pathname + '?t=' + sl; };
 window.mzHomeUrl = function(){ return window.MZ_PATHS ? '/' : location.pathname; };
-if(!window.MZ_TENANT){ try{ document.documentElement.classList.add('mz-no-tenant'); var s=document.createElement('style'); s.textContent='html.mz-no-tenant:not(.mz-hero-on) #heroPhotoWrap,html.mz-no-tenant:not(.mz-hero-on) #teacherNameDisplay,html.mz-no-tenant:not(.mz-hero-on) #teacherNameEnDisplay{display:none!important}'; document.head.appendChild(s); }catch(e){} }
+if(!window.MZ_TENANT){ try{ document.documentElement.classList.add('mz-no-tenant'); var s=document.createElement('style'); s.textContent='html.mz-no-tenant:not(.mz-hero-on) #heroPhotoWrap,html.mz-no-tenant:not(.mz-hero-on) #teacherNameDisplay,html.mz-no-tenant:not(.mz-hero-on) #teacherNameEnDisplay{display:none!important}html.mz-no-tenant #heroPhotoWrap:has(.fa-graduation-cap){display:none!important} html.mz-no-tenant .hero-photo:has(.fa-graduation-cap){display:none!important}'; document.head.appendChild(s); }catch(e){} }
 })();
 </script>
 <script id="mz-net">
@@ -7425,6 +7425,7 @@ window.mzHeroSync = function(){
       var okP = !!(im && im.complete && im.naturalWidth > 0);
       /* الصورة والاسم بيتفتحوا مع بعض: مفيش اسم بلا صورة ومفيش شريط فاضي */
       try{ root.classList.toggle('mz-hero-on', okP); }catch(e){}
+      try{ if(!im || !im.isConnected){ root.classList.remove('mz-hero-on'); } }catch(e){}
     };
     if(im && !im.complete){
       im.addEventListener('load', apply, { once: true });
@@ -7467,7 +7468,7 @@ function applySettingsToUI(){
       mzHeroCutout(photo.querySelector('img'));
     }
   } else if(currentImg || !photo.querySelector('.fa-graduation-cap')){
-    photo.innerHTML = '<i class="fa-solid fa-graduation-cap"></i>';
+    photo.innerHTML = '<i class="fa-solid fa-graduation-cap"></i>'; try{ document.documentElement.classList.remove('mz-hero-on'); }catch(e){}
   }
   try{ window.mzHeroSync(); }catch(e){}
 
