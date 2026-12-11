@@ -29018,8 +29018,16 @@ function mzoOpen(){
 function mzoApplyHero(){
   try{
     var ph=document.getElementById('mzoPhoto'), nm=document.getElementById('mzoName');
-    var img=localStorage.getItem('mz_owner_photo')||localStorage.getItem('mz_owner_gphoto'), name=localStorage.getItem('mz_owner_name');
-    if(ph){ ph.innerHTML = img ? '<img alt="" src="'+img+'">' : '👑'; }
+    var img=localStorage.getItem('mz_owner_photo')||localStorage.getItem('mz_owner_photo_v4')||localStorage.getItem('mz_owner_gphoto'), name=localStorage.getItem('mz_owner_name');
+    /* v4: الصورة ممكن تكون اتشالت من الجهاز — نرجّعها من بروفايل جوجل المسجّل دخوله، والتاج يفضل للحالة الفاضية بس */
+    if(!img){
+      try{
+        var _p = (window.MZ_SB_USER && window.MZ_SB_USER.photo) || (window.MZ_PENDING_ID && window.MZ_PENDING_ID.photo) || '';
+        if(_p){ img = _p; try{ localStorage.setItem('mz_owner_gphoto', _p); }catch(e2){} }
+      }catch(e){}
+    }
+    if(img){ try{ localStorage.setItem('mz_owner_photo_v4', img); }catch(e2){} }
+    if(ph){ ph.innerHTML = img ? '<img alt="" src="'+img+'" referrerpolicy="no-referrer">' : '👑'; }
     if(nm){ nm.textContent = name || 'المالك'; }
   }catch(e){}
 }
@@ -29055,7 +29063,7 @@ function mzoPhotoPicked(inp){
       }
       var S=480, c=document.createElement('canvas'), w=im.width, h=im.height, m=Math.min(w,h);
       c.width=c.height=S; var cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,S,S); var k=Math.min(S/w,S/h),dw=w*k,dh=h*k; cx.drawImage(im,0,0,w,h,(S-dw)/2,(S-dh)/2,dw,dh);
-      try{ localStorage.setItem('mz_owner_photo', c.toDataURL('image/jpeg',.85)); showToast('✅ تم تغيير الصورة'); }catch(e){ showToast('❌ تعذّر حفظ الصورة'); }
+      try{ var _du = c.toDataURL('image/jpeg',.85); localStorage.setItem('mz_owner_photo', _du); try{ localStorage.setItem('mz_owner_photo_v4', _du); }catch(e2){} showToast('✅ تم تغيير الصورة'); }catch(e){ showToast('❌ تعذّر حفظ الصورة'); }
       mzoApplyHero(); inp.value='';
     };
     im.src=r.result;
@@ -39019,7 +39027,7 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
     try{
       var hero = document.querySelector('#mzoOverlay .mzo-hero'); if(!hero) return;
       var hasImg = false;
-      try{ hasImg = !!(localStorage.getItem('mz_owner_photo') || localStorage.getItem('mz_owner_gphoto')); }catch(e){}
+      try{ hasImg = !!(localStorage.getItem('mz_owner_photo') || localStorage.getItem('mz_owner_gphoto')) || !!document.querySelector('#mzoPhoto img'); }catch(e){}
       var b = document.getElementById('mzoV18PhotoBtn');
       /* keep this stylesheet last and pin the hero sizes inline, because the panel injects its own stylesheets after page load */
       try{ var st = document.getElementById('mzV18Css'); if(st) document.body.appendChild(st); }catch(e){}
@@ -39279,7 +39287,7 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
 #mzoOverlay .mzo-photo{width:78px !important;height:78px !important;border-radius:50% !important;overflow:hidden;display:flex;align-items:center;justify-content:center;
   font-size:1.8rem !important;background:#fff !important;border:0 !important;
   box-shadow:0 0 0 3px #fff,0 0 0 5px var(--fm-gold),0 10px 22px rgba(58,26,133,.16) !important;}
-#mzoOverlay .mzo-photo img{width:100% !important;height:100% !important;object-fit:cover !important;object-position:center top;background:#fff;border-radius:50% !important;}
+#mzoOverlay .mzo-photo img{width:100% !important;height:100% !important;object-fit:cover !important;object-position:center top;background:#fff;border-radius:50% !important;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important;display:block !important;}
 #mzoOverlay .mzo-photo:not(:has(img)){border-radius:50% !important;background:linear-gradient(150deg,#F6F0FF,#E2D2FF) !important;color:var(--fm-purple) !important;}
 #mzoOverlay .mzo-cam{display:none !important;}
 #mzoOverlay .mzo-hname{position:relative;z-index:2;margin:0 !important;padding:0 !important;
@@ -39382,7 +39390,7 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
 #mzoOverlay .fmo-tc .mzo-av{width:56px !important;height:56px !important;border-radius:50%;overflow:hidden;position:relative;display:flex;
   align-items:center;justify-content:center;background:linear-gradient(150deg,#F0E9FF,#DFD1FB) !important;color:var(--fm-purple) !important;
   font:900 1.35rem 'Cairo',sans-serif !important;box-shadow:0 0 0 3px #fff,0 0 0 5px #EFE4FF,0 8px 18px rgba(58,26,133,.14) !important;}
-#mzoOverlay .fmo-tc .mzo-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;}
+#mzoOverlay .fmo-tc .mzo-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important;display:block !important;}
 #mzoOverlay .fmo-tc .mzo-av .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
 #mzoOverlay .fmo-tc-id{flex:1;min-width:0;}
 #mzoOverlay .fmo-tc-name{margin:0;font:900 1.02rem/1.4 'Cairo',sans-serif;color:var(--fm-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
