@@ -30061,6 +30061,18 @@ function mzAcctOpen(){
     + '<button type="button" class="as-out" id="mzAcctOut"><i class="fa-solid fa-right-from-bracket"></i>تسجيل الخروج</button>'
     + '<button type="button" class="as-close" id="mzAcctClose">إغلاق</button></div></div>';
   document.body.appendChild(o);
+  /* صورة الكارت: نجيب الصورة الأصلية ونمنع خط أنابيب صور المدرس في التطبيق من
+     استبدالها بمربع 192 مقصوص من قمة الراس، عشان قص الوش يشتغل على الأصل */
+  (function(){
+    var im = o.querySelector('img.as-av'); if(!im || !av) return;
+    im.setAttribute('data-mzf-o','keep');
+    try{
+      fetch(av, {cache:'force-cache'}).then(function(r){ return r.blob(); }).then(function(b){
+        try{ im.src = URL.createObjectURL(b); }catch(e){}
+        im.setAttribute('data-mzf-o','keep');
+      }).catch(function(){});
+    }catch(e){}
+  })();
   var _gb = document.getElementById('mzAcctGoogle');
   if(_gb) _gb.onclick = function(){ try{ close(); }catch(e){} try{ mzGoogleLogin('teacher'); }catch(e){} };
   document.getElementById('mzAcctClose').onclick = close;
