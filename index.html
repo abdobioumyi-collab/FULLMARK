@@ -38997,7 +38997,9 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
       var bar = document.querySelector('.mzo-tb-btns');
       if(!bar || document.getElementById('mzoPushPill')) return;
       var b = document.createElement('button');
-      b.id = 'mzoPushPill'; b.type = 'button'; b.textContent = '🔔 تفعيل الإشعارات';
+      b.id = 'mzoPushPill'; b.type = 'button';
+      b.textContent = (window.innerWidth < 560) ? '🔔' : '🔔 تفعيل الإشعارات';
+      b.setAttribute('aria-label','تفعيل الإشعارات'); b.title = 'تفعيل الإشعارات';
       b.style.cssText = 'border:1.5px solid var(--gold,#d9b25f);background:transparent;color:inherit;border-radius:12px;padding:6px 10px;font:800 .72rem Cairo,sans-serif;cursor:pointer';
       b.onclick = async function(){
         b.disabled = true;
@@ -39240,8 +39242,8 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
   color:var(--fm-ink) !important;
   font-family:'Cairo',sans-serif !important;
 }
-#mzoOverlay .mzo-wrap{max-width:900px;margin:0 auto;padding:12px 12px 96px !important;}
-@media(min-width:760px){#mzoOverlay .mzo-wrap{padding:18px 18px 110px !important;}}
+#mzoOverlay .mzo-wrap{max-width:900px;margin:0 auto;padding:12px 12px 158px !important;}
+@media(min-width:760px){#mzoOverlay .mzo-wrap{padding:18px 18px 120px !important;}}
 
 /* ===== الشريط العلوي ===== */
 #mzoOverlay .mzo-topbar{position:sticky;top:0;z-index:12;background:rgba(255,255,255,.88) !important;
@@ -39249,6 +39251,7 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
   border-bottom:1px solid var(--fm-line) !important;box-shadow:0 6px 20px rgba(58,26,133,.06) !important;}
 #mzoOverlay .mzo-tb-in{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;}
 #mzoOverlay .mzo-brand{display:flex;align-items:center;gap:10px;min-width:0;}
+#mzoOverlay .mzo-brand>div{min-width:0;}
 #mzoOverlay .mzo-brand-ic{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;
   background:linear-gradient(145deg,#FFF0C2,#EFC35C) !important;color:#5A3A00 !important;box-shadow:0 6px 14px rgba(196,146,40,.28) !important;}
 #mzoOverlay .mzo-brand b{display:block;font:900 .98rem/1.25 'Cairo',sans-serif !important;color:var(--fm-ink) !important;letter-spacing:0;}
@@ -39335,8 +39338,6 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
 #mzoOverlay .fmo-add summary::-webkit-details-marker{display:none;}
 #mzoOverlay .fmo-add-ic{width:28px;height:28px;flex:0 0 28px;border-radius:10px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,var(--fm-purple-mid),var(--fm-purple-deep));color:#fff;font:900 .95rem/1 'Cairo',sans-serif;}
-#mzoOverlay .fmo-add-ar{margin-inline-start:auto;font:900 1.1rem/1 'Cairo',sans-serif;opacity:.6;transition:transform .2s;}
-#mzoOverlay .fmo-add[open] .fmo-add-ar{transform:rotate(90deg);}
 #mzoOverlay .fmo-add-in{padding:2px 16px 16px;display:grid;gap:6px;border-top:1px dashed #DCCEF8;margin-top:2px;padding-top:14px;}
 #mzoOverlay .fmo-fl{font:800 .7rem 'Cairo',sans-serif;color:var(--fm-soft);margin-top:6px;}
 #mzoOverlay .fmo-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -39540,6 +39541,13 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
   #mzoOverlay #mzoList>.fmo-tc{margin-bottom:0;}
   #mzoOverlay #mzoList>.mzv-empty{grid-column:1/-1;}
 }
+@media(max-width:560px){
+  #mzoOverlay .mzo-tb-in{flex-wrap:wrap;gap:8px;padding:10px 12px;}
+  #mzoOverlay .mzo-brand{flex:1 1 100%;}
+  #mzoOverlay .mzo-brand b{font-size:.95rem !important;white-space:nowrap;}
+  #mzoOverlay .mzo-brand small{white-space:nowrap;}
+  #mzoOverlay .mzo-tb-btns{flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap;}
+}
 @media(prefers-reduced-motion:reduce){
   #mzoOverlay *{animation:none !important;transition:none !important;}
 }
@@ -39588,7 +39596,7 @@ window.mzStuLogoutAsk=mzStuLogoutAsk; window.mzStuLogoutSync=mzStuLogoutSync; wi
     var body = document.getElementById('mzoBody');
     if(!keep || !document.getElementById('mzoList')){
       body.innerHTML =
-        '<details class="fmo-add" id="mzoAddBox"><summary><span class="fmo-add-ic">+</span><span>إضافة مدرس بالجيميل</span><span class="fmo-add-ar">‹</span></summary>' +
+        '<details class="fmo-add" id="mzoAddBox"><summary><span class="fmo-add-ic">+</span><span>إضافة مدرس بالجيميل</span></summary>' +
           '<div class="fmo-add-in">' +
             '<label class="fmo-fl" for="mzoAddEmail">جيميل المدرس</label>' +
             '<input class="mzo-ltr" id="mzoAddEmail" type="email" placeholder="teacher@gmail.com" style="direction:ltr;text-align:left">' +
