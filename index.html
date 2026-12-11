@@ -39883,6 +39883,9 @@ img.mz-face{ object-fit: cover !important; }
     if(m.k <= 1.02) return;
     var host = img.parentElement;
     if(host && getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    /* teacher photos are shot on pure white: make the circle white so the
+       thin margin above the head never shows the old gradient behind it */
+    if(host){ host.style.backgroundImage = 'none'; host.style.backgroundColor = '#fff'; }
     var dispW = S * m.k, q = dispW / iw;
     img.style.position = 'absolute';
     img.style.maxWidth = 'none';
