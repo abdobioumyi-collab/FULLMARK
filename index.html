@@ -31525,8 +31525,24 @@ window.mzTeacherFlow=async function(email){
   var row=Array.isArray(r.data)?r.data[0]:r.data;
   if(row&&row.status==='ok'){ G('mzEnterAsTeacher')(row); return; }
   if(row&&row.status==='suspended'){ showT('⛔ الحساب موقوف — تواصل مع الإدارة'); await _supabase.auth.signOut(); return; }
+  /* على رابط مدرس: أي جيميل مش مدرس المنصة دي هو طالب — نرجّعه لبوابة الطالب
+     بالاسم مليان من جوجل، وممنوع نفتح له ويزارد "جهّز منصتك". */
+  if(window.MZ_TENANT){ window.mzStudentGateFromGoogle(); return; }
   if(row&&row.status==='closed'){ showT('🔒 التسجيل مغلق حاليًا — تواصل مع الإدارة لإضافة جيميلك'); await _supabase.auth.signOut(); return; }
   window.mzWizStart(email);
+};
+/* جيميل مش مدرس فتح رابط مدرس: نقفل كل حاجة تخص المدرس/الويزارد ونفتح
+   بوابة الطالب بنفس الجلسة، فبتتعبّى بالاسم من جوجل (showGatePayment ملفوف في mzg). */
+window.mzStudentGateFromGoogle=function(){
+  try{ var w=document.getElementById('mzw'); if(w) w.remove(); }catch(e){}
+  try{ window.__mzKeepCover=false; }catch(e){}
+  try{
+    ['mz_teacher_name','mz_teacher_email','mz_owner_name','mz_owner_gphoto','mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name'].forEach(function(k){ localStorage.removeItem(k); });
+    isAdminUnlocked=false; adminAccessLevel=null; adminToken=null;
+  }catch(e){}
+  try{ closeAdmin(); }catch(e){}
+  try{ if(window.mzCoverOff) mzCoverOff(); }catch(e){}
+  try{ if(typeof showGatePayment==='function') showGatePayment(); }catch(e){}
 };
 
 /* ================= 4) بعد أول دخول: رفع الصورة + الجولة ================= */
