@@ -40106,6 +40106,16 @@ img.mz-face{ object-fit: cover !important; }
     if(S < 8) return;
     var m = metricsCache[img.getAttribute('src')];
     if(!m) return;
+    /* only ever crop inside a small square box. A non-square or oversized
+       host would let the enlarged photo spill across the card behind it, so
+       anything else is left exactly as the app laid it out. */
+    var host0 = img.parentElement;
+    var hr0 = host0 ? host0.getBoundingClientRect() : null;
+    if(!host0 || !hr0 || hr0.width < 8 || hr0.width > 220 || Math.abs(hr0.width - hr0.height) >= 12){
+      img.dataset.mzFaceDone = '1';
+      img.dataset.mzFaceSrc = srcNow;
+      return;
+    }
     img.dataset.mzFaceDone = '1';
     img.dataset.mzFaceSrc = srcNow;
     img.classList.add('mz-face');
