@@ -106,6 +106,13 @@
 /* رابط التلاميذ دايمًا على الجذر /?t=slug — بره /app/ (scope التطبيق المثبّت) عشان يفتح في المتصفح */
 window.mzTeacherUrl = function(sl){ return window.MZ_PATHS ? location.origin + '/' + sl : location.origin + '/?t=' + sl; };
 window.mzHomeUrl = function(){ return window.MZ_PATHS ? '/' : location.pathname; };
+/* لينك منصة للفتح في نفس المكان: جوه التطبيق المثبت بيفضل جوه التطبيق (/app/ جوه الـ scope)
+   بدل ما يطلع في شريط متصفح فوقه. بره التطبيق بيفضل /?t=slug زي ما هو. */
+window.mzPlatformUrl = function(sl){
+  var q = '?t=' + encodeURIComponent(String(sl||''));
+  var inApp = (String(location.pathname||'').indexOf('/app/') === 0) || !!window.MZ_STANDALONE;
+  return inApp ? ('/app/' + q) : ('/' + q);
+};
 if(!window.MZ_TENANT){ try{ document.documentElement.classList.add('mz-no-tenant'); var s=document.createElement('style'); s.textContent='html.mz-no-tenant:not(.mz-hero-on) #heroPhotoWrap,html.mz-no-tenant:not(.mz-hero-on) #teacherNameDisplay,html.mz-no-tenant:not(.mz-hero-on) #teacherNameEnDisplay{display:none!important}html.mz-no-tenant #heroPhotoWrap:has(.fa-graduation-cap){display:none!important} html.mz-no-tenant .hero-photo:has(.fa-graduation-cap){display:none!important}'; document.head.appendChild(s); }catch(e){} }
 /* شاشة: التطبيق المثبّت اتفتح على لينك طالب — الرابط بيتفتح في المتصفح */
 window.mzShowAppStudentLink=function(){
@@ -29553,7 +29560,7 @@ async function mzoOpenTeacher(id){
       localStorage.setItem('mz_admin_token', row.token);
       localStorage.setItem('mz_admin_device', 'master');
     }catch(e){}
-    location.href = mzTeacherUrl(row.slug);
+    location.href = window.mzPlatformUrl(row.slug);   /* نفس النافذة: جوه التطبيق المثبت مفيش شريط متصفح */
   }catch(e){ if(!e || e.message !== 'expired') showToast('❌ تعذّر الفتح — المدرس موقوف؟'); }
 }
 async function mzoStudents(id){
