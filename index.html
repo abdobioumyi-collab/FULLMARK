@@ -7211,6 +7211,13 @@ try{
   if(!_ownTok){
     var _admTok = null; try{ _admTok = localStorage.getItem('mz_admin_token'); }catch(e){}
     if(!_admTok){ localStorage.removeItem('mz_owner_name'); localStorage.removeItem('mz_owner_photo'); }
+  } else {
+    /* مالك داخل على الجهاز: اسم/إيميل مدرس متخزن لحساب تاني يتشال، مايفضلش يظهر مكان اسمه */
+    var _stamp='', _te2=''; try{ _stamp = localStorage.getItem('mz_ident_email') || ''; }catch(e){}
+    try{ _te2 = localStorage.getItem('mz_teacher_email') || ''; }catch(e){}
+    if(!_stamp || !_te2 || String(_stamp).toLowerCase() !== String(_te2).toLowerCase()){
+      try{ localStorage.removeItem('mz_teacher_email'); localStorage.removeItem('mz_teacher_name'); }catch(e){}
+    }
   }
 }catch(e){}
 
@@ -29984,6 +29991,8 @@ function mzAcctIsTeacher(){
 function mzAcctEmail(){
   try{
     if(window.MZ_SB_USER && window.MZ_SB_USER.email) return window.MZ_SB_USER.email;
+    var _ot=null; try{ _ot = sessionStorage.getItem('mz_owner_token') || localStorage.getItem('mz_owner_token'); }catch(e){}
+    if(_ot){ var _oe=''; try{ _oe = localStorage.getItem('mz_ident_email') || ''; }catch(e){} if(_oe) return _oe; }
     return localStorage.getItem('mz_teacher_email') || localStorage.getItem('mz_ident_email') || '';
   }catch(e){ return ''; }
 }
