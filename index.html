@@ -3113,15 +3113,13 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 </style>
 </head>
 <body><script id="mzBootGuardJS">try{document.documentElement.classList.add('mz-booting')}catch(e){}</script><style id="mzBootGuardCSS">
-/* nothing paints before the app is ready except the page's own ground.
-   The splash goes transparent instead of being painted a colour of its own,
-   so the holding state is literally the background the app then paints:
-   the same gradient, dark theme included, with no colour jump on reveal. */
-html.mz-booting #fmSplash{opacity:1 !important;visibility:visible !important}
-
-html.mz-booting body > *:not(#fmSplash):not(script):not(style){visibility:hidden !important}
-</style><style id="fmSplashCSS">#fmSplash{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:radial-gradient(800px 500px at 82% -10%,rgba(124,92,255,.38),transparent 60%),linear-gradient(170deg,#140b33,#1d1050 55%,#120a2e);pointer-events:none}.fm-splash-in{display:flex;flex-direction:column;align-items:center;gap:34px}#fmSplash .fm-splash-mark{width:min(126px,33vw);height:auto;display:block;opacity:1;transform:none;animation:fmMarkIn .3s cubic-bezier(.22,.8,.3,1) 0s both}.fm-splash-word{font-family:Poppins,Segoe UI,system-ui,sans-serif;font-weight:600;font-size:clamp(15px,4.3vw,21px);line-height:1;letter-spacing:.44em;text-indent:.44em;color:#fff;white-space:nowrap;opacity:1;transform:none;animation:fmWordIn .22s cubic-bezier(.22,.8,.3,1) 0s both}@media(min-width:900px){#fmSplash .fm-splash-mark{width:min(170px,20vw)}#fmSplash .fm-splash-in{gap:44px}}@keyframes fmMarkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes fmWordIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#fmSplash .fm-splash-mark,.fm-splash-word{animation:none!important;opacity:1!important;transform:none!important}}</style><div id="fmSplash" aria-hidden="true"><div class="fm-splash-in"><svg class="fm-splash-mark" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FULL MARK" viewBox="84.33 175.6 231.05 213.81"><defs><linearGradient id="fm-gmark" gradientUnits="userSpaceOnUse" x1="84.33" y1="0" x2="315.38" y2="0"><stop offset="0" stop-color="#2714BB"/><stop offset="0.59" stop-color="#7F23A8"/><stop offset="1" stop-color="#FB349B"/></linearGradient><linearGradient id="fm-gchev" gradientUnits="userSpaceOnUse" x1="128.36" y1="0" x2="234.48" y2="0"><stop offset="0" stop-color="#15058A"/><stop offset="1" stop-color="#CA339E"/></linearGradient></defs><path fill="url(#fm-gmark)" fill-rule="nonzero" d="M84.34,202.8 L203.53,271.91 L315.38,204.8 L315.36,389.13 L287.29,368.6 L287.37,253.95 L203.76,303.6 L112.68,250.8 L112.66,368.69 L84.36,389.41 Z"/><path fill="url(#fm-gchev)" fill-rule="nonzero" d="M128.36,283.85 L234.48,344.59 L234.49,371.19 L128.38,310.8 Z"/></svg><div class="fm-splash-word">FULL MARK</div></div></div>
-<script id="mz-inapp-guard">
+/* No splash of our own: the holding frame is the exact background colour the
+   installed app's own launch screen uses (manifest background_color #2a0a5e),
+   with nothing drawn on it, so the handover has no colour, size or position to
+   jump. The app's content stays hidden until it is ready. */
+html.mz-booting,html.mz-booting body{background:#2a0a5e !important}
+html.mz-booting body > *{visibility:hidden !important}
+</style><script id="mz-inapp-guard">
 /* ============================================================
    🧭 حارس المتصفحات الداخلية (ماسنجر / فيسبوك / إنستجرام / واتساب / تيك توك ... )
    - أندرويد: يحاول يفتح الرابط في جوجل كروم تلقائيًا، ولو ما نفعش تظهر رسالة فيها زرار «فتح في كروم».
@@ -39473,17 +39471,8 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
 </script>
 
 <style id="fmBrandCSS">
-#fmSplash{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;
-  background:radial-gradient(800px 500px at 82% -10%,rgba(124,92,255,.38),transparent 60%),linear-gradient(170deg,#140b33,#1d1050 55%,#120a2e);
-  pointer-events:none}
-.fm-splash-in{display:flex;flex-direction:column;align-items:center;gap:34px}
-#fmSplash .fm-splash-mark{width:min(126px,33vw);height:auto;display:block;opacity:1;transform:none;animation:fmMarkIn .3s cubic-bezier(.22,.8,.3,1) 0s both}
-.fm-splash-word{font-family:Poppins,'Segoe UI',system-ui,sans-serif;font-weight:600;font-size:clamp(15px,4.3vw,21px);line-height:1;letter-spacing:.44em;text-indent:.44em;color:#fff;white-space:nowrap;opacity:1;transform:none;animation:fmWordIn .22s cubic-bezier(.22,.8,.3,1) 0s both}
-@media(min-width:900px){#fmSplash .fm-splash-mark{width:min(170px,20vw)}#fmSplash .fm-splash-in{gap:44px}}
-@keyframes fmMarkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes fmWordIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes fmSplashOut{0%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#fmSplash{animation-duration:.01s!important;animation-delay:.4s!important}#fmSplash .fm-splash-mark,.fm-splash-word{animation:none!important;opacity:1!important;transform:none!important}}
+/* the launch splash was removed: the installed app's own launch screen covers this,
+   and our holding frame is the plain manifest background colour (see mzBootGuardCSS) */
 </style>
 <script id="mzStuLogoutJS">
 /* تسجيل خروج الطالب: تأكيد بنافذة من تصميم التطبيق، وبعدها مسح الجلسة وربط الجهاز فقط */
@@ -40647,10 +40636,9 @@ html:root:root #mzDock.big:not(.c) #mzAv{ left: 11px; }
 </style>
 
 <style id="mz-splash-guard">
-/* the splash is the purple launch screen now, not a white sheet: it stays as it
-   is, without its own timed animation, and the boot reveal removes the node the
-   moment the app is ready. No white can paint over the app. */
-#fmSplash{ animation: none !important; }
+/* there is no splash element any more: the holding frame is the plain manifest
+   background colour, and the boot reveal drops the booting class the moment the
+   app is ready. Nothing white can paint over the app. */
 </style>
 
 <style id="mz-dock-cheap">
