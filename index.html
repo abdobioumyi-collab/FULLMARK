@@ -28999,6 +28999,8 @@ window.mzIdentityGuard = function(){
     if(!em) return false;
     var st=''; try{ st=localStorage.getItem('mz_ident_email')||localStorage.getItem('mz_teacher_email')||''; }catch(e){}
     if(st && String(st).toLowerCase()!==String(em).toLowerCase()){ mzIdentityWipe({}); return true; }
+    /* مفيش بصمة إيميل متخزنة: الهوية اللي على الجهاز مش منسوبة لحساب معروف، فمش بنسيبها تظهر لحساب جديد */
+    if(!st){ mzIdentityWipe({}); return true; }
     return false;
   }catch(e){ return false; }
 };
