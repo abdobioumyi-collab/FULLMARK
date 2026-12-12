@@ -16948,7 +16948,9 @@ function renderHomeExtras(){
   const $ = id => document.getElementById(id);
   if(!$('hxTop') || !appSettings) return;
   const d = hxData(), a = appSettings, C = hxCfg();
-  const fp = JSON.stringify([d, a.social_facebook, a.social_youtube, a.whatsapp_number, a.teacher_name, a.teacher_name_en, a.avatar_url]);
+  /* زائر مش مسجل دخول على الرابط الأساسي: مفيش صورة مدرس خالص (مش مخفية - مش موجودة) */
+  const mzLocked = (function(){ try{ return document.documentElement.classList.contains('mz-signin-lock'); }catch(e){ return false; } })();
+  const fp = JSON.stringify([d, a.social_facebook, a.social_youtube, a.whatsapp_number, a.teacher_name, a.teacher_name_en, a.avatar_url, mzLocked]);
   if(fp === hxFp) return;
   hxFp = fp;
   const bKey = C.boardCount + '|' + (C.titles.board || '');
@@ -16980,9 +16982,9 @@ function renderHomeExtras(){
     ? '<ul class="hx-bio">' + bioLines.slice(0, 6).map((t, i) => `<li><span class="hx-bio-ic"><i class="fa-solid ${bioIc[i]}"></i></span><span class="hx-bio-tx">${hxE(t)}</span></li>`).join('') + '</ul>'
     : `<p class="hx-bio-one">${hxE(bioLines[0] || '')}</p>`;
   const en = (typeof sanitizeTeacherTitle === 'function' ? sanitizeTeacherTitle(a.teacher_name_en) : '');
-  const side = (d.side || []).filter(Boolean).slice(0, 4), half = Math.ceil(side.length / 2);
+  const side = (mzLocked ? [] : (d.side || [])).filter(Boolean).slice(0, 4), half = Math.ceil(side.length / 2);
   const sp = u => `<div class="hx-side" style="--z:${side.length > 2 ? 54 : 88}px" onclick="hxOpenPhoto(this)"><img src="${hxE(u)}" alt="" loading="lazy"></div>`;
-  const mainSrc = d.bio_img || a.avatar_url;   // custom bio photo, else the same photo as the hero
+  const mainSrc = mzLocked ? '' : (d.bio_img || a.avatar_url);   // custom bio photo, else the same photo as the hero — never on the signed-out landing
   const main = `<div class="hx-about-img">${mainSrc ? `<img src="${hxE(mainSrc)}" alt="" loading="lazy">` : '<i class="fa-solid fa-graduation-cap"></i>'}</div>`;
   $('hxTop').innerHTML = `<div class="hx-card glass hx-about"><div class="hx-about-cover"></div>
     <div class="hx-ab-row${side.length > 2 ? ' many' : ''}">${side.slice(0, half).map(sp).join('')}${main}${side.slice(half).map(sp).join('')}</div>
@@ -29280,6 +29282,7 @@ function mzoOpen(){
   if(window.mzCoverOff) mzCoverOff();
   /* اللوحة بتفتح: نشيل قفل شاشة الدخول ونخفيها عشان اللوحة تبان */
   try{ document.documentElement.classList.remove('mz-signin-lock'); }catch(e){}
+  try{ hxFp=''; if(typeof renderHomeExtras==='function') renderHomeExtras(); }catch(e){}
   try{ var _pl=document.getElementById('mzpLand'); if(_pl){ _pl.classList.remove('show'); _pl.style.display='none'; } }catch(e){}
   try{ var _hv=document.getElementById('homeView'); if(_hv) _hv.style.visibility=''; var _sv=document.getElementById('stageView'); if(_sv) _sv.style.visibility=''; }catch(e){}
   /* علامة إن لوحة المالك مفتوحة: بتخلي الريفرش يفتحها تاني طول ما توكن المالك شغال (بتتمسح في mzoLogout) */
@@ -38159,6 +38162,7 @@ html.mz-shell-lock body{position:fixed;left:0;right:0;width:100%;}
     var l=mzLanding();
     if(l){ l.classList.remove('show'); l.style.display='none'; }
     try{ document.documentElement.classList.remove('mz-signin-lock'); }catch(e){}
+    try{ hxFp=''; if(typeof renderHomeExtras==='function') renderHomeExtras(); }catch(e){}
     try{ if(localStorage.getItem('mz_oauth_pending')) localStorage.removeItem('mz_oauth_pending'); }catch(e){}
     var ov=document.getElementById('adminOverlay');
     var adminShown=ov && getComputedStyle(ov).display!=='none';
