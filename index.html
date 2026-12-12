@@ -29175,52 +29175,6 @@ async function mzoRpc(name, args){
   }
   return r.data;
 }
-/* صف البيت الرئيسي (Master Home) مش منصة: مايظهرش في قايمة لوحة المالك ولا في عدّاد المدرسين.
-   الصف نفسه بيفضل في الداتابيز لأن الصفحة الرئيسية بتقرا إعداداته. */
-(function(){
-  function isHomeRow(t){
-    if(!t) return false;
-    if(t.is_platform_owner === true) return true;
-    var sl = String(t.slug || '').toLowerCase();
-    return sl === 'master';
-  }
-  function install(){
-    var cur = window.mzoRpc;
-    if(!cur || cur.__mzhome) return true;
-    var cachedHome = null, cachedAt = 0;
-    async function homeCount(){
-      if(cachedHome !== null && (Date.now() - cachedAt) < 8000) return cachedHome;
-      try{
-        var all = await cur('owner_list_teachers', {});
-        cachedHome = Array.isArray(all) ? all.filter(isHomeRow).length : 0;
-      }catch(e){ cachedHome = 0; }
-      cachedAt = Date.now();
-      return cachedHome;
-    }
-    var wrapped = async function(name, args){
-      var r = await cur.apply(this, arguments);
-      if(name === 'owner_list_teachers' && Array.isArray(r)){
-        var kept = r.filter(function(t){ return !isHomeRow(t); });
-        cachedHome = r.length - kept.length; cachedAt = Date.now();
-        return kept;
-      }
-      if(name === 'owner_overview' && r && typeof r === 'object'){
-        var n = await homeCount();
-        if(n){
-          r = Object.assign({}, r);
-          if(typeof r.teachers_total === 'number') r.teachers_total = Math.max(0, r.teachers_total - n);
-          if(typeof r.teachers_active === 'number') r.teachers_active = Math.max(0, r.teachers_active - n);
-          if(typeof r.teachers_suspended === 'number') r.teachers_suspended = Math.max(0, r.teachers_suspended - n);
-        }
-      }
-      return r;
-    };
-    wrapped.__mzhome = 1;
-    window.mzoRpc = wrapped;
-    return true;
-  }
-  if(!install()){ var t = setInterval(function(){ if(install()) clearInterval(t); }, 800); setTimeout(function(){ clearInterval(t); }, 20000); }
-})();
 function mzoOpen(){
   if(window.mzCoverOff) mzCoverOff();
   /* علامة إن لوحة المالك مفتوحة: بتخلي الريفرش يفتحها تاني طول ما توكن المالك شغال (بتتمسح في mzoLogout) */
