@@ -29104,6 +29104,41 @@ async function mzTeacherFlow(email){
   mzShowOnly('mzRegBox');
   var re = document.getElementById('mzRegEmail'); if(re) re.textContent = email || '';
 }
+/* فتح لوحة المالك على طول عند الفتح: لو مفيش توكن مالك، ومفيش منصة في الرابط، وفيه جلسة جوجل،
+   بنسأل الداتابيز مرة واحدة توكن مالك من غير باسورد. مفيش جلسة = مفيش أي حاجة تحصل. */
+async function mzOwnerBootOnce(){
+  try{
+    if(window.MZ_TENANT) return;                                  /* روابط المنصات: مفيش تدخل */
+    try{ if(window.mzoTok && window.mzoTok()) return; }catch(e){}
+    /* بوابة رخيصة: مفيش جلسة جوجل محفوظة على الجهاز → مفيش أي شغل */
+    var hasSb = false;
+    try{ for(var _i=0;_i<localStorage.length;_i++){ var _k=localStorage.key(_i); if(_k && /^sb-/.test(_k) && /auth-token/.test(_k)){ hasSb = true; break; } } }catch(e){}
+    if(!hasSb) return;
+    var s = null;
+    for(var i=0;i<12;i++){
+      try{ s = await _supabase.auth.getSession(); }catch(e){ s = null; }
+      if(s && s.data && s.data.session) break;
+      await new Promise(function(r){ setTimeout(r, 250); });
+    }
+    if(!s || !s.data || !s.data.session) return;
+    var email = (s.data.session.user && s.data.session.user.email) || '';
+    var gateKey = 'mz_owner_google_try_' + email;
+    var last = 0; try{ last = +(localStorage.getItem(gateKey) || 0); }catch(e){}
+    if(last && (Date.now() - last) < 15*86400000) return;         /* جربنا على الجهاز ده قبل كده */
+    var og = null;
+    try{ og = await _supabase.rpc('owner_login_google'); }catch(e){ return; }   /* خطأ شبكة: منعلّمش البوابة عشان نحاول تاني */
+    if(og && !og.error && typeof og.data === 'string' && og.data){
+      window.mzOwnerTokSet(og.data);
+      try{ mzoOpen(); }catch(e){}
+      return;
+    }
+    /* مش مالك (null): منعلّم البوابة عشان مايتكررش كل فتح */
+    try{ localStorage.setItem(gateKey, String(Date.now())); }catch(e){}
+  }catch(e){}
+}
+window.mzOwnerBootOnce = mzOwnerBootOnce;
+try{ setTimeout(function(){ try{ mzOwnerBootOnce(); }catch(e){} }, 700); }catch(e){}
+
 function mzOwnerAsTeacher(){ mzTeacherFlow(window.MZ_PENDING_EMAIL || ''); }
 async function mzOwnerCancel(){
   if(window.mzCoverOff) mzCoverOff();
