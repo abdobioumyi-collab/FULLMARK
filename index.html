@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <script>
+/* ===== إصدار كاش إعدادات المنصات: تغيير الرقم بيمسح إعدادات المنصات المحفوظة مرة واحدة على كل جهاز ===== */
+(function(){
+  try{
+    var V = '2';
+    if(localStorage.getItem('mz_cfg_ver') !== V){
+      var del = [];
+      for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('mz_cfg_v1_')===0) del.push(k); }
+      for(var j=0;j<del.length;j++){ try{ localStorage.removeItem(del[j]); }catch(e){} }
+      localStorage.setItem('mz_cfg_ver', V);
+    }
+  }catch(e){}
+})();
+<script>
 /* ===== منصة المدرسين: تحديد المدرس من الرابط (?t=كود-المدرس) ===== */
 (function(){
   var slug=null;
