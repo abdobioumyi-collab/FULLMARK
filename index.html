@@ -3120,7 +3120,7 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 html.mz-booting #fmSplash{opacity:1 !important;visibility:visible !important}
 
 html.mz-booting body > *:not(#fmSplash):not(script):not(style){visibility:hidden !important}
-</style><style id="fmSplashCSS">#fmSplash{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:radial-gradient(800px 500px at 82% -10%,rgba(124,92,255,.38),transparent 60%),linear-gradient(170deg,#140b33,#1d1050 55%,#120a2e);pointer-events:none}.fm-splash-in{display:flex;flex-direction:column;align-items:center;gap:13px}#fmSplash .fm-splash-mark{width:min(126px,33vw);height:auto;display:block;opacity:0;transform:translateY(10px);animation:fmMarkIn .5s cubic-bezier(.22,.8,.3,1) .05s both}.fm-splash-word{font-family:Poppins,Segoe UI,system-ui,sans-serif;font-weight:600;font-size:clamp(15px,4.3vw,21px);line-height:1;letter-spacing:.44em;text-indent:.44em;color:#fff;white-space:nowrap;opacity:0;transform:translateY(9px);animation:fmWordIn .55s cubic-bezier(.22,.8,.3,1) .18s both}@media(min-width:900px){#fmSplash .fm-splash-mark{width:min(170px,20vw)}}@keyframes fmMarkIn{to{opacity:1;transform:none}}@keyframes fmWordIn{to{opacity:1;transform:none}}</style><div id="fmSplash" aria-hidden="true"><div class="fm-splash-in"><svg class="fm-splash-mark" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FULL MARK" viewBox="84.33 175.6 231.05 213.81"><defs><linearGradient id="fm-gmark" gradientUnits="userSpaceOnUse" x1="84.33" y1="0" x2="315.38" y2="0"><stop offset="0" stop-color="#2714BB"/><stop offset="0.59" stop-color="#7F23A8"/><stop offset="1" stop-color="#FB349B"/></linearGradient><linearGradient id="fm-gchev" gradientUnits="userSpaceOnUse" x1="128.36" y1="0" x2="234.48" y2="0"><stop offset="0" stop-color="#15058A"/><stop offset="1" stop-color="#CA339E"/></linearGradient></defs><path fill="url(#fm-gmark)" fill-rule="nonzero" d="M84.34,202.8 L203.53,271.91 L315.38,204.8 L315.36,389.13 L287.29,368.6 L287.37,253.95 L203.76,303.6 L112.68,250.8 L112.66,368.69 L84.36,389.41 Z"/><path fill="url(#fm-gchev)" fill-rule="nonzero" d="M128.36,283.85 L234.48,344.59 L234.49,371.19 L128.38,310.8 Z"/></svg><div class="fm-splash-word">FULL MARK</div></div></div>
+</style><style id="fmSplashCSS">#fmSplash{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:radial-gradient(800px 500px at 82% -10%,rgba(124,92,255,.38),transparent 60%),linear-gradient(170deg,#140b33,#1d1050 55%,#120a2e);pointer-events:none}.fm-splash-in{display:flex;flex-direction:column;align-items:center;gap:34px}#fmSplash .fm-splash-mark{width:min(126px,33vw);height:auto;display:block;opacity:1;transform:none;animation:fmMarkIn .3s cubic-bezier(.22,.8,.3,1) 0s both}.fm-splash-word{font-family:Poppins,Segoe UI,system-ui,sans-serif;font-weight:600;font-size:clamp(15px,4.3vw,21px);line-height:1;letter-spacing:.44em;text-indent:.44em;color:#fff;white-space:nowrap;opacity:1;transform:none;animation:fmWordIn .22s cubic-bezier(.22,.8,.3,1) 0s both}@media(min-width:900px){#fmSplash .fm-splash-mark{width:min(170px,20vw)}#fmSplash .fm-splash-in{gap:44px}}@keyframes fmMarkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes fmWordIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#fmSplash .fm-splash-mark,.fm-splash-word{animation:none!important;opacity:1!important;transform:none!important}}</style><div id="fmSplash" aria-hidden="true"><div class="fm-splash-in"><svg class="fm-splash-mark" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FULL MARK" viewBox="84.33 175.6 231.05 213.81"><defs><linearGradient id="fm-gmark" gradientUnits="userSpaceOnUse" x1="84.33" y1="0" x2="315.38" y2="0"><stop offset="0" stop-color="#2714BB"/><stop offset="0.59" stop-color="#7F23A8"/><stop offset="1" stop-color="#FB349B"/></linearGradient><linearGradient id="fm-gchev" gradientUnits="userSpaceOnUse" x1="128.36" y1="0" x2="234.48" y2="0"><stop offset="0" stop-color="#15058A"/><stop offset="1" stop-color="#CA339E"/></linearGradient></defs><path fill="url(#fm-gmark)" fill-rule="nonzero" d="M84.34,202.8 L203.53,271.91 L315.38,204.8 L315.36,389.13 L287.29,368.6 L287.37,253.95 L203.76,303.6 L112.68,250.8 L112.66,368.69 L84.36,389.41 Z"/><path fill="url(#fm-gchev)" fill-rule="nonzero" d="M128.36,283.85 L234.48,344.59 L234.49,371.19 L128.38,310.8 Z"/></svg><div class="fm-splash-word">FULL MARK</div></div></div>
 <script id="mz-inapp-guard">
 /* ============================================================
    🧭 حارس المتصفحات الداخلية (ماسنجر / فيسبوك / إنستجرام / واتساب / تيك توك ... )
@@ -6556,6 +6556,16 @@ let examViolations = 0;
 let examTimerInterval = null;
 let examEndAt = null;
 let certLogoImg = null;       // preloaded avatar for certificate drawing
+/* teacher photo for the certificate: loaded only when there is a platform or someone signed in - never on the sign-in screen */
+function mzCertLogoPreload(){
+  try{
+    var u = (typeof appSettings!=='undefined' && appSettings && appSettings.avatar_url) || '';
+    if(!u) return;
+    if(!window.MZ_TENANT && document.documentElement.classList.contains('mz-signin-lock')) return;
+    if(certLogoImg && certLogoImg.getAttribute('data-mzsrc') === u) return;
+    var i = new Image(); i.crossOrigin = 'anonymous'; i.setAttribute('data-mzsrc', u); i.src = u; certLogoImg = i;
+  }catch(e){}
+}
 let examContext = null;       // { stageLabel, unitTitle, studentName } — built once at prepareExamStart()
 /* ---- LMS state ---- */
 let paragraphsCache = {};
@@ -7491,17 +7501,11 @@ function __mzNormSettings(){
   rebuildStages();
   if(!appSettings.bg_theme) appSettings.bg_theme = 'blue';
   if(!appSettings.cert_theme) appSettings.cert_theme = 'platform';
-  if(appSettings.avatar_url){
-    certLogoImg = new Image();
-    // Needed because the avatar now loads from Supabase Storage (a
-    // different origin) and this image later gets drawn onto the
-    // certificate <canvas>, which is then exported via toDataURL() —
-    // without crossOrigin set, that export would throw a tainted-canvas
-    // security error. The "app_images_public_read" storage policy above
-    // already makes these objects fetchable anonymously with CORS.
-    certLogoImg.crossOrigin = 'anonymous';
-    certLogoImg.src = appSettings.avatar_url;
-  }
+  /* Needed because the avatar loads from Supabase Storage (a different origin) and this image
+     later gets drawn onto the certificate <canvas>, exported via toDataURL() - without
+     crossOrigin set that export throws a tainted-canvas error. Skipped entirely on the
+     signed-out landing, so the teacher's photo is never fetched there. */
+  mzCertLogoPreload();
 }
 
 function applyAccentColor(){
@@ -29283,6 +29287,7 @@ function mzoOpen(){
   /* اللوحة بتفتح: نشيل قفل شاشة الدخول ونخفيها عشان اللوحة تبان */
   try{ document.documentElement.classList.remove('mz-signin-lock'); }catch(e){}
   try{ hxFp=''; if(typeof renderHomeExtras==='function') renderHomeExtras(); }catch(e){}
+  try{ if(typeof mzCertLogoPreload==='function') mzCertLogoPreload(); }catch(e){}
   try{ var _pl=document.getElementById('mzpLand'); if(_pl){ _pl.classList.remove('show'); _pl.style.display='none'; } }catch(e){}
   try{ var _hv=document.getElementById('homeView'); if(_hv) _hv.style.visibility=''; var _sv=document.getElementById('stageView'); if(_sv) _sv.style.visibility=''; }catch(e){}
   /* علامة إن لوحة المالك مفتوحة: بتخلي الريفرش يفتحها تاني طول ما توكن المالك شغال (بتتمسح في mzoLogout) */
@@ -38163,6 +38168,7 @@ html.mz-shell-lock body{position:fixed;left:0;right:0;width:100%;}
     if(l){ l.classList.remove('show'); l.style.display='none'; }
     try{ document.documentElement.classList.remove('mz-signin-lock'); }catch(e){}
     try{ hxFp=''; if(typeof renderHomeExtras==='function') renderHomeExtras(); }catch(e){}
+    try{ if(typeof mzCertLogoPreload==='function') mzCertLogoPreload(); }catch(e){}
     try{ if(localStorage.getItem('mz_oauth_pending')) localStorage.removeItem('mz_oauth_pending'); }catch(e){}
     var ov=document.getElementById('adminOverlay');
     var adminShown=ov && getComputedStyle(ov).display!=='none';
@@ -39470,12 +39476,12 @@ body:has(#mzoBackBtn) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))
 #fmSplash{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;
   background:radial-gradient(800px 500px at 82% -10%,rgba(124,92,255,.38),transparent 60%),linear-gradient(170deg,#140b33,#1d1050 55%,#120a2e);
   pointer-events:none}
-.fm-splash-in{display:flex;flex-direction:column;align-items:center;gap:13px}
-#fmSplash .fm-splash-mark{width:min(126px,33vw);height:auto;display:block;opacity:0;transform:translateY(10px);animation:fmMarkIn .5s cubic-bezier(.22,.8,.3,1) .05s both}
-.fm-splash-word{font-family:Poppins,'Segoe UI',system-ui,sans-serif;font-weight:600;font-size:clamp(15px,4.3vw,21px);line-height:1;letter-spacing:.44em;text-indent:.44em;color:#fff;white-space:nowrap;opacity:0;transform:translateY(9px);animation:fmWordIn .55s cubic-bezier(.22,.8,.3,1) .18s both}
-@media(min-width:900px){#fmSplash .fm-splash-mark{width:min(170px,20vw)}}
-@keyframes fmMarkIn{to{opacity:1;transform:none}}
-@keyframes fmWordIn{to{opacity:1;transform:none}}
+.fm-splash-in{display:flex;flex-direction:column;align-items:center;gap:34px}
+#fmSplash .fm-splash-mark{width:min(126px,33vw);height:auto;display:block;opacity:1;transform:none;animation:fmMarkIn .3s cubic-bezier(.22,.8,.3,1) 0s both}
+.fm-splash-word{font-family:Poppins,'Segoe UI',system-ui,sans-serif;font-weight:600;font-size:clamp(15px,4.3vw,21px);line-height:1;letter-spacing:.44em;text-indent:.44em;color:#fff;white-space:nowrap;opacity:1;transform:none;animation:fmWordIn .22s cubic-bezier(.22,.8,.3,1) 0s both}
+@media(min-width:900px){#fmSplash .fm-splash-mark{width:min(170px,20vw)}#fmSplash .fm-splash-in{gap:44px}}
+@keyframes fmMarkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fmWordIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fmSplashOut{0%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#fmSplash{animation-duration:.01s!important;animation-delay:.4s!important}#fmSplash .fm-splash-mark,.fm-splash-word{animation:none!important;opacity:1!important;transform:none!important}}
 </style>
