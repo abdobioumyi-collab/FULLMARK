@@ -28644,6 +28644,8 @@ function vwmInit(root){
 <style>
 .mzp-land{display:none;position:fixed;inset:0;z-index:940;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,#fdf1f6,#eef3fd);font-family:'Cairo',sans-serif;color:#2C2230;}
 .mzp-land.show{display:flex;animation:fade-in .3s ease;}
+/* شاشة الدخول بعد الخروج: تغطي كل حاجة ومفيش محتوى بيترسم تحتها على أي مسار */
+html.mz-signin-lock #mzpLand{z-index:2147483000!important;}
 .mzp-in{max-width:400px;width:100%;margin:0 auto;padding:26px 20px 20px;text-align:center;background:#fff;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.35);max-height:92vh;overflow-y:auto;}
 .mzp-st summary{cursor:pointer;font-weight:800;font-size:.84rem;color:#8C7B8A;list-style:none;padding:10px;}
 .mzp-st summary::-webkit-details-marker{display:none;}
@@ -28746,7 +28748,16 @@ function vwmInit(root){
 </div>
 <script>
 (function(){
-  if(window.MZ_TENANT) return;
+  /* بعد تسجيل الخروج: شاشة الدخول بجوجل هي اللي تظهر على أي مسار — / أو /app/ أو رابط منصة — ومفيش حاجة تحتها */
+  var intent = false;
+  try{
+    intent = localStorage.getItem('mz_signin_intent') === '1'
+      && !localStorage.getItem('mz_admin_token')
+      && !localStorage.getItem('mz_owner_token')
+      && !localStorage.getItem('mz_owner_device');
+  }catch(e){ intent = false; }
+  if(intent) document.documentElement.classList.add('mz-signin-lock');
+  if(window.MZ_TENANT && !intent) return;
   var l = document.getElementById('mzpLand'); if(l) l.classList.add('show');
   try{ document.title = 'FULL MARK'; }catch(e){}
 })();
@@ -37987,6 +37998,7 @@ html.mz-shell-lock body{position:fixed;left:0;right:0;width:100%;}
   function mzHideLanding(){
     var l=mzLanding();
     if(l){ l.classList.remove('show'); l.style.display='none'; }
+    try{ document.documentElement.classList.remove('mz-signin-lock'); }catch(e){}
     try{ if(localStorage.getItem('mz_oauth_pending')) localStorage.removeItem('mz_oauth_pending'); }catch(e){}
     var ov=document.getElementById('adminOverlay');
     var adminShown=ov && getComputedStyle(ov).display!=='none';
