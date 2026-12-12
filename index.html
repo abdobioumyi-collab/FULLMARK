@@ -78,7 +78,11 @@
     /* رابط منصة جوه التطبيق المثبّت (مش على /app/) = بيتفتح في المتصفح، ومالوش علاقة بالتطبيق خالص.
        سواء الجهاز عليه جلسة مدرس أو لأ: بنعرض شاشة بتفتح اللينك في المتصفح، ومش بنرسم وضع الطالب جوه التطبيق. */
     window.MZ_APP_STUDENT_LINK=false;
-    window.MZ_APP_CAPTURE=!!(inApp && !appPath && p);
+    /* صاحب المنصة (مالك أو مدرس) ومسجّل على الجهاز ده: لينك منصة بيتفتح على المنصة نفسها،
+       مش شاشة «ده لينك طالب — افتح في المتصفح». الطالب اللي مش مسجّل على الجهاز زي ما هو بالظبط. */
+    var _ownSess=false; try{ _ownSess=!!(sessionStorage.getItem('mz_owner_token')||localStorage.getItem('mz_owner_token')||localStorage.getItem('mz_admin_token')); }catch(e){}
+    window.MZ_OWNER_LINK=!!(_ownSess && p && !appPath);
+    window.MZ_APP_CAPTURE=!!(inApp && !appPath && p && !window.MZ_OWNER_LINK);
     /* دخول مدرس جوه التطبيق المثبّت: على /app/، أو على شاشة البداية */
     var ownApp=!!(ownTenant && (appPath || (inApp && appMode)) && !window.MZ_APP_STUDENT_LINK);
     /* رابط منصة (?t= أو /slug) في تاب متصفح = وضع الطالب دايمًا، حتى لو الجهاز عليه جلسة مالك:
