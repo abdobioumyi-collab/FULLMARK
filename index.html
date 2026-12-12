@@ -7576,6 +7576,8 @@ window.mzBigPhoto = function(u){
 window.mzHeroSync = function(){
   try{
     var photo = document.getElementById('heroPhoto'); if(!photo) return;
+    /* الرابط الأساسي (بدون منصة): مفيش صورة مدرس خالص */
+    if(!window.MZ_TENANT) return;
     /* صورة الهيرو هي صورة المنصة المحفوظة — مش صورة جوجل. صورة جوجل مكانها بطاقة الحساب بس */
     var src = (appSettings && appSettings.avatar_url) || '';
     var im = photo.querySelector('img');
@@ -7625,7 +7627,7 @@ function applySettingsToUI(){
   // which is what caused the visible flash even when nothing changed.
   const currentImg = photo.querySelector('img');
   const currentSrc = currentImg ? (currentImg.dataset.orig || currentImg.getAttribute('src')) : null;
-  var _heroSrc = appSettings.avatar_url || '';
+  var _heroSrc = window.MZ_TENANT ? (appSettings.avatar_url || '') : '';   /* مفيش منصة = مفيش صورة */
   if(_heroSrc){
     if(currentSrc !== _heroSrc){
       photo.innerHTML = `<img class="mz-raw" data-orig="${_heroSrc}" src="${_heroSrc}" alt="">`;
@@ -9081,7 +9083,7 @@ function showGatePayment(){
   const card = document.getElementById('gateCard');
   const vf = appSettings.vodafone_number || '';
   const teacherName = appSettings.teacher_name || 'المدرس';
-  const photoInner = appSettings.avatar_url
+  const photoInner = (window.MZ_TENANT && appSettings.avatar_url)
     ? `<img src="${appSettings.avatar_url}" alt="${teacherName}">`
     : '<i class="fa-solid fa-graduation-cap"></i>';
   card.innerHTML = `
@@ -30025,7 +30027,7 @@ function mzAcctSync(){
   var _n = mzAcctName(), _e = mzAcctEmail() || 'اضغط لعرض حسابك أو تسجيل الخروج';
   if(t && t.textContent !== _n) t.textContent = _n;
   if(s && s.textContent !== _e) s.textContent = _e;
-  try{ var u = appSettings && appSettings.avatar_url; if(im && u){ im.src = u; im.style.display = 'block'; var ic = document.getElementById('qmAcctIc'); if(ic) ic.style.display = 'none'; } }catch(e){}
+  try{ var u = window.MZ_TENANT && appSettings && appSettings.avatar_url; if(im && u){ im.src = u; im.style.display = 'block'; var ic = document.getElementById('qmAcctIc'); if(ic) ic.style.display = 'none'; } }catch(e){}
 }
 /* خروج واحد لكل الأزرار (بطاقة الحساب + لوحة المالك): نمسح كل علامة مدرس/مالك/منصة،
    ونقفل جلسة جوجل، وبعدها شاشة الدخول. إعادة التحميل بعد كده لازم تفضل مسجّلة خروج. */
@@ -30100,7 +30102,7 @@ function mzTopBarSync(){
   document.documentElement.classList.add('mz-tbar');
   document.getElementById('mzTbName').textContent = 'أهلاً، ' + mzAcctName();
   document.getElementById('mzTbSub').textContent = mzAcctEmail() || 'اضغط لحسابك أو تسجيل الخروج';
-  try{ var u = appSettings && appSettings.avatar_url, im = document.getElementById('mzTbImg');
+  try{ var u = window.MZ_TENANT && appSettings && appSettings.avatar_url, im = document.getElementById('mzTbImg');
     if(u && im && !im.querySelector('img')){ im.textContent = ''; var g = document.createElement('img'); g.src = u; g.alt = ''; im.appendChild(g); }
   }catch(e){}
 }
