@@ -29981,8 +29981,23 @@ function mzAcctIsTeacher(){
     return false;
   }catch(e){ return false; }
 }
-function mzAcctEmail(){ try{ return localStorage.getItem('mz_teacher_email') || ''; }catch(e){ return ''; } }
-function mzAcctName(){ try{ var a = localStorage.getItem('mz_teacher_name'); if(a) return a; var n = appSettings && appSettings.teacher_name; return (n && n !== 'المدرس') ? n : 'حسابي'; }catch(e){ return 'حسابي'; } }
+function mzAcctEmail(){
+  try{
+    if(window.MZ_SB_USER && window.MZ_SB_USER.email) return window.MZ_SB_USER.email;
+    return localStorage.getItem('mz_teacher_email') || localStorage.getItem('mz_ident_email') || '';
+  }catch(e){ return ''; }
+}
+function mzAcctName(){
+  try{
+    if(window.MZ_SB_USER && window.MZ_SB_USER.name) return window.MZ_SB_USER.name;
+    /* مالك داخل على الجهاز: اسمه هو، مش اسم حساب تاني كان هنا قبله */
+    var _ownTok=null; try{ _ownTok = sessionStorage.getItem('mz_owner_token') || localStorage.getItem('mz_owner_token'); }catch(e){}
+    var _ownName=''; try{ _ownName = localStorage.getItem('mz_owner_name') || ''; }catch(e){}
+    if(_ownTok && _ownName) return _ownName;
+    var a = localStorage.getItem('mz_teacher_name'); if(a) return a;
+    var n = appSettings && appSettings.teacher_name; return (n && n !== 'المدرس') ? n : 'حسابي';
+  }catch(e){ return 'حسابي'; }
+}
 function mzAcctSync(){
   var row = document.getElementById('qmAcctRow'); if(!row) return;
   var on = mzAcctIsTeacher();
