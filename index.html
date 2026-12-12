@@ -28674,7 +28674,7 @@ function vwmInit(root){
 .mzp-land{display:none;position:fixed;inset:0;z-index:940;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,#fdf1f6,#eef3fd);font-family:'Cairo',sans-serif;color:#2C2230;}
 .mzp-land.show{display:flex;animation:fade-in .3s ease;}
 /* شاشة الدخول بعد الخروج: تغطي كل حاجة ومفيش محتوى بيترسم تحتها على أي مسار */
-html.mz-signin-lock #mzpLand{z-index:2147483000!important;}
+html.mz-signin-lock #mzpLand{display:flex!important;z-index:2147483000!important;}
 /* الصفحة الرئيسية ماتترسمش قبل شاشة الدخول: مفيش وميض للمحتوى تحتها */
 html.mz-signin-lock #homeView,html.mz-signin-lock #stageView{visibility:hidden!important;}
 .mzp-in{max-width:400px;width:100%;margin:0 auto;padding:26px 20px 20px;text-align:center;background:#fff;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.35);max-height:92vh;overflow-y:auto;}
