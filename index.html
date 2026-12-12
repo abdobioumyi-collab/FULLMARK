@@ -7423,20 +7423,22 @@ function startSettingsPolling(){
 
 function __mzCfgKey(){ return 'mz_cfg_v1_' + (window.MZ_TENANT || '_'); }
 async function loadAppSettings(){
-  /* منصة اتشالت: قبل أي رسم من الكاش، نسأل الداتابيز إن الكود ده لسه موجود.
-     لو مش موجود: نمسح كاش المنصة دي ومنرسمهاش، ونرجع للحالة الصح */
+  /* منصة اتشالت: بنرسم من الكاش فورًا من غير أي استنى، وبنسأل الداتابيز في الخلفية.
+     لو رجعت false: نمسح كاش المنصة دي ومنرسمهاش تاني، ونرجع للحالة الصح.
+     لو رجعت true أو حصل خطأ: مفيش أي تغيير — الفتح مابيتعلقش على الشبكة */
   if(window.MZ_TENANT){
-    try{
-      var __tg = await _supabase.rpc('tenant_exists', { p_slug: window.MZ_TENANT });
-      if(__tg && !__tg.error && __tg.data === false){
-        var __ts = window.MZ_TENANT;
-        try{ localStorage.removeItem(__mzCfgKey()); }catch(e){}
-        try{ localStorage.removeItem('mz_stu_' + __ts); }catch(e){}
-        try{ if(localStorage.getItem('mz_student_tenant') === __ts) localStorage.removeItem('mz_student_tenant'); }catch(e){}
-        try{ if(localStorage.getItem('mz_tenant') === __ts) localStorage.removeItem('mz_tenant'); }catch(e){}
-        try{ var __tu = new URL(location.href); __tu.searchParams.delete('t'); location.replace(__tu.toString()); return; }catch(e){}
-      }
-    }catch(e){}
+    var __ts0 = window.MZ_TENANT;
+    (async function(){
+      try{
+        var __tg = await _supabase.rpc('tenant_exists', { p_slug: __ts0 });
+        if(!(__tg && !__tg.error && __tg.data === false)) return;
+        try{ localStorage.removeItem('mz_cfg_v1_' + __ts0); }catch(e){}
+        try{ localStorage.removeItem('mz_stu_' + __ts0); }catch(e){}
+        try{ if(localStorage.getItem('mz_student_tenant') === __ts0) localStorage.removeItem('mz_student_tenant'); }catch(e){}
+        try{ if(localStorage.getItem('mz_tenant') === __ts0) localStorage.removeItem('mz_tenant'); }catch(e){}
+        try{ var __tu = new URL(location.href); __tu.searchParams.delete('t'); location.replace(__tu.toString()); }catch(e){}
+      }catch(e){}
+    })();
   }
   /* فتح لحظي: لو عندنا آخر إعدادات محفوظة نعرضها فورًا، والتحديث الحقيقي بيجي في الخلفية (poll) ويغيّر الشاشة بس لو فيه اختلاف */
   try{
