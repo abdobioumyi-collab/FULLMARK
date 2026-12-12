@@ -29031,13 +29031,11 @@ async function mzAfterOAuth(){
     }
     /* جلسة مالك شغالة على الجهاز أصلاً: ندخل اللوحة على طول بدل ما نطلب الباسورد تاني */
     try{ if(window.mzoTok && window.mzoTok()){ mzoOpen(); return; } }catch(e){}
-    window.__mzKeepCover = false; /* إصلاح: الغطاء كان بيفضل شغال للأبد وبيمنع المالك يكتب الباسورد */
-    openAdmin();
-    mzShowOnly('mzOwnerPassBox');
+    /* داخل بجوجل ومتحقق: مفيش باسورد تاني خالص. بنكمّل بالجلسة دي زي أي حساب متحقق.
+       لوحة المالك نفسها تفضل محمية بباسوردها لما تتفتح بنفسها على جهاز غير موثوق. */
+    window.__mzKeepCover = false;
+    try{ mzCommitIdentity(); }catch(e){}
     try{ if(window.mzCoverOff) mzCoverOff(); }catch(e){}
-    document.getElementById('mzOwnerEmail').textContent = email;
-    try{ sessionStorage.setItem('mz_owner_email', email); }catch(e){}
-    setTimeout(function(){ var i = document.getElementById('mzOwnerPass'); if(i) i.focus(); }, 200);
     return;
   }
   await mzTeacherFlow(email);
