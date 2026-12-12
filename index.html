@@ -28964,13 +28964,50 @@ async function mzGoogleLogin(){
   var r = await _supabase.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: redirectTo, queryParams:{ prompt:'select_account' } } });
   if(r && r.error){ try{ localStorage.removeItem('mz_oauth_pending'); }catch(e){} if(window.mzCoverOff) mzCoverOff(); showToast('❌ تعذّر فتح جوجل — جرّب تاني'); }
 }
+/* ===== هوية الجهاز تتبع الحساب اللي داخل دلوقتي =====
+   أي دخول جديد بيمسح هوية أي حساب تاني كان على الجهاز: الاسم، الصورة، التوكن، وجلسة الطالب.
+   وبعد كده بنكتب هوية الحساب الجديد بس، عشان مايفضلش اسم حساب قديم في الترحيب أو البطاقة. */
+function mzIdentityWipe(keep){
+  keep = keep || {};
+  var OWNER=['mz_owner_token','mz_owner_name','mz_owner_photo','mz_owner_photo_v4','mz_owner_gphoto','mz_owner_return','mz_owner_open','mz_owner_device','mz_owner_email','mz_ident_email'];
+  var TEACH=['mz_teacher_name','mz_teacher_email','mz_teacher_seen'];
+  var ADMIN=['mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name','mz_tenant'];
+  var STUD=['mz_student_phone','mz_device_token','mz_pending_device_token','mz_student_tenant'];
+  var all=[].concat(OWNER,TEACH,ADMIN,STUD);
+  all.forEach(function(k){
+    if((keep.owner && OWNER.indexOf(k)>=0)||(keep.teacher && TEACH.indexOf(k)>=0)||(keep.admin && ADMIN.indexOf(k)>=0)||(keep.student && STUD.indexOf(k)>=0)) return;
+    try{ localStorage.removeItem(k); }catch(e){}
+    try{ sessionStorage.removeItem(k); }catch(e){}
+  });
+  /* هويات طلبة محفوظة لمنصات تانية على نفس الجهاز */
+  try{
+    var drop=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('mz_stu_')===0) drop.push(k); }
+    drop.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+  }catch(e){}
+}
+/* جلسة جوجل على الجهاز لحساب غير اللي اتخزن اسمه = الحساب اتغيّر: نمسح الهوية القديمة فورًا */
+window.mzIdentityGuard = function(){
+  try{
+    var em=(window.MZ_SB_USER && window.MZ_SB_USER.email) || '';
+    if(!em) return false;
+    var st=''; try{ st=localStorage.getItem('mz_ident_email')||localStorage.getItem('mz_teacher_email')||''; }catch(e){}
+    if(st && String(st).toLowerCase()!==String(em).toLowerCase()){ mzIdentityWipe({}); return true; }
+    return false;
+  }catch(e){ return false; }
+};
+function mzIdentityStamp(email){ try{ if(email) localStorage.setItem('mz_ident_email', String(email)); }catch(e){} }
+function mzIdentitySame(email){
+  try{ var st=localStorage.getItem('mz_ident_email')||''; return !!(st && email && String(st).toLowerCase()===String(email).toLowerCase()); }catch(e){ return false; }
+}
 function mzCommitIdentity(){
   try{
     var p = window.MZ_PENDING_ID || {};
-    ['mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name','mz_tenant'].forEach(function(k){ localStorage.removeItem(k); });
+    /* نفس الشخص لو كان مالك بيفضل توكنه؛ أي حساب تاني بيمسح كل هوية قديمة على الجهاز */
+    mzIdentityWipe(mzIdentitySame(p.email) ? {owner:true} : {});
     isAdminUnlocked = false; adminAccessLevel = null; adminToken = null;
     if(p.email) localStorage.setItem('mz_teacher_email', p.email);
-    if(p.name) localStorage.setItem('mz_teacher_name', p.name); else localStorage.removeItem('mz_teacher_name');
+    if(p.name) localStorage.setItem('mz_teacher_name', p.name);
+    mzIdentityStamp(p.email);
   }catch(e){}
 }
 function mzEnterAsTeacher(row){
@@ -29055,7 +29092,14 @@ async function mzAfterOAuth(){
   /* لو الجيميل ده يخص الإدارة العليا: لازم كلمة سر تأكيد قبل أي حاجة */
   var c = await _supabase.rpc('owner_check');
   if(!c.error && c.data === true){
-    try{ var _pi = window.MZ_PENDING_ID || {}; if(_pi.name) localStorage.setItem('mz_owner_name', _pi.name); else localStorage.removeItem('mz_owner_name'); if(_pi.photo){ try{ localStorage.setItem('mz_owner_gphoto', _pi.photo); }catch(e){} if(!localStorage.getItem('mz_owner_photo')) localStorage.setItem('mz_owner_photo', _pi.photo); } }catch(e){}
+    try{
+      var _pi = window.MZ_PENDING_ID || {};
+      /* مالك تاني غير اللي متخزن: نمسح كل حاجة. نفس المالك: نمسح اسم/توكن المدرسين والطلبة بس ونحتفظ بصورته */
+      mzIdentityWipe(mzIdentitySame(_pi.email) ? {owner:true} : {});
+      if(_pi.name) localStorage.setItem('mz_owner_name', _pi.name); else localStorage.removeItem('mz_owner_name');
+      if(_pi.photo){ try{ localStorage.setItem('mz_owner_gphoto', _pi.photo); }catch(e){} if(!localStorage.getItem('mz_owner_photo')) localStorage.setItem('mz_owner_photo', _pi.photo); }
+      mzIdentityStamp(_pi.email);
+    }catch(e){}
     var dev = null; try{ dev = localStorage.getItem('mz_owner_device'); }catch(e){}
     if(dev){
       var tr = await _supabase.rpc('owner_login_trusted', { p_device: dev });
@@ -30092,6 +30136,8 @@ window.mzSbCapture = function(se){
     var u = se && se.user; if(!u) return null;
     var md = u.user_metadata || {};
     window.MZ_SB_USER = { email: u.email || '', name: md.name || md.full_name || md.user_name || '', photo: md.avatar_url || md.picture || '' };
+    /* الحساب اللي داخل دلوقتي غير اللي هويته متخزنة = اتمسح كل أثر الحساب القديم */
+    try{ if(window.mzIdentityGuard && window.mzIdentityGuard()){ try{ window.mzHeroSync(); }catch(e2){} return window.MZ_SB_USER; } }catch(e){}
     try{ window.mzHeroSync(); }catch(e){}
     return window.MZ_SB_USER;
   }catch(e){ return null; }
