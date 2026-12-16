@@ -11328,7 +11328,7 @@ async function saveSettings(){
     if(pendingAvatarUrl && oldAvatarUrl && oldAvatarUrl !== pendingAvatarUrl){
       deleteImageFromStorageByUrl(oldAvatarUrl); // fire-and-forget cleanup of the replaced photo
     }
-    try{ if(pendingAvatarUrl && window.mzBuildPlatformIcons) window.mzBuildPlatformIcons(pendingAvatarUrl); }catch(e){}
+    try{ if(pendingAvatarUrl){ window.mzClearPlatformIcons && window.mzClearPlatformIcons(); setTimeout(function(){ try{ window.mzOpenIconCrop && window.mzOpenIconCrop(); }catch(e){} }, 500); } }catch(e){}
     pendingAvatarUrl = null;
     applySettingsToUI();
     showToast('✅ تم حفظ الإعدادات بنجاح');
@@ -26744,6 +26744,22 @@ html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
   window.addEventListener('appinstalled',function(){ box.style.display='none'; mzInstUnpad(); deferred=null; });
   function hide(){ box.style.display='none'; mzInstUnpad(); try{ var n=(+localStorage.getItem('mz_install_asked_n')||0)+1; localStorage.setItem('mz_install_asked_n',String(n)); localStorage.setItem('mz_install_asked',String(Date.now())); }catch(_){} }
   no.addEventListener('click',hide);
+  /* بعد ما المدرس يحدد الأيقونة: اعرض التثبيت على طول، حتى على جهازه */
+  window.mzInstOffer=function(){
+    try{
+      if(standalone) return false;
+      var tt=document.getElementById('mzInstTitle'), nm=teacherName();
+      if(tt) tt.textContent = nm ? ('ثبّت تطبيق ' + nm + ' على موبايلك') : 'ثبّت التطبيق على موبايلك';
+      desc.innerHTML = isIOS
+        ? 'على الآيفون: اضغط زر <b>المشاركة</b> ⬆️ في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>. الأيقونة اللي حددتها هي اللي هتظهر.'
+        : 'افتحه من الشاشة الرئيسية زي أي تطبيق، والأيقونة اللي حددتها هي اللي هتظهر.';
+      if(isIOS){ yes.style.display='none'; no.textContent='تمام، فهمت'; }
+      else { yes.style.display='block'; no.textContent='مش دلوقتي'; }
+      box.style.display='block'; mzInstPad();
+      if(deferred){ try{ deferred.prompt(); }catch(_){} }
+      return true;
+    }catch(e){ return false; }
+  };
   yes.addEventListener('click',async function(){
     if(deferred){ var ch=null; try{ deferred.prompt(); ch=await deferred.userChoice; }catch(_){} deferred=null; if(ch&&ch.outcome==='dismissed') hide(); else box.style.display='none'; }
     else hide();
@@ -30293,7 +30309,8 @@ function mzAcctOpen(){
     + '<span class="as-role"><i class="fa-solid fa-circle-check"></i>مدرس · مدير المنصة</span></div></div>'
     + (mzStudentLink() ? '<div class="as-link"><small>رابط الطلاب</small><div class="as-url"><span>' + escapeHtml(mzStudentLink()) + '</span>'
     + '<button type="button" class="as-copy" id="mzAcctCopy"><i class="fa-regular fa-copy"></i><span>نسخ</span></button></div></div>' : '')
-    + '<div id="mzAcctAct"><button type="button" class="as-g" id="mzAcctGoogle"><i class="fa-brands fa-google"></i>تسجيل الدخول بجوجل / تغيير الحساب</button>'
+    + '<div id="mzAcctAct"><button type="button" class="as-g" id="mzAcctIcon"><i class="fa-solid fa-crop-simple"></i>صورة التطبيق (الأيقونة)</button>'
+    + '<button type="button" class="as-g" id="mzAcctGoogle"><i class="fa-brands fa-google"></i>تسجيل الدخول بجوجل / تغيير الحساب</button>'
     + '<button type="button" class="as-out" id="mzAcctOut"><i class="fa-solid fa-right-from-bracket"></i>تسجيل الخروج</button>'
     + '<button type="button" class="as-close" id="mzAcctClose">إغلاق</button></div></div>';
   document.body.appendChild(o);
@@ -30309,6 +30326,8 @@ function mzAcctOpen(){
       }).catch(function(){});
     }catch(e){}
   })();
+  var _icb = document.getElementById('mzAcctIcon');
+  if(_icb) _icb.onclick = function(){ try{ close(); }catch(e){} setTimeout(function(){ try{ window.mzOpenIconCrop && window.mzOpenIconCrop(); }catch(e){} }, 180); };
   var _gb = document.getElementById('mzAcctGoogle');
   if(_gb) _gb.onclick = function(){ try{ close(); }catch(e){} try{ mzGoogleLogin('teacher'); }catch(e){} };
   document.getElementById('mzAcctClose').onclick = close;
@@ -32082,7 +32101,7 @@ async function bgPhoto(ph){
     var u=await G('uploadImageToStorage')(blob,'avatar',blob.type==='image/png'?'png':(blob.type==='image/jpeg'?'jpg':'webp')); u=(u&&u.url)||u;
     if(typeof u!=='string') throw new Error('url');
     var patch={id:1,avatar_url:u}; await G('adminUpsertRow')('app_settings',patch); Object.assign(a,patch); G('applySettingsToUI')();
-    try{ window.mzBuildPlatformIcons && window.mzBuildPlatformIcons(u); }catch(e){}
+    try{ window.mzClearPlatformIcons && window.mzClearPlatformIcons(); setTimeout(function(){ try{ window.mzOpenIconCrop && window.mzOpenIconCrop(); }catch(e){} }, 600); }catch(e){}
     ls('mz_wiz_photo',null);
     chip('✅ صورتك اترفعت','done');
   }catch(e){ console.warn('wiz avatar',e); chip('⚠️ الصورة ماترفعتش — ارفعها من الإعدادات','bad'); ls('mz_wiz_photo',null); }
@@ -33935,12 +33954,13 @@ window.mzFaceCrop=function(im,k,out){
   };
 
   /* ---- شاشة ضبط الصورة (للمدرس فقط) ---- */
+  window.mzOpenIconCrop = function(){ try{ openEd(); }catch(e){} };
   function openEd(){
     var a=A(); if(!a.avatar_url){ toast('ارفع صورتك الأول من الإعدادات'); return; }
     if(document.getElementById('mzfeOv')) return;
     var ov=document.createElement('div'); ov.id='mzfeOv';
-    ov.innerHTML='<div class="mzfe-card"><div class="mzfe-h"><b>ضبط صورتي في البار</b><button type="button" id="mzfeX" aria-label="إغلاق">✕</button></div>'
-     +'<div class="mzfe-hint">اسحب الدايرة على وشك، وكبّرها أو صغّرها بالشريط. الطلاب هيشوفوا نفس القص.</div>'
+    ov.innerHTML='<div class="mzfe-card"><div class="mzfe-h"><b>صورة التطبيق</b><button type="button" id="mzfeX" aria-label="إغلاق">✕</button></div>'
+     +'<div class="mzfe-hint">حرّك الدايرة على وشك وكبّرها بالشريط. اللي جوه الدايرة هو أيقونة التطبيق على الموبايل، ومن بعدها التطبيق يطلب منك تثبيته.</div>'
      +'<div class="mzfe-stage"><div class="mzfe-wrap" id="mzfeWrap"><img id="mzfeImg" alt="" draggable="false"><div class="mzfe-box" id="mzfeBox"></div></div></div>'
      +'<div class="mzfe-row"><div class="mzfe-pv" id="mzfePv"></div><input type="range" id="mzfeSz" min="12" max="100" value="40" aria-label="حجم القص"></div>'
      +'<div class="mzfe-btns"><button type="button" id="mzfeAuto">✨ تحديد الوش تلقائي</button><label class="mzfe-up">📷 تغيير الصورة<input type="file" accept="image/*" id="mzfeFile" style="display:none"></label></div>'
@@ -33981,7 +34001,7 @@ window.mzFaceCrop=function(im,k,out){
         var r=await compressImageToWebP(file,2000,0.93), url=await uploadImageToStorage(r.blob,'avatars',r.ext), old=A().avatar_url;
         await adminUpsertRow('app_settings',{id:1,avatar_url:url});
         appSettings.avatar_url=url; if(old&&old!==url){ try{ deleteImageFromStorageByUrl(old); }catch(e){} }
-        try{ window.mzBuildPlatformIcons && window.mzBuildPlatformIcons(url); }catch(e){}
+        try{ window.mzClearPlatformIcons && window.mzClearPlatformIcons(); }catch(e){}
         try{ applySettingsToUI(); }catch(e){}
         var lb=await blobBox(file); img.src=url;   /* onload بيعمل التحديد التلقائي للصورة الجديدة */
         if(lb) window.__mzTmpBox=lb;
@@ -33995,7 +34015,14 @@ window.mzFaceCrop=function(im,k,out){
       try{
         var hx=Object.assign({},HX(),{dock_face:{src:A().avatar_url,x:b.x,y:b.y,s:b.s}});
         await adminUpsertRow('app_settings',{id:1,home_extras:hx});
-        appSettings.home_extras=hx; dock(); toast('✅ اتحفظ مكان الوش'); ov.remove();
+        appSettings.home_extras=hx; dock();
+        /* نفس المربّع اللي حدده هو أيقونة التطبيق: 192 و512 والنسخة اللي أندرويد بيقصها */
+        btn.textContent='بنعمل أيقونة التطبيق...';
+        var ic=null;
+        try{ ic = await window.mzIconsFromBox(A().avatar_url, b); }catch(e){}
+        ov.remove();
+        if(ic){ toast('✅ الأيقونة اتعملت من القص اللي حددته'); try{ window.mzInstOffer && window.mzInstOffer(); }catch(e){} }
+        else { toast('⚠️ اتحفظ القص، بس الأيقونة ماتعملتش — جرّب تحفظ تاني'); btn.disabled=false; btn.textContent='حفظ'; }
       }catch(e){ console.error(e); toast('❌ ما اتحفظش، جرّب تاني'); btn.disabled=false; btn.textContent='حفظ'; }
     };
   }
@@ -41116,7 +41143,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.7';
+  var BUILD='2026-12-17.8';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41538,18 +41565,19 @@ img.mz-no-photo{display:none!important;}
      ============================================================================ -->
 <script id="mzPlatformIconsJs">
 (function(){
-  if(window.mzBuildPlatformIcons) return;
+  if(window.mzPlatformIconSet) return;
   function HX(){ try{ var d=(typeof appSettings!=='undefined'&&appSettings&&appSettings.home_extras); return (d&&typeof d==='object')?d:{}; }catch(e){ return {}; } }
   function AV(){ try{ return (typeof appSettings!=='undefined'&&appSettings&&appSettings.avatar_url)||''; }catch(e){ return ''; } }
-
-  function square(im, size, inset){
+  function load(url){
+    return new Promise(function(res,rej){ var i=new Image(); i.crossOrigin='anonymous';
+      i.onload=function(){ res(i); }; i.onerror=function(){ rej(new Error('load')); }; i.src=url; });
+  }
+  /* المربّع اللي المدرس حدده بالدايرة هو مصدر الأيقونة: نفس القص بالظبط */
+  function square(im, box, size, inset){
     var cv=document.createElement('canvas'); cv.width=cv.height=size;
     var c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,size,size);
-    var nw=im.naturalWidth||im.width, nh=im.naturalHeight||im.height, S=Math.min(nw,nh);
-    /* رأسية: أعلى مربّع (راس وكتف). أفقية: المربّع في النص */
-    var sx=Math.round((nw-S)/2), sy=(nh>S)?0:Math.round((nh-S)/2);
-    var pad=Math.round(size*(inset||0)), box=size-pad*2;
-    c.drawImage(im, sx, sy, S, S, pad, pad, box, box);
+    var pad=Math.round(size*(inset||0)), out=size-pad*2;
+    c.drawImage(im, box.x, box.y, box.s, box.s, pad, pad, out, out);
     return new Promise(function(res){ try{ cv.toBlob(function(b){ res(b); }, 'image/png'); }catch(e){ res(null); } });
   }
   async function upload(blob, tag){
@@ -41558,17 +41586,17 @@ img.mz-no-photo{display:none!important;}
     if(r && r.error) throw r.error;
     return _supabase.storage.from(IMAGES_BUCKET).getPublicUrl(p).data.publicUrl;
   }
-  window.mzBuildPlatformIcons = async function(url){
+  window.mzIconsFromBox = async function(url, box){
     try{
-      url = url || AV(); if(!url) return null;
-      var cur = HX().icons || null;
-      if(cur && cur.src === url && cur.i192 && cur.i512) return cur;
-      var im = await new Promise(function(res,rej){ var i=new Image(); i.crossOrigin='anonymous';
-        i.onload=function(){ res(i); }; i.onerror=function(){ rej(new Error('load')); }; i.src=url; });
-      var b192=await square(im,192,0), b512=await square(im,512,0), bmask=await square(im,512,0.1);
+      url = url || AV();
+      if(!url || !box || !(box.s > 0)) return null;
+      var im = await load(url);
+      var b192=await square(im,box,192,0), b512=await square(im,box,512,0), bmask=await square(im,box,512,0.1);
       if(!b192 || !b512 || !bmask) return null;
       var i192=await upload(b192,'icon-192'), i512=await upload(b512,'icon-512'), imask=await upload(bmask,'icon-maskable-512');
-      var icons={ src:url, i192:i192, i512:i512, imask:imask, at:new Date().toISOString() };
+      var cur=HX().icons||null;
+      var icons={ src:url, box:{x:Math.round(box.x), y:Math.round(box.y), s:Math.round(box.s)},
+                  i192:i192, i512:i512, imask:imask, at:new Date().toISOString() };
       var hx=Object.assign({},HX(),{icons:icons});
       await adminUpsertRow('app_settings',{ id:1, home_extras:hx });
       try{ appSettings.home_extras=hx; }catch(e){}
@@ -41577,7 +41605,19 @@ img.mz-no-photo{display:none!important;}
       return icons;
     }catch(e){ try{ console.warn('[mzicons]', e); }catch(_){} return null; }
   };
-  /* المانيفست وأيقونة الآيفون بيقروا من هنا */
+  /* صورة جديدة = أيقونة قديمة مالهاش لازمة: تتشال لحد ما المدرس يحدد الدايرة تاني */
+  window.mzClearPlatformIcons = async function(){
+    try{
+      var cur=HX().icons||null; if(!cur) return false;
+      if(cur.src === AV()) return false;
+      var hx=Object.assign({},HX()); delete hx.icons;
+      await adminUpsertRow('app_settings',{ id:1, home_extras:hx });
+      try{ appSettings.home_extras=hx; }catch(e){}
+      ['i192','i512','imask'].forEach(function(k){ try{ if(cur[k]) deleteImageFromStorageByUrl(cur[k]); }catch(e){} });
+      try{ if(window.mzSyncManifest) window.mzSyncManifest(); }catch(e){}
+      return true;
+    }catch(e){ return false; }
+  };
   window.mzPlatformIconSet = function(){
     try{
       var i=HX().icons||null, av=AV();
