@@ -41092,7 +41092,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-16.8';
+  var BUILD='2026-12-16.9';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41226,7 +41226,10 @@ document.addEventListener('keydown', function(e){
     var o=document.createElement('div'); o.id='mzStuSheet'; o.dir='rtl';
     o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','حسابي');
     o.style.cssText='position:fixed;inset:0;z-index:2147483600;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,28,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);font-family:Cairo,sans-serif;';
-    function close(){ o.remove(); document.removeEventListener('keydown', esc2); }
+    function close(){
+      try{ var inst=document.getElementById('mzInstall'); if(inst) inst.style.display=o.__mzInstWas||''; }catch(e){}
+      o.remove(); document.removeEventListener('keydown', esc2);
+    }
     function esc2(e){ if(e.key==='Escape') close(); }
     o.onclick=function(e){ if(e.target===o) close(); };
     document.addEventListener('keydown', esc2);
@@ -41240,10 +41243,24 @@ document.addEventListener('keydown', function(e){
       +'<button type="button" class="as-g" id="mzStuProg"><i class="fa-solid fa-chart-line"></i>تقدّمي</button>'
       +'<button type="button" class="as-out" id="mzStuOut"><i class="fa-solid fa-right-from-bracket"></i>تسجيل الخروج</button>'
       +'<button type="button" class="as-close" id="mzStuClose">إغلاق</button></div></div>';
+    try{ var inst=document.getElementById('mzInstall'); if(inst){ o.__mzInstWas=inst.style.display; inst.style.display='none'; } }catch(e){}
     document.body.appendChild(o);
     try{
       var cd=o.querySelector('.as-card');
-      if(cd) cd.style.cssText='background:#fff;color:#2C2230;border-radius:26px 26px 0 0;padding:18px 18px 22px;width:100%;max-width:470px;box-shadow:0 -18px 50px rgba(0,0,0,.28);max-height:88vh;overflow:auto';
+      if(cd){
+        cd.style.cssText='background:#fff;color:#2C2230;border-radius:24px 24px 0 0;'
+          +'padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));width:100%;max-width:470px;'
+          +'max-height:calc(100vh - 10px);overflow:auto;box-shadow:0 -18px 50px rgba(0,0,0,.28);'
+          +'display:flex;flex-direction:column;gap:6px;font-size:.95rem';
+        var hd=cd.querySelector('.as-head'); if(hd) hd.style.cssText='display:flex;gap:10px;align-items:center;padding:4px 0 8px';
+        var av=cd.querySelector('.as-av'); if(av) av.style.cssText='width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F3EEF7;color:#7A4FC2;font-size:1.05rem;flex:0 0 44px';
+        var nm=cd.querySelector('.as-n'); if(nm) nm.style.cssText='font-weight:900;font-size:1.02rem;line-height:1.4';
+        var em=cd.querySelector('.as-m'); if(em) em.style.cssText='font-size:.8rem;color:#6B5A69;direction:ltr;text-align:right;word-break:break-all';
+        var rl=cd.querySelector('.as-role'); if(rl) rl.style.cssText='display:inline-block;margin-top:4px;font-size:.72rem;font-weight:800;color:#1D7A5F;background:#E7F6F0;border-radius:999px;padding:2px 8px';
+        var lk=cd.querySelector('.as-link'); if(lk) lk.style.cssText='margin:4px 0 2px;padding:8px 10px;background:#F8F5FA;border-radius:14px';
+        var url=cd.querySelector('.as-url'); if(url) url.style.cssText='direction:ltr;text-align:right;font-weight:900;font-size:.95rem';
+        var act=cd.querySelector('#mzStuAct'); if(act) act.style.cssText='display:flex;flex-direction:column;gap:8px;margin-top:6px';
+      }
     }catch(e){}
     var p=document.getElementById('mzStuProg');
     if(p) p.onclick=function(){ try{ close(); }catch(e){} try{ if(typeof openMyProgress==='function') openMyProgress(); }catch(e){} };
