@@ -11328,7 +11328,7 @@ async function saveSettings(){
     if(pendingAvatarUrl && oldAvatarUrl && oldAvatarUrl !== pendingAvatarUrl){
       deleteImageFromStorageByUrl(oldAvatarUrl); // fire-and-forget cleanup of the replaced photo
     }
-    try{ if(pendingAvatarUrl){ window.mzClearPlatformIcons && window.mzClearPlatformIcons(); setTimeout(function(){ try{ window.mzOpenIconCrop && window.mzOpenIconCrop(); }catch(e){} }, 500); } }catch(e){}
+    try{ if(pendingAvatarUrl){ window.mzClearPlatformIcons && window.mzClearPlatformIcons(); window.mzIconsFromBox && window.mzIconsFromBox(pendingAvatarUrl); } }catch(e){}
     pendingAvatarUrl = null;
     applySettingsToUI();
     showToast('✅ تم حفظ الإعدادات بنجاح');
@@ -32101,7 +32101,7 @@ async function bgPhoto(ph){
     var u=await G('uploadImageToStorage')(blob,'avatar',blob.type==='image/png'?'png':(blob.type==='image/jpeg'?'jpg':'webp')); u=(u&&u.url)||u;
     if(typeof u!=='string') throw new Error('url');
     var patch={id:1,avatar_url:u}; await G('adminUpsertRow')('app_settings',patch); Object.assign(a,patch); G('applySettingsToUI')();
-    try{ window.mzClearPlatformIcons && window.mzClearPlatformIcons(); setTimeout(function(){ try{ window.mzOpenIconCrop && window.mzOpenIconCrop(); }catch(e){} }, 600); }catch(e){}
+    try{ window.mzClearPlatformIcons && window.mzClearPlatformIcons(); window.mzIconsFromBox && window.mzIconsFromBox(u); }catch(e){}
     ls('mz_wiz_photo',null);
     chip('✅ صورتك اترفعت','done');
   }catch(e){ console.warn('wiz avatar',e); chip('⚠️ الصورة ماترفعتش — ارفعها من الإعدادات','bad'); ls('mz_wiz_photo',null); }
@@ -34003,6 +34003,7 @@ window.mzFaceCrop=function(im,k,out){
         appSettings.avatar_url=url; if(old&&old!==url){ try{ deleteImageFromStorageByUrl(old); }catch(e){} }
         try{ window.mzClearPlatformIcons && window.mzClearPlatformIcons(); }catch(e){}
         try{ applySettingsToUI(); }catch(e){}
+        try{ window.mzIconsFromBox && window.mzIconsFromBox(url); }catch(e){}
         var lb=await blobBox(file); img.src=url;   /* onload بيعمل التحديد التلقائي للصورة الجديدة */
         if(lb) window.__mzTmpBox=lb;
         toast('✅ اتغيّرت الصورة');
@@ -41143,7 +41144,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.8';
+  var BUILD='2026-12-17.9';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41586,11 +41587,17 @@ img.mz-no-photo{display:none!important;}
     if(r && r.error) throw r.error;
     return _supabase.storage.from(IMAGES_BUCKET).getPublicUrl(p).data.publicUrl;
   }
+  function defaultBox(im){
+    /* الافتراضي: أعلى مربّع من الصورة الرأسية، متمركز أفقيًا (راس وكتف كامل) */
+    var nw=im.naturalWidth||im.width, nh=im.naturalHeight||im.height, S=Math.min(nw,nh);
+    return { x:Math.round((nw-S)/2), y:(nh>S)?0:Math.round((nh-S)/2), s:S };
+  }
   window.mzIconsFromBox = async function(url, box){
     try{
       url = url || AV();
-      if(!url || !box || !(box.s > 0)) return null;
+      if(!url) return null;
       var im = await load(url);
+      if(!box || !(box.s > 0)) box = defaultBox(im);
       var b192=await square(im,box,192,0), b512=await square(im,box,512,0), bmask=await square(im,box,512,0.1);
       if(!b192 || !b512 || !bmask) return null;
       var i192=await upload(b192,'icon-192'), i512=await upload(b512,'icon-512'), imask=await upload(bmask,'icon-maskable-512');
@@ -41618,6 +41625,17 @@ img.mz-no-photo{display:none!important;}
       return true;
     }catch(e){ return false; }
   };
+  /* صورة موجودة ومفيش أيقونة = تتولد لوحدها بالقص الافتراضي، على جهاز المدرس بس */
+  window.mzIconsAuto = async function(){
+    try{
+      if(!AV() || window.mzPlatformIconSet()) return null;
+      var teacher=false;
+      try{ teacher = !!(isAdminUnlocked && (typeof adminToken!=='undefined' && adminToken)); }catch(e){}
+      if(!teacher) return null;
+      return await window.mzIconsFromBox(AV());
+    }catch(e){ return null; }
+  };
+  window.addEventListener('load', function(){ setTimeout(function(){ try{ window.mzIconsAuto && window.mzIconsAuto(); }catch(e){} }, 2500); });
   window.mzPlatformIconSet = function(){
     try{
       var i=HX().icons||null, av=AV();
