@@ -41092,7 +41092,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-16.3';
+  var BUILD='2026-12-16.4';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41107,6 +41107,83 @@ document.addEventListener('keydown', function(e){
     }
     if(document.body) show(); else document.addEventListener('DOMContentLoaded', show);
   }catch(e){}
+})();
+</script>
+<script>
+/* ===== الطالب اللي داخل بجوجل: المنصة تفتكر مين هو وحالته =====
+   لو فيه جلسة جوجل على الجهاز وحسابها مربوط بصف طالب على المنصة دي:
+   مفعّل → يدخل المنصة على طول. قيد المراجعة → شاشة "طلبك مستني". موقوف → شاشة الإيقاف.
+   حساب جوجل مش مربوط بأي طالب → نفس فورم التسجيل زي ما هو.
+   المدرس والمالك مالهمش علاقة بالمسار ده خالص. */
+(function(){
+  var slug = window.MZ_TENANT; if(!slug) return;
+  if(window.__mzStudentGoogle) return;
+  window.__mzStudentGoogle = true;
+
+  function adminHere(){
+    try{
+      if(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked) return true;
+      var tk=localStorage.getItem('mz_admin_token'), ad=localStorage.getItem('mz_admin_tenant');
+      if(tk && String(ad||'').toLowerCase() === String(slug).toLowerCase()) return true;
+    }catch(e){}
+    return false;
+  }
+  function newDev(){
+    try{ if(window.crypto && crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+    return 'dev-'+Date.now()+'-'+Math.random().toString(36).slice(2,12);
+  }
+  function hideGate(){
+    try{ var g=document.getElementById('gateOverlay'); if(g){ g.classList.remove('show'); g.style.display='none'; } }catch(e){}
+  }
+
+  window.mzRestoreStudentFromGoogle = async function(){
+    try{
+      if(adminHere()) return 'admin';
+      if(localStorage.getItem('mz_student_phone')) return 'local';
+      var s=null; try{ s = await _supabase.auth.getSession(); }catch(e){ s=null; }
+      var u = s && s.data && s.data.session && s.data.session.user; if(!u) return 'nosession';
+      var chk=null; try{ chk = await _supabase.rpc('student_google_check'); }catch(e){ chk=null; }
+      var phone = chk && chk.data && chk.data.phone; if(!phone) return 'unbound';
+      var st=null; try{ st = await SS.status(phone); }catch(e){ st=null; }
+      var row = st && st.data; if(!row) return 'norow';
+      if(row.status === 'kicked'){ try{ myStudent=row; showGateKicked(); }catch(e){} return 'kicked'; }
+      var dev = localStorage.getItem('mz_device_token') || newDev();
+      var r=null; try{ r = await SS.register({ phone:phone, name:row.name, device:dev }); }catch(e){ r=null; }
+      var out = (r && r.data) || {}, res = out.result, safe = out.row || row;
+      if(res === 'needs_transfer') return 'needs_transfer';        /* حساب جوجل تاني: مسار نقل الجهاز زي ما هو */
+      try{
+        localStorage.setItem('mz_student_phone', phone);
+        localStorage.setItem('mz_device_token', dev);
+        localStorage.setItem('mz_student_tenant', slug);
+      }catch(e){}
+      try{ myStudent = safe; }catch(e){}
+      try{ if(typeof restoreStudentSession === 'function') await restoreStudentSession(); }catch(e){}
+      if((safe && safe.status) === 'pending'){ try{ showGatePending(); }catch(e){} return 'pending'; }
+      hideGate();
+      try{ if(typeof showHome === 'function') showHome(); }catch(e){}
+      return 'active';
+    }catch(e){ return 'error'; }
+  };
+
+  /* عند فتح المنصة بجلسة جوجل: نرجّعه لحالته بدل فورم التسجيل */
+  setTimeout(function(){ window.mzRestoreStudentFromGoogle(); }, 1200);
+
+  /* والرجوع من جوجل: نفس القرار قبل أي بوابة */
+  var of = window.mzTeacherFlow;
+  if(typeof of === 'function'){
+    window.mzTeacherFlow = async function(email){
+      var row=null;
+      try{ var r=await _supabase.rpc('teacher_google_login'); row=(r&&Array.isArray(r.data))?r.data[0]:(r&&r.data); }catch(e){}
+      var same = row && String(row.slug||'').toLowerCase() === String(slug).toLowerCase();
+      if(row && (row.status==='ok' || row.status==='suspended') && same) return of.apply(this, arguments);   /* مدرس المنصة */
+      var owner=false;
+      try{ var c=await _supabase.rpc('owner_check'); owner = !!(c && !c.error && c.data === true); }catch(e){}
+      if(owner) return of.apply(this, arguments);                                                            /* المالك: مسار الإدارة */
+      var r2 = await window.mzRestoreStudentFromGoogle();
+      if(r2==='active' || r2==='pending' || r2==='kicked') return;
+      return of.apply(this, arguments);                                                                      /* طالب جديد: الفورم زي ما هو */
+    };
+  }
 })();
 </script>
 <script>
