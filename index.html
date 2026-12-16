@@ -11328,6 +11328,7 @@ async function saveSettings(){
     if(pendingAvatarUrl && oldAvatarUrl && oldAvatarUrl !== pendingAvatarUrl){
       deleteImageFromStorageByUrl(oldAvatarUrl); // fire-and-forget cleanup of the replaced photo
     }
+    try{ if(pendingAvatarUrl && window.mzBuildPlatformIcons) window.mzBuildPlatformIcons(pendingAvatarUrl); }catch(e){}
     pendingAvatarUrl = null;
     applySettingsToUI();
     showToast('✅ تم حفظ الإعدادات بنجاح');
@@ -26786,9 +26787,25 @@ html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
       var start=o+'/app/?t='+slug;
       var m={ id: tch ? (o+'/?app=teacher-'+slug) : (o+'/?t='+slug)   /* نفس هوية التطبيق اللي اتثبّت قبل كده، ما يتغيّرش */, name: tch ? (n ? ('إدارة '+n) : 'إدارة المنصة') : (n ? (n+' — منصة تعليمية') : 'FULL MARK'), short_name: tch ? ('إدارة '+(n||'')).trim().slice(0,12) : (n||'المنصة').slice(0,12),
         start_url:start, scope:o+'/app/', display:'standalone', background_color:'#ffffff', theme_color:'#5B2BB5', lang:'ar', dir:'rtl',
-        icons:[ {src:o+'/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'}, {src:o+'/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'}, {src:o+'/icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'} ] };
+        icons:(function(){
+          /* صورة المدرس هي أيقونة التطبيق لما تكون مربّعاتها متولّدة؛ غير كده اللوجو */
+          var ic=null; try{ ic=(window.mzPlatformIconSet&&window.mzPlatformIconSet())||null; }catch(_){}
+          if(ic) return [ {src:ic.i192,sizes:'192x192',type:'image/png',purpose:'any'},
+                          {src:ic.i512,sizes:'512x512',type:'image/png',purpose:'any'},
+                          {src:(ic.imask||ic.i512),sizes:'512x512',type:'image/png',purpose:'maskable'} ];
+          return [ {src:o+'/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
+                   {src:o+'/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
+                   {src:o+'/icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'} ];
+        })() };
       var url=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
       var l=document.getElementById('mzManifest'); if(l) l.setAttribute('href',url);
+      /* الآيفون بياخد الأيقونة من لينك apple-touch-icon، مش من المانيفست */
+      try{
+        var ic=(window.mzPlatformIconSet&&window.mzPlatformIconSet())||null;
+        var al=document.querySelector('link[rel="apple-touch-icon"]');
+        if(al){ var want=ic?ic.i512:(o+'/apple-touch-icon.png'); if(al.getAttribute('href')!==want) al.setAttribute('href',want); }
+      }catch(_){}
+      try{ window.mzSyncManifest=sync; }catch(_){}
       if(n){ document.title=n; var t=document.getElementById('mzAppTitle'); if(t) t.setAttribute('content',n); }
     }catch(_){}
   }
@@ -32065,6 +32082,7 @@ async function bgPhoto(ph){
     var u=await G('uploadImageToStorage')(blob,'avatar',blob.type==='image/png'?'png':(blob.type==='image/jpeg'?'jpg':'webp')); u=(u&&u.url)||u;
     if(typeof u!=='string') throw new Error('url');
     var patch={id:1,avatar_url:u}; await G('adminUpsertRow')('app_settings',patch); Object.assign(a,patch); G('applySettingsToUI')();
+    try{ window.mzBuildPlatformIcons && window.mzBuildPlatformIcons(u); }catch(e){}
     ls('mz_wiz_photo',null);
     chip('✅ صورتك اترفعت','done');
   }catch(e){ console.warn('wiz avatar',e); chip('⚠️ الصورة ماترفعتش — ارفعها من الإعدادات','bad'); ls('mz_wiz_photo',null); }
@@ -33963,6 +33981,7 @@ window.mzFaceCrop=function(im,k,out){
         var r=await compressImageToWebP(file,2000,0.93), url=await uploadImageToStorage(r.blob,'avatars',r.ext), old=A().avatar_url;
         await adminUpsertRow('app_settings',{id:1,avatar_url:url});
         appSettings.avatar_url=url; if(old&&old!==url){ try{ deleteImageFromStorageByUrl(old); }catch(e){} }
+        try{ window.mzBuildPlatformIcons && window.mzBuildPlatformIcons(url); }catch(e){}
         try{ applySettingsToUI(); }catch(e){}
         var lb=await blobBox(file); img.src=url;   /* onload بيعمل التحديد التلقائي للصورة الجديدة */
         if(lb) window.__mzTmpBox=lb;
@@ -41097,7 +41116,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.6';
+  var BUILD='2026-12-17.7';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41508,6 +41527,64 @@ img.mz-no-photo{display:none!important;}
   window.addEventListener('load', function(){ run(); setTimeout(run, 900); setTimeout(run, 2600); });
   try{ new MutationObserver(later).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
   setInterval(run, 3000);
+})();
+</script>
+<!-- ============================================================================
+     أيقونة التطبيق = صورة المدرس
+     عند رفع صورة جديدة، الصفحة بتعمل مربّع 192 و512 من الصورة نفسها (أعلى مربّع
+     من الصورة الرأسية، متمركز أفقيًا = الراس والكتف كامل) وترفعهم مع المنصة،
+     وبعد كده مانيفست المنصة وأيقونة الآيفون يقرأوا منهم. منصة من غير صورة =
+     اللوجو زي ما هو. مفيش أي حاجة بتتغيّر على الشاشة قبل ما المربعات تتولد.
+     ============================================================================ -->
+<script id="mzPlatformIconsJs">
+(function(){
+  if(window.mzBuildPlatformIcons) return;
+  function HX(){ try{ var d=(typeof appSettings!=='undefined'&&appSettings&&appSettings.home_extras); return (d&&typeof d==='object')?d:{}; }catch(e){ return {}; } }
+  function AV(){ try{ return (typeof appSettings!=='undefined'&&appSettings&&appSettings.avatar_url)||''; }catch(e){ return ''; } }
+
+  function square(im, size, inset){
+    var cv=document.createElement('canvas'); cv.width=cv.height=size;
+    var c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,size,size);
+    var nw=im.naturalWidth||im.width, nh=im.naturalHeight||im.height, S=Math.min(nw,nh);
+    /* رأسية: أعلى مربّع (راس وكتف). أفقية: المربّع في النص */
+    var sx=Math.round((nw-S)/2), sy=(nh>S)?0:Math.round((nh-S)/2);
+    var pad=Math.round(size*(inset||0)), box=size-pad*2;
+    c.drawImage(im, sx, sy, S, S, pad, pad, box, box);
+    return new Promise(function(res){ try{ cv.toBlob(function(b){ res(b); }, 'image/png'); }catch(e){ res(null); } });
+  }
+  async function upload(blob, tag){
+    var p='icons/'+tag+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.png';
+    var r=await _supabase.storage.from(IMAGES_BUCKET).upload(p, blob, { contentType:'image/png', upsert:false });
+    if(r && r.error) throw r.error;
+    return _supabase.storage.from(IMAGES_BUCKET).getPublicUrl(p).data.publicUrl;
+  }
+  window.mzBuildPlatformIcons = async function(url){
+    try{
+      url = url || AV(); if(!url) return null;
+      var cur = HX().icons || null;
+      if(cur && cur.src === url && cur.i192 && cur.i512) return cur;
+      var im = await new Promise(function(res,rej){ var i=new Image(); i.crossOrigin='anonymous';
+        i.onload=function(){ res(i); }; i.onerror=function(){ rej(new Error('load')); }; i.src=url; });
+      var b192=await square(im,192,0), b512=await square(im,512,0), bmask=await square(im,512,0.1);
+      if(!b192 || !b512 || !bmask) return null;
+      var i192=await upload(b192,'icon-192'), i512=await upload(b512,'icon-512'), imask=await upload(bmask,'icon-maskable-512');
+      var icons={ src:url, i192:i192, i512:i512, imask:imask, at:new Date().toISOString() };
+      var hx=Object.assign({},HX(),{icons:icons});
+      await adminUpsertRow('app_settings',{ id:1, home_extras:hx });
+      try{ appSettings.home_extras=hx; }catch(e){}
+      if(cur){ ['i192','i512','imask'].forEach(function(k){ try{ if(cur[k] && cur[k]!==icons[k]) deleteImageFromStorageByUrl(cur[k]); }catch(e){} }); }
+      try{ if(window.mzSyncManifest) window.mzSyncManifest(); }catch(e){}
+      return icons;
+    }catch(e){ try{ console.warn('[mzicons]', e); }catch(_){} return null; }
+  };
+  /* المانيفست وأيقونة الآيفون بيقروا من هنا */
+  window.mzPlatformIconSet = function(){
+    try{
+      var i=HX().icons||null, av=AV();
+      if(i && i.src && av && i.src===av && i.i192 && i.i512) return i;
+    }catch(e){}
+    return null;
+  };
 })();
 </script>
 </body>
