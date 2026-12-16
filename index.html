@@ -40953,9 +40953,15 @@ document.addEventListener('keydown', function(e){
     return false;
   }
   function keepLanding(){
-    if(!rootLink() || teacherSession() || adminBusy()) return;
+    if(!rootLink()) return;
     try{
       var l=document.getElementById('mzpLand'); if(!l) return;
+      /* لوحة الإدارة أو ويزارد تجهيز المنصة مفتوح: الغطاء يبعد ويسيب مكانه */
+      if(adminBusy() || teacherSession()){
+        if(l.classList.contains('show')) l.classList.remove('show');
+        if(getComputedStyle(l).display!=='none') l.style.display='none';
+        return;
+      }
       if(!l.classList.contains('show')) l.classList.add('show');
       if(getComputedStyle(l).display==='none') l.style.display='flex';
       document.documentElement.classList.add('mz-signin-lock');
@@ -41002,6 +41008,7 @@ document.addEventListener('keydown', function(e){
   }
   boot();
   [100,400,900,1800,3000,6000].forEach(function(t){ setTimeout(boot,t); });
+  setInterval(keepLanding, 1200);                                   /* الفتح والقفل بيتظبطوا مع بعض */
   try{ _supabase.auth.onAuthStateChange(function(){ setTimeout(boot,200); }); }catch(e){}
 })();
 </script>
