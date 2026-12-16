@@ -40959,11 +40959,12 @@ document.addEventListener('keydown', function(e){
       /* لوحة الإدارة أو ويزارد تجهيز المنصة مفتوح: الغطاء يبعد ويسيب مكانه */
       if(adminBusy() || teacherSession()){
         if(l.classList.contains('show')) l.classList.remove('show');
-        if(getComputedStyle(l).display!=='none') l.style.display='none';
+        document.documentElement.classList.remove('mz-signin-lock');
+        l.style.setProperty('display','none','important');
         return;
       }
+      l.style.removeProperty('display');
       if(!l.classList.contains('show')) l.classList.add('show');
-      if(getComputedStyle(l).display==='none') l.style.display='flex';
       document.documentElement.classList.add('mz-signin-lock');
     }catch(e){}
   }
