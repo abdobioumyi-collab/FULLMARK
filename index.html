@@ -41097,7 +41097,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.2';
+  var BUILD='2026-12-17.3';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41419,6 +41419,8 @@ document.addEventListener('keydown', function(e){
 .mz-mono::after{content:attr(data-mz-letter);display:block;line-height:1;font-family:inherit;}
 .mz-mono img{display:none!important;}
 img.mz-no-photo{display:none!important;}
+/* boxes whose whole job was the photo: they go, and the name next to them carries it */
+.mz-hide-photo{display:none!important;}
 </style>
 <script id="mzNoSmallPhotoJs">
 (function(){
@@ -41444,8 +41446,10 @@ img.mz-no-photo{display:none!important;}
     var bi = el.style && el.style.backgroundImage || '';
     return isTeacher(bi);
   }
+  var NAMED = '.mzg-logo,.gate-photo,.hx-about-img';   /* her name sits right under these */
   function paint(el, size){
     if(!el || el.dataset.mzMono === '1') return;
+    if(el.matches && el.matches(NAMED)){ el.classList.add('mz-hide-photo'); el.dataset.mzMono = '1'; return; }
     if(el.parentElement && el.parentElement.closest('[data-mz-mono="1"]')) return;
     el.dataset.mzMono = '1';
     el.classList.add('mz-mono');
