@@ -16991,7 +16991,7 @@ function renderHomeExtras(){
   const main = `<div class="hx-about-img">${mainSrc ? `<img src="${hxE(mainSrc)}" alt="" loading="lazy">` : '<i class="fa-solid fa-graduation-cap"></i>'}</div>`;
   $('hxTop').innerHTML = `<div class="hx-card glass hx-about"><div class="hx-about-cover"></div>
     <div class="hx-ab-row${side.length > 2 ? ' many' : ''}">${side.slice(0, half).map(sp).join('')}${main}${side.slice(half).map(sp).join('')}</div>
-    <h3>${hxE(name)}</h3>${en ? `<div class="hx-en">${hxE(en)}</div>` : ''}<div class="hx-line"></div>
+    <h3>${hxE(name)}</h3>${(en && en.trim().toLowerCase() !== String(name).trim().toLowerCase()) ? `<div class="hx-en">${hxE(en)}</div>` : ''}<div class="hx-line"></div>
     ${bioHtml}</div>`;
 
   // --- feature tiles (centered rows; admin edit mode = 4-side resize / move / hide / add) ---
@@ -30230,10 +30230,9 @@ window.mzAvRoute = function(){
   try{ if(localStorage.getItem('mz_student_phone')) return 'student'; }catch(e){}
   return 'google';
 };
-function mzTopBarSync(){
-  var bar = document.getElementById('mzTopBar'); if(bar) bar.remove();
-  document.documentElement.classList.remove('mz-tbar');
-}
+/* مفيش نسخة تانية من mzTopBarSync: النسخة اللي فوق هي اللي بتبني البار
+   وبتشيله لما الجهاز ميكونش جهاز المدرس — وجود نسخة تانية هنا كانت بتمسح
+   البار كل ٣ ثواني، فكان بيختفي ويظهر بعد refresh. */
 (function(){
   document.addEventListener('click', function(e){
     var av = e.target && e.target.closest && e.target.closest('#mzAv');
@@ -40287,10 +40286,29 @@ img.mz-face{ object-fit: cover !important; }
     var open = false;
     for(var i=0;i<SCREENS.length;i++){
       var el = document.getElementById(SCREENS[i]);
-      if(el && el.classList.contains('show')){ open = true; break; }
+      if(!el || !el.classList.contains('show')) continue;
+      /* 'show' لوحده مش دليل إن الشاشة مفتوحة: بعض الطبقات بتفضل شايلة الكلاس
+         وهي مخفية، وده كان بيسيب البار والدوك مخفيين لحد ما الصفحة تتعمل refresh */
+      var cs = getComputedStyle(el);
+      if(cs.display === 'none' || cs.visibility === 'hidden') continue;
+      var r = el.getBoundingClientRect();
+      if(r.width < 2 || r.height < 2) continue;
+      open = true; break;
     }
     docEl.classList.toggle('mz-screen-open', open);
   }
+  /* أي طبقة بتتقفل بأي طريق (كلاس أو إزالة من الصفحة) لازم ترجّع الدوك في نفس اللحظة */
+  (function watchScreens(){
+    var pend = false;
+    function schedule(){
+      if(pend) return; pend = true;
+      var run = function(){ pend = false; try{ syncScreens(); }catch(_){} };
+      if(window.requestAnimationFrame) requestAnimationFrame(run); else setTimeout(run, 16);
+    }
+    try{ new MutationObserver(schedule).observe(document.body, { attributes:true, attributeFilter:['class'], childList:true, subtree:true }); }catch(_){}
+    document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('pageshow', schedule);
+  })();
 
   window.mzScreens = {
     reset: resetScreens,
@@ -41144,7 +41162,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.10';
+  var BUILD='2026-12-17.11';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41465,6 +41483,10 @@ document.addEventListener('keydown', function(e){
   color:#fff!important;font-weight:900!important;line-height:1;overflow:hidden;}
 .mz-mono::after{content:attr(data-mz-letter);display:block;line-height:1;font-family:inherit;}
 .mz-mono img{display:none!important;}
+.mz-fitphoto{background-size:contain!important;background-position:center!important;
+  background-repeat:no-repeat!important;background-color:#fff!important;overflow:hidden;}
+.mz-fitphoto img{display:none!important;}
+.mz-fitphoto::after{content:none!important;}
 img.mz-no-photo{display:none!important;}
 /* boxes whose whole job was the photo: they go, and the name next to them carries it */
 .mz-hide-photo{display:none!important;}
@@ -41479,7 +41501,10 @@ img.mz-no-photo{display:none!important;}
   window.__mzNoSmall = 1;            /* also switches off the two face-crop passes */
   function A(){ try{ return (typeof appSettings!=='undefined' && appSettings) || {}; }catch(e){ return {}; } }
   function letter(){
+    var ar = ''; try{ ar = String(A().teacher_name_ar || '').trim(); }catch(e){}
     var n = String(A().teacher_name || '').trim();
+    if(!ar){ var mm = n.match(/[\u0600-\u06FF][\u0600-\u06FF\s]*/); if(mm) ar = mm[0]; }
+    if(ar) return ar.charAt(0);
     n = n.replace(/^\s*(mrs?\.?|ms\.?|miss|dr\.?|eng\.?|prof\.?|أ\.?|د\.?|م\.?)\s+/i, '').trim() || n;
     var c = n.charAt(0) || 'م';
     return c.toUpperCase();
@@ -41500,15 +41525,23 @@ img.mz-no-photo{display:none!important;}
   var NAMED = '.mzg-logo,.gate-photo,.gate-photo-wrap,.hx-about-img';   /* her name sits right under these */
   function paint(el, size){
     if(!el || el.dataset.mzMono === '1') return;
-    if(el.matches && el.matches(NAMED)){ el.classList.add('mz-hide-photo'); el.dataset.mzMono = '1'; return; }
     if(el.parentElement && el.parentElement.closest('[data-mz-mono="1"]')) return;
+    if(el.matches && el.matches(NAMED)){ el.classList.add('mz-hide-photo'); el.dataset.mzMono = '1'; return; }
     el.dataset.mzMono = '1';
+    [].forEach.call(el.querySelectorAll('img'), function(im){ im.style.setProperty('display','none','important'); });
+    var av = A().avatar_url;
+    if(av){
+      /* صورة المدرس كاملة جوّه الدايرة، مفيش قص */
+      el.classList.add('mz-fitphoto');
+      el.style.setProperty('background-image', 'url("' + av + '")', 'important');
+      return;
+    }
+    /* مفيش صورة أصلاً: أول حرف من اسم المدرس */
     el.classList.add('mz-mono');
     el.setAttribute('data-mz-letter', letter());
-    var s = size || el.getBoundingClientRect().width || 40;
-    el.style.setProperty('font-size', Math.max(11, Math.round(s * 0.44)) + 'px', 'important');
+    var sz = size || el.getBoundingClientRect().width || 40;
+    el.style.setProperty('font-size', Math.max(11, Math.round(sz * 0.44)) + 'px', 'important');
     [].forEach.call(el.childNodes, function(n){ if(n.nodeType === 3) n.textContent = ''; });
-    [].forEach.call(el.querySelectorAll('img'), function(im){ im.style.setProperty('display','none','important'); });
     el.style.setProperty('background-image','linear-gradient(150deg,var(--primary,#C2577A),var(--primary-deep,#8e3856))','important');
   }
   function run(){
