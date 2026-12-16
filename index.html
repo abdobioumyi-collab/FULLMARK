@@ -41092,7 +41092,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-16.2';
+  var BUILD='2026-12-16.3';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41108,6 +41108,67 @@ document.addEventListener('keydown', function(e){
     if(document.body) show(); else document.addEventListener('DOMContentLoaded', show);
   }catch(e){}
 })();
+</script>
+<script>
+/* ===== تحديث تلقائي واحد بعد ما النسخة الجديدة تاخد السيطرة على الصفحة =====
+   بيحصل مرة واحدة في الجلسة، وبس لو مفيش امتحان ولا نافذة فيها شغل مفتوح،
+   والتاب ظاهر، وبعد تأخير بسيط — عشان مايقطعش حاجة نصها. */
+(function(){
+  if(!('serviceWorker' in navigator) || !navigator.serviceWorker) return;
+  var KEY='mz_sw_reloaded_v1';
+  function done(){ try{ return sessionStorage.getItem(KEY)==='1'; }catch(e){ return true; } }
+  function mark(){ try{ sessionStorage.setItem(KEY,'1'); }catch(e){} }
+
+  /* امتحان مفتوح؟ (التطبيق نفسه بيحسب الخروج من صفحة الامتحان مخالفة) */
+  function examOpen(){
+    try{
+      var ex=document.querySelectorAll('.exam-fullscreen');
+      for(var i=0;i<ex.length;i++){
+        var cs=getComputedStyle(ex[i]);
+        if(cs.display!=='none' && cs.visibility!=='hidden' && ex[i].offsetHeight>0) return true;
+      }
+      if(/^#?mz\/exam/.test(String(location.hash||''))) return true;
+    }catch(e){}
+    return false;
+  }
+  /* نافذة أو شيت أو فورم فيه شغل مفتوح؟ (الغطاء العام للرابط الأساسي مستثنى: مفيش فيه شغل يضيع) */
+  function overlayOpen(){
+    try{
+      var ids=['adminOverlay','gateOverlay','mzw','mzNudgeOv','mzd','paOv','mzaiPanel','gchatPanel','receiptLightbox','examOverlay','quizOverlay','mzOwnerBox'];
+      for(var i=0;i<ids.length;i++){
+        var el=document.getElementById(ids[i]);
+        if(!el) continue;
+        var cs=getComputedStyle(el);
+        if(cs.display!=='none' && cs.visibility!=='hidden' && el.offsetHeight>0) return true;
+      }
+      var mods=document.querySelectorAll('.modal.show,.sheet.show,.hn-ov,.exam-fullscreen,.lightbox.show');
+      for(var j=0;j<mods.length;j++){ if(mods[j].offsetHeight>0 && getComputedStyle(mods[j]).display!=='none') return true; }
+      var a=document.activeElement;
+      if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')) return true;
+    }catch(e){}
+    return false;
+  }
+  function safeNow(){
+    try{
+      if(done()) return false;
+      if(navigator.onLine===false) return false;
+      if(document.visibilityState!=='visible') return false;
+      if(examOpen() || overlayOpen()) return false;
+    }catch(e){ return false; }
+    return true;
+  }
+  var tries=0;
+  function later(){
+    tries++;
+    if(tries>40) return;                       /* حوالي دقيقتين وبعدها بنسيبها للفتحة الجاية */
+    if(safeNow()){ mark(); try{ location.reload(); }catch(e){} return; }
+    setTimeout(later, 3000);
+  }
+  try{
+    navigator.serviceWorker.addEventListener('controllerchange', function(){ setTimeout(later, 1500); });
+  }catch(e){}
+})();
+</script>
 </script>
 </body>
 </html>
