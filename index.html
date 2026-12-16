@@ -7608,8 +7608,14 @@ function applySettingsToUI(){
   document.getElementById('adminTitleName').innerText = appSettings.teacher_name || 'المدرس';
   document.getElementById('welcomeName').innerText = appSettings.teacher_name || 'المدرس';
   const enEl = document.getElementById('teacherNameEnDisplay');
-  enEl.innerText = sanitizeTeacherTitle(appSettings.teacher_name_en) || '';
-  enEl.style.display = enEl.innerText ? 'block' : 'none';
+  /* السطر الصغير تحت الاسم الكبير ميتكررش: لو نفس الاسم، مفيش سطر تاني */
+  (function(){
+    var enTxt = sanitizeTeacherTitle(appSettings.teacher_name_en) || '';
+    var mainTxt = String(appSettings.teacher_name || '').trim().toLowerCase();
+    if(enTxt && enTxt.trim().toLowerCase() === mainTxt) enTxt = '';
+    enEl.innerText = enTxt;
+    enEl.style.display = enTxt ? 'block' : 'none';
+  })();
 
   const shape = appSettings.photo_shape || 'squircle';
   const photo = document.getElementById('heroPhoto');
@@ -41162,7 +41168,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.11';
+  var BUILD='2026-12-17.12';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
