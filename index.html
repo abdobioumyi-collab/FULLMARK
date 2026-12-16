@@ -40922,5 +40922,88 @@ document.addEventListener('keydown', function(e){
   try{ closeNotifModal(); }catch(_e){}
 });
 </script>
+<script>
+/* ===== الرابط الأساسي (من غير اسم المدرس) للمدرسين بس =====
+   الطالب بيدخل من رابط مدرسه (?t=slug). الرابط الأساسي مالوش أي علاقة بالطالب:
+   مفيش شاشة طالب، مفيش بوابة دفع، مفيش منصة — سواء فيه جلسة جوجل أو لأ.
+   المدرس اللي بيدخل بجوجل بيتحوّل لمنصته زي ما هو. */
+(function(){
+  if(window.MZ_TENANT) return;                 /* روابط المنصات: كل حاجة زي ما هي */
+  if(window.__mzRootOnly) return;
+  window.__mzRootOnly = true;
+
+  /* 1) واجهة الطالب مش موجودة على الرابط الأساسي، حتى لو الجلسة شالت غطاء الدخول */
+  try{
+    var st=document.createElement('style'); st.id='mzRootOnlyCss';
+    st.textContent='html.mz-no-tenant #homeView,html.mz-no-tenant #stageView,html.mz-no-tenant #wordsSectionWrap,'
+      + 'html.mz-no-tenant #gateOverlay,html.mz-no-tenant #welcomeBackCard,html.mz-no-tenant #mzNudgeOv'
+      + '{display:none!important;visibility:hidden!important}';
+    document.head.appendChild(st);
+  }catch(e){}
+
+  function rootLink(){ return !window.MZ_TENANT; }
+  function teacherSession(){ try{ return !!(localStorage.getItem('mz_admin_token')||localStorage.getItem('mz_owner_token')); }catch(e){ return false; } }
+  function adminBusy(){
+    try{
+      if(typeof isAdminUnlocked!=='undefined' && isAdminUnlocked) return true;
+      if(document.getElementById('mzw')) return true;               /* ويزارد تجهيز منصة المدرس */
+      var ids=['adminOverlay','mzoBody'];
+      for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el && el.offsetHeight>0 && getComputedStyle(el).display!=='none') return true; }
+    }catch(e){}
+    return false;
+  }
+  function keepLanding(){
+    if(!rootLink() || teacherSession() || adminBusy()) return;
+    try{
+      var l=document.getElementById('mzpLand'); if(!l) return;
+      if(!l.classList.contains('show')) l.classList.add('show');
+      if(getComputedStyle(l).display==='none') l.style.display='flex';
+      document.documentElement.classList.add('mz-signin-lock');
+    }catch(e){}
+  }
+  window.mzRootKeepLanding = keepLanding;
+
+  function teacherOnly(){
+    keepLanding();
+    try{ showToast('الرابط ده للمدرسين. الطلاب بيدخلوا من رابط مدرسهم اللي فيه اسمه.'); }catch(e){}
+  }
+
+  /* 2) مفيش بوابة دفع ولا انتظار ولا طرد على الرابط الأساسي */
+  ['showGatePayment','showGatePending','showGateKicked'].forEach(function(fn){
+    var o=window[fn]; if(typeof o!=='function') return;
+    window[fn]=function(){ if(rootLink()){ teacherOnly(); return; } return o.apply(this,arguments); };
+  });
+
+  /* 3) فتح أي صف من الرابط الأساسي ممنوع */
+  var oStage=window.openStage;
+  if(typeof oStage==='function'){
+    window.openStage=function(){ if(rootLink()){ teacherOnly(); return; } return oStage.apply(this,arguments); };
+  }
+
+  /* 4) جيميل مدرس مسجّل → منصته. أي جيميل تاني = مدرس جديد → ويزارد التجهيز، مش بوابة طالب. */
+  var oFlow=window.mzTeacherFlow;
+  if(typeof oFlow==='function'){
+    window.mzTeacherFlow=async function(email){
+      if(!rootLink()) return oFlow.apply(this,arguments);
+      var row=null;
+      try{ var r=await _supabase.rpc('teacher_google_login'); row=(r&&Array.isArray(r.data))?r.data[0]:(r&&r.data); }catch(e){ row=null; }
+      if(row && (row.status==='ok' || row.status==='suspended')) return oFlow.apply(this,arguments);
+      try{ localStorage.removeItem('mz_oauth_pending'); }catch(e){}
+      try{ if(typeof window.mzWizStart==='function'){ window.mzWizStart(email||''); return; } }catch(e){}
+      return oFlow.apply(this,arguments);
+    };
+  }
+
+  /* 5) الغطاء بيرجع لو الجلسة خفّته — من غير ما نلمس لوحة الإدارة */
+  function boot(){
+    keepLanding();
+    var l=document.getElementById('mzpLand');
+    if(l && !l.__mzRootObs){ l.__mzRootObs=1; try{ new MutationObserver(keepLanding).observe(l,{attributes:true,attributeFilter:['class','style']}); }catch(e){} }
+  }
+  boot();
+  [100,400,900,1800,3000,6000].forEach(function(t){ setTimeout(boot,t); });
+  try{ _supabase.auth.onAuthStateChange(function(){ setTimeout(boot,200); }); }catch(e){}
+})();
+</script>
 </body>
 </html>
