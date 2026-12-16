@@ -41092,7 +41092,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-16.9';
+  var BUILD='2026-12-17.1';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41260,6 +41260,9 @@ document.addEventListener('keydown', function(e){
         var lk=cd.querySelector('.as-link'); if(lk) lk.style.cssText='margin:4px 0 2px;padding:8px 10px;background:#F8F5FA;border-radius:14px';
         var url=cd.querySelector('.as-url'); if(url) url.style.cssText='direction:ltr;text-align:right;font-weight:900;font-size:.95rem';
         var act=cd.querySelector('#mzStuAct'); if(act) act.style.cssText='display:flex;flex-direction:column;gap:8px;margin-top:6px';
+        var bp=cd.querySelector('#mzStuProg'); if(bp) bp.style.cssText='border:0;border-radius:14px;padding:13px;font:900 .95rem Cairo,sans-serif;color:#fff;background:linear-gradient(135deg,#7A4FC2,#C2577A);cursor:pointer;width:100%';
+        var bo=cd.querySelector('#mzStuOut'); if(bo) bo.style.cssText='border:0;border-radius:14px;padding:13px;font:900 .95rem Cairo,sans-serif;color:#8f342d;background:#FBEDEB;cursor:pointer;width:100%';
+        var bc=cd.querySelector('#mzStuClose'); if(bc) bc.style.cssText='border:0;border-radius:14px;padding:11px;font:800 .88rem Cairo,sans-serif;color:#5b4b59;background:#F2EEF2;cursor:pointer;width:100%';
       }
     }catch(e){}
     var p=document.getElementById('mzStuProg');
