@@ -25246,7 +25246,7 @@ function errText(e){
     bad_code: 'الكود لازم يكون 6 أرقام.',
     same_as_student: 'ده رقمك انت! اكتب رقم موبايل ولي الأمر.',
     locked: 'الرقم متأكّد ومقفول — كلّم المس لو عايز تغيّره.',
-    unauthorized: 'لازم تكون طالب مفعّل ومسجّل دخول من جهازك.',
+    unauthorized: 'الحساب ده متسجّل على جهاز تاني — ده مش الجهاز اللي اتسجّل عليه. تقدر تطلب نقل الحساب للجهاز ده، والطلب بيروح للمدرس وهي وافق عليه.',
     no_student: 'مفيش طالب بالرقم ده.',
     not_linked: 'مفيش ربط لولي أمر لسه.',
     forbidden: 'مفيش صلاحية لعرض بيانات الطالب ده.',
@@ -41092,7 +41092,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-16.4';
+  var BUILD='2026-12-16.5';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41182,6 +41182,117 @@ document.addEventListener('keydown', function(e){
       var r2 = await window.mzRestoreStudentFromGoogle();
       if(r2==='active' || r2==='pending' || r2==='kicked') return;
       return of.apply(this, arguments);                                                                      /* طالب جديد: الفورم زي ما هو */
+    };
+  }
+})();
+</script>
+<script>
+/* ===== بطاقة الطالب: اسمه + الجيميل اللي داخل بيه + رقمه + تقدّمي + خروج =====
+   بتظهر للطالب بس (مش للأدمن ولا للمدرس)، وبترجع نفس المسارات الموجودة:
+   openMyProgress للتقدم، وmzStuLogoutAsk للخروج. مفيش أي حاجة جديدة تتفتح للطالب. */
+(function(){
+  var slug = window.MZ_TENANT; if(!slug) return;
+  if(window.__mzStudentSheet) return;
+  window.__mzStudentSheet = true;
+
+  function adminHere(){
+    try{ if(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked) return true; }catch(e){}
+    try{ if(localStorage.getItem('mz_admin_token')) return true; }catch(e){}
+    try{ if(window.mzoTok && window.mzoTok()) return true; }catch(e){}
+    return false;
+  }
+  function studentHere(){
+    try{ if(adminHere()) return false; }catch(e){}
+    try{ if(typeof myStudent !== 'undefined' && myStudent) return true; }catch(e){}
+    try{ return !!localStorage.getItem('mz_student_phone'); }catch(e){ return false; }
+  }
+  function stu(){ try{ return myStudent || {}; }catch(e){ return {}; } }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+  async function sessionEmail(){
+    try{ if(window.MZ_SB_USER && window.MZ_SB_USER.email) return window.MZ_SB_USER.email; }catch(e){}
+    try{
+      var s = await _supabase.auth.getSession();
+      var u = s && s.data && s.data.session && s.data.session.user;
+      if(u && u.email) return u.email;
+    }catch(e){}
+    return '';
+  }
+
+  window.mzStudentSheet = async function(){
+    try{ closeQuickMenu(); }catch(e){}
+    var old=document.getElementById('mzStuSheet'); if(old) old.remove();
+    var m = stu(), email = await sessionEmail();
+    var o=document.createElement('div'); o.id='mzStuSheet'; o.dir='rtl';
+    o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','حسابي');
+    o.style.cssText='position:fixed;inset:0;z-index:99995;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,20,28,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);font-family:Cairo,sans-serif;';
+    function close(){ o.remove(); document.removeEventListener('keydown', esc2); }
+    function esc2(e){ if(e.key==='Escape') close(); }
+    o.onclick=function(e){ if(e.target===o) close(); };
+    document.addEventListener('keydown', esc2);
+    o.innerHTML='<div class="as-card"><div class="as-grip"></div>'
+      +'<div class="as-head"><div class="as-av"><i class="fa-solid fa-user-graduate"></i></div>'
+      +'<div style="min-width:0"><div class="as-n">'+esc(m.name||'طالب')+'</div>'
+      +'<div class="as-m" style="direction:ltr;text-align:right">'+esc(email||'مش داخل بحساب جوجل')+'</div>'
+      +'<span class="as-role"><i class="fa-solid fa-circle-check"></i>طالب</span></div></div>'
+      +'<div class="as-link"><small>رقم الموبايل المسجّل</small><div class="as-url"><span dir="ltr">'+esc(m.phone||'—')+'</span></div></div>'
+      +'<div id="mzStuAct">'
+      +'<button type="button" class="as-g" id="mzStuProg"><i class="fa-solid fa-chart-line"></i>تقدّمي</button>'
+      +'<button type="button" class="as-out" id="mzStuOut"><i class="fa-solid fa-right-from-bracket"></i>تسجيل الخروج</button>'
+      +'<button type="button" class="as-close" id="mzStuClose">إغلاق</button></div></div>';
+    document.body.appendChild(o);
+    var p=document.getElementById('mzStuProg');
+    if(p) p.onclick=function(){ try{ close(); }catch(e){} try{ if(typeof openMyProgress==='function') openMyProgress(); }catch(e){} };
+    var out=document.getElementById('mzStuOut');
+    if(out) out.onclick=function(){ try{ close(); }catch(e){} try{ if(typeof mzStuLogoutAsk==='function') mzStuLogoutAsk(); }catch(e){} };
+    var cl=document.getElementById('mzStuClose');
+    if(cl) cl.onclick=close;
+  };
+
+  /* أي ضغطة على بطاقة الحساب وهو طالب: البطاقة دي، مش بطاقة المدرس */
+  var oOpen=window.mzAcctOpen;
+  window.mzAcctOpen=function(){
+    if(studentHere()){ window.mzStudentSheet(); return; }
+    if(typeof oOpen==='function') return oOpen.apply(this,arguments);
+  };
+})();
+
+/* ===== رسالة رفض ربط ولي الأمر: نوضّح السبب ونعرض طلب نقل الحساب =====
+   القاعدة نفسها ما اتلمستش: الطلب بيروح للمدرس وهو اللي بيوافق. */
+(function(){
+  var slug = window.MZ_TENANT; if(!slug) return;
+  function phoneOf(){ try{ return (myStudent && myStudent.phone) || localStorage.getItem('mz_student_phone') || ''; }catch(e){ return ''; } }
+  function addBtn(){
+    try{
+      var card=document.getElementById('paStuCard'); if(!card) return;
+      if(card.querySelector('#mzPaTransfer')) return;
+      if(!/جهاز تاني/.test(card.innerText||'')) return;
+      var b=document.createElement('button'); b.type='button'; b.id='mzPaTransfer';
+      b.className='pa-btn'; b.style.marginTop='10px';
+      b.innerHTML='<i class="fa-solid fa-right-left"></i> اطلب نقل الحساب للجهاز ده';
+      b.onclick=async function(){
+        var ph=phoneOf(); if(!ph) return;
+        b.disabled=true; b.textContent='بنبعت الطلب…';
+        var dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('dev-'+Date.now()+'-'+Math.random().toString(36).slice(2,12));
+        try{
+          var r=await SS.requestTransfer(ph, dev, (myStudent&&myStudent.name)||null);
+          if(r && r.error) throw r.error;
+          localStorage.setItem('mz_pending_device_token', dev);
+          try{ var ov=document.getElementById('paStuOv'); if(ov) ov.remove(); }catch(e){}
+          try{ if(typeof showGateTransferPending==='function') showGateTransferPending(); }catch(e){}
+        }catch(e){
+          b.disabled=false; b.textContent='تعذّر إرسال الطلب — جرّب تاني';
+        }
+      };
+      card.appendChild(b);
+    }catch(e){}
+  }
+  var op=window.mzParent && window.mzParent.studentModal;
+  if(typeof op==='function'){
+    window.mzParent.studentModal=function(){
+      var r=op.apply(this,arguments);
+      setTimeout(addBtn,1200); setTimeout(addBtn,2600);
+      return r;
     };
   }
 })();
