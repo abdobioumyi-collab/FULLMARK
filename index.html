@@ -41092,7 +41092,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-16.7';
+  var BUILD='2026-12-16.6';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41241,6 +41241,10 @@ document.addEventListener('keydown', function(e){
       +'<button type="button" class="as-out" id="mzStuOut"><i class="fa-solid fa-right-from-bracket"></i>تسجيل الخروج</button>'
       +'<button type="button" class="as-close" id="mzStuClose">إغلاق</button></div></div>';
     document.body.appendChild(o);
+    try{
+      var cd=o.querySelector('.as-card');
+      if(cd) cd.style.cssText='background:#fff;color:#2C2230;border-radius:26px 26px 0 0;padding:18px 18px 22px;width:100%;max-width:470px;box-shadow:0 -18px 50px rgba(0,0,0,.28);max-height:88vh;overflow:auto';
+    }catch(e){}
     var p=document.getElementById('mzStuProg');
     if(p) p.onclick=function(){ try{ close(); }catch(e){} try{ if(typeof openMyProgress==='function') openMyProgress(); }catch(e){} };
     var out=document.getElementById('mzStuOut');
