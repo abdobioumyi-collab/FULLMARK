@@ -41097,7 +41097,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.4';
+  var BUILD='2026-12-17.5';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41450,7 +41450,7 @@ img.mz-no-photo{display:none!important;}
     var bi = el.style && el.style.backgroundImage || '';
     return isTeacher(bi);
   }
-  var NAMED = '.mzg-logo,.gate-photo,.hx-about-img';   /* her name sits right under these */
+  var NAMED = '.mzg-logo,.gate-photo,.gate-photo-wrap,.hx-about-img';   /* her name sits right under these */
   function paint(el, size){
     if(!el || el.dataset.mzMono === '1') return;
     if(el.matches && el.matches(NAMED)){ el.classList.add('mz-hide-photo'); el.dataset.mzMono = '1'; return; }
