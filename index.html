@@ -41092,7 +41092,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-16.5';
+  var BUILD='2026-12-16.6';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41295,6 +41295,23 @@ document.addEventListener('keydown', function(e){
       return r;
     };
   }
+})();
+
+/* الضغط على صورة الحساب وهو طالب: بطاقة الطالب دايمًا (مش تقدّمي ولا بطاقة المدرس) */
+(function(){
+  if(!window.MZ_TENANT) return;
+  if(window.__mzStuAvHook) return; window.__mzStuAvHook = true;
+  document.addEventListener('click', function(e){
+    try{
+      var av = e.target && e.target.closest && e.target.closest('#mzAv'); if(!av) return;
+      if(typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked) return;
+      if(localStorage.getItem('mz_admin_token')) return;
+      if(!((typeof myStudent !== 'undefined' && myStudent) || localStorage.getItem('mz_student_phone'))) return;
+      e.preventDefault(); e.stopPropagation();
+      try{ e.stopImmediatePropagation(); }catch(x){}
+      window.mzStudentSheet();
+    }catch(x){}
+  }, true);
 })();
 </script>
 <script>
