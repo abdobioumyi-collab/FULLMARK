@@ -41097,7 +41097,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.3';
+  var BUILD='2026-12-17.4';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41421,6 +41421,10 @@ document.addEventListener('keydown', function(e){
 img.mz-no-photo{display:none!important;}
 /* boxes whose whole job was the photo: they go, and the name next to them carries it */
 .mz-hide-photo{display:none!important;}
+/* the about card was built around that photo: with it gone the empty row and the
+   negative margin it used would leave a bare band and a clipped name */
+.hx-ab-row.mz-ab-empty{display:none!important;}
+#hxTop .hx-card.hx-about .hx-about-cover{height:96px!important;}
 </style>
 <script id="mzNoSmallPhotoJs">
 (function(){
@@ -41473,6 +41477,13 @@ img.mz-no-photo{display:none!important;}
       [].forEach.call(el.querySelectorAll('img'), function(im){ if(isTeacher(im.currentSrc || im.src)) hit = true; });
       if(!hit && bgHas(el)) hit = true;
       if(hit) paint(el);
+    });
+    /* the about card: if nothing visible is left in its photo row, drop the row */
+    [].forEach.call(document.querySelectorAll('#hxTop .hx-ab-row'), function(row){
+      var vis = [].filter.call(row.children, function(c){
+        return c.offsetParent !== null && !c.classList.contains('mz-hide-photo');
+      });
+      row.classList.toggle('mz-ab-empty', vis.length === 0);
     });
     /* exam start screen: her photo with its own icon fallback */
     var ex = document.getElementById('examStartPhoto');
