@@ -41089,5 +41089,25 @@ document.addEventListener('keydown', function(e){
   setTimeout(blockGateForAdmin, 1500);
 })();
 </script>
+<script>
+/* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
+(function(){
+  var BUILD='2026-12-16.2';
+  try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
+  try{
+    if(!/[?&]build=1/.test(String(location.search||''))) return;
+    function show(){
+      try{
+        if(document.getElementById('mzBuildStamp') || !document.body) return;
+        var d=document.createElement('div'); d.id='mzBuildStamp';
+        d.setAttribute('style','position:fixed;bottom:6px;left:6px;z-index:2147483002;font:700 11px/1.4 Cairo,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:8px;direction:ltr');
+        d.textContent='build '+BUILD;
+        document.body.appendChild(d);
+      }catch(e){}
+    }
+    if(document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
