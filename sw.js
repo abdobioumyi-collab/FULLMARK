@@ -1,6 +1,6 @@
 // Service Worker — تثبيت كتطبيق + Web Push تفاعلي + تخزين ذكي يخلّي الفتح أسرع.
 // كل إشعار بيتوجّه للمكان المناسب جوه البرنامج لما حد يدوس عليه (حسب نوعه).
-const CACHE_NAME = 'mz-platform-v47';
+const CACHE_NAME = 'mz-platform-v48';
 const META = 'mz-meta';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
@@ -47,8 +47,10 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE_NAME);
       const key = u.origin + u.pathname;                  // ?resume=1 و?go= ما يغيّروش المفتاح
       const net = fetch(req).then((r) => { if (r && r.ok) putSafe(cache, key, r); return r; });
+      /* الصفحة من النت دايمًا. الكاش بديل بس لو النت فشل فعلاً — مش لو كان بطيء،
+         عشان أي تحديث يوصل من أول فتحة ومحدش يفضل على نسخة قديمة محفوظة. */
       try {
-        return await Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 3000))]);
+        return await net;
       } catch (_) {
         const hit = (await cache.match(key)) || (await cache.match(u.origin + '/'));
         if (hit) { event.waitUntil(net.catch(() => {})); return hit; }

@@ -41013,5 +41013,81 @@ document.addEventListener('keydown', function(e){
   try{ _supabase.auth.onAuthStateChange(function(){ setTimeout(boot,200); }); }catch(e){}
 })();
 </script>
+<script>
+/* ===== رابط المنصة (اللي فيه اسم المدرس) =====
+   الطالب بيدخل منه عادي زي ما هو. لكن صاحب المنصة (المالك) أو مدرس المنصة نفسها
+   مايدخلش طالب ولا يشوف بوابة دفع: بيتفتح على إدارة منصته على طول.
+   أي حساب تاني (طالب حقيقي) بيفضل على نفس بوابة الاشتراك القديمة بالحرف. */
+(function(){
+  var slug = window.MZ_TENANT; if(!slug) return;                    /* الرابط الأساسي ليه حارسه هو */
+  if(window.__mzTenantGuard) return;
+  window.__mzTenantGuard = true;
+  function same(a){ return String(a||'').toLowerCase() === String(slug).toLowerCase(); }
+
+  /* هل الجهاز ده عليه جلسة إدارة للمنصة دي؟ */
+  function adminOfThisPlatform(){
+    try{
+      var tk=localStorage.getItem('mz_admin_token'), ad=localStorage.getItem('mz_admin_tenant');
+      return !!(tk && same(ad));
+    }catch(e){ return false; }
+  }
+  window.mzTenantAdminDevice = adminOfThisPlatform;
+
+  /* فتح المنصة دي كإدارة بحساب المالك (نفس اللي بيتعمل من لوحة المالك) */
+  async function ownerOpenHere(){
+    try{
+      var c = await _supabase.rpc('owner_check');
+      if(!(c && !c.error && c.data === true)) return false;
+      var og = await _supabase.rpc('owner_login_google');
+      if(!(og && !og.error && typeof og.data === 'string' && og.data)) return false;
+      try{ window.mzOwnerTokSet(og.data); }catch(e){ return false; }
+      var list = await mzoRpc('owner_list_teachers');
+      var rows = Array.isArray(list) ? list : ((list && list.teachers) || []);
+      var row = null;
+      for(var i=0;i<rows.length;i++){ if(same(rows[i] && rows[i].slug)){ row = rows[i]; break; } }
+      if(!row || !row.id) return false;
+      await mzoOpenTeacher(row.id);                                 /* بيحط توكن الإدارة ويفتح المنصة */
+      return true;
+    }catch(e){ return false; }
+  }
+  window.mzTenantOwnerOpen = ownerOpenHere;
+
+  /* التوجيه: مدرس المنصة نفسها → زي ما هو. مالك → إدارة. أي حد تاني → بوابة الطالب زي ما هي. */
+  var oFlow = window.mzTeacherFlow;
+  if(typeof oFlow === 'function'){
+    window.mzTeacherFlow = async function(email){
+      var row = null;
+      try{
+        var r = await _supabase.rpc('teacher_google_login');
+        row = (r && Array.isArray(r.data)) ? r.data[0] : (r && r.data);
+      }catch(e){ row = null; }
+      /* مدرس المنصة دي بالذات: المسار القديم (يدخل منصته / رسالة الإيقاف) */
+      if(row && (row.status === 'ok' || row.status === 'suspended') && same(row.slug)) return oFlow.apply(this, arguments);
+      /* مش مدرسها: لو الحساب مالك المنصة → إدارة، مش طالب */
+      if(await ownerOpenHere()) return;
+      /* طالب حقيقي: نفس بوابة الاشتراك بالحرف */
+      return oFlow.apply(this, arguments);
+    };
+  }
+
+  /* جهاز عليه جلسة إدارة للمنصة دي: ممنوع تظهر له بوابة دفع */
+  function blockGateForAdmin(){
+    if(!adminOfThisPlatform()) return;
+    try{ if(typeof closeGate==='function') closeGate(); }catch(e){}
+    try{ var g=document.getElementById('gateOverlay'); if(g){ g.classList.remove('show'); g.style.display='none'; } }catch(e){}
+  }
+  ['showGatePayment','showGatePending','showGateKicked'].forEach(function(fn){
+    var o = window[fn]; if(typeof o !== 'function') return;
+    window[fn] = function(){
+      if(adminOfThisPlatform()){
+        try{ showToast('انت مسجل دخول كمدرس على المنصة دي — افتح رابطك الرئيسي للوحة الإدارة.'); }catch(e){}
+        return;
+      }
+      return o.apply(this, arguments);
+    };
+  });
+  setTimeout(blockGateForAdmin, 1500);
+})();
+</script>
 </body>
 </html>
