@@ -41144,7 +41144,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.9';
+  var BUILD='2026-12-17.10';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41573,12 +41573,23 @@ img.mz-no-photo{display:none!important;}
     return new Promise(function(res,rej){ var i=new Image(); i.crossOrigin='anonymous';
       i.onload=function(){ res(i); }; i.onerror=function(){ rej(new Error('load')); }; i.src=url; });
   }
-  /* المربّع اللي المدرس حدده بالدايرة هو مصدر الأيقونة: نفس القص بالظبط */
+  /* الأيقونة = الصورة كلها جوّه المربّع (contain) بهوامش متساوية على خلفية بيضا.
+     لو المدرس حدد دايرة بنفسه، القص اللي جوه الدايرة هو اللي بيتاخد. */
   function square(im, box, size, inset){
     var cv=document.createElement('canvas'); cv.width=cv.height=size;
     var c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,size,size);
-    var pad=Math.round(size*(inset||0)), out=size-pad*2;
-    c.drawImage(im, box.x, box.y, box.s, box.s, pad, pad, out, out);
+    var pad=Math.round(size*(inset||0));
+    if(box && box.s > 0){
+      var out=size-pad*2;
+      c.drawImage(im, box.x, box.y, box.s, box.s, pad, pad, out, out);
+    }else{
+      /* الصورة كاملة، مفيش أي جزء مقصوص، وهوامش متساوية */
+      var inner=size-pad*2;
+      var nw=im.naturalWidth||im.width, nh=im.naturalHeight||im.height;
+      var k=Math.min(inner/nw, inner/nh);
+      var dw=Math.round(nw*k), dh=Math.round(nh*k);
+      c.drawImage(im, Math.round((size-dw)/2), Math.round((size-dh)/2), dw, dh);
+    }
     return new Promise(function(res){ try{ cv.toBlob(function(b){ res(b); }, 'image/png'); }catch(e){ res(null); } });
   }
   async function upload(blob, tag){
@@ -41587,22 +41598,19 @@ img.mz-no-photo{display:none!important;}
     if(r && r.error) throw r.error;
     return _supabase.storage.from(IMAGES_BUCKET).getPublicUrl(p).data.publicUrl;
   }
-  function defaultBox(im){
-    /* الافتراضي: أعلى مربّع من الصورة الرأسية، متمركز أفقيًا (راس وكتف كامل) */
-    var nw=im.naturalWidth||im.width, nh=im.naturalHeight||im.height, S=Math.min(nw,nh);
-    return { x:Math.round((nw-S)/2), y:(nh>S)?0:Math.round((nh-S)/2), s:S };
-  }
+  /* الافتراضي بقى "الصورة كاملة": مفيش مربّع، والرسم نفسه بيعمل contain */
   window.mzIconsFromBox = async function(url, box){
     try{
       url = url || AV();
       if(!url) return null;
       var im = await load(url);
-      if(!box || !(box.s > 0)) box = defaultBox(im);
-      var b192=await square(im,box,192,0), b512=await square(im,box,512,0), bmask=await square(im,box,512,0.1);
+      if(box && !(box.s > 0)) box = null;              /* مفيش دايرة محددة = الصورة كاملة */
+      var b192=await square(im,box,192,0.04), b512=await square(im,box,512,0.04), bmask=await square(im,box,512,0.10);
       if(!b192 || !b512 || !bmask) return null;
       var i192=await upload(b192,'icon-192'), i512=await upload(b512,'icon-512'), imask=await upload(bmask,'icon-maskable-512');
       var cur=HX().icons||null;
-      var icons={ src:url, box:{x:Math.round(box.x), y:Math.round(box.y), s:Math.round(box.s)},
+      var icons={ src:url, fit: box?'circle':'contain',
+                  box: box?{x:Math.round(box.x), y:Math.round(box.y), s:Math.round(box.s)}:null,
                   i192:i192, i512:i512, imask:imask, at:new Date().toISOString() };
       var hx=Object.assign({},HX(),{icons:icons});
       await adminUpsertRow('app_settings',{ id:1, home_extras:hx });
