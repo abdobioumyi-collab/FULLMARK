@@ -33793,6 +33793,7 @@ function analyse(u){return new Promise(function(res){
   im.onload=async function(){ try{ var f=await detect(im); var nc=(window.mzFaceCrop?window.mzFaceCrop(im,1.55,192):null); res(nc?{crop:nc}:(f?{crop:crop(im,f)}:false)); }catch(e){ res(false); } };
   im.onerror=function(){res(false);}; im.src=u; });}
 function apply(){
+  if(window.__mzNoSmall) return; /* photo is no longer shown in small boxes */
   var u=url(); if(!u) return;
   var P=C[u];
   if(P===undefined){ if(!busy[u]){ busy[u]=1; analyse(u).then(function(r){ C[u]=r; apply(); }); } return; }
@@ -33883,6 +33884,7 @@ window.mzFaceCrop=function(im,k,out){
   function srcNow(){ var im=document.querySelector('#heroPhoto img'); var s=im&&(im.currentSrc||im.src); if(s) return s; return (window.MZ_TENANT && A().avatar_url) || ''; }
   function dock(){
     var el=document.getElementById('mzAvIm'); if(!el) return;
+    if(window.__mzNoSmall) return;
     var a=A(), f=HX().dock_face, u=srcNow(); if(!u) return;
     var useSaved=!!(f&&(f.fs||f.s)&&a.avatar_url&&f.src===a.avatar_url); /* الإطار اللي المدرس حدده، وإلا ضبط تلقائي */
     var key=(useSaved?a.avatar_url:u)+'|'+(useSaved?[f.x,f.y,f.s,f.fx,f.fy,f.fs].join(','):'');
@@ -40465,6 +40467,7 @@ img.mz-face{ object-fit: cover !important; }
   function dockFace(){
     var el = document.getElementById('mzAvIm');
     if(!el) return;
+    if(window.__mzNoSmall) return;
     var cs = getComputedStyle(el);
     var bi = cs.backgroundImage || '';
     var murl = bi.match(/url\(["']?(.*?)["']?\)/);
@@ -40496,6 +40499,7 @@ img.mz-face{ object-fit: cover !important; }
      the gate card, the teacher sheet) and they all inherit its fixed
      background-size / position, which crops the head off. */
   function bgFaceScan(){
+    if(window.__mzNoSmall) return;
     var nodes;
     try{ nodes = document.querySelectorAll('[style*="background-image"]'); }catch(_){ return; }
     for(var i=0;i<nodes.length;i++){
@@ -40526,6 +40530,7 @@ img.mz-face{ object-fit: cover !important; }
   }
 
   function faceScan(){
+    if(window.__mzNoSmall) return;
     document.querySelectorAll(faceSel()).forEach(function(img){
       if(img.id === 'heroPhoto' || (img.parentElement && img.parentElement.id === 'heroPhoto')) return;
       var src = img.getAttribute('src');
@@ -41092,7 +41097,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.1';
+  var BUILD='2026-12-17.2';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41398,6 +41403,97 @@ document.addEventListener('keydown', function(e){
   }catch(e){}
 })();
 </script>
+</script>
+<!-- ============================================================================
+     صورة المدرس: تظهر بس في المكان اللي بتظهر فيه كاملة (الهيرو).
+     صورتها صورة كاملة الطول، وأي مربع صغير بيقصّها لشريحة قماش أبيض، فالقاعدة
+     من صاحب المنصة: الصورة السيئة أسوأ من مفيش صورة. كل مربع صغير بيفضل بشكله
+     وبس يعرض أول حرف من اسمها، والصورة نفسها بتفضل في الهيرو بس (contain).
+     مفيش أي صورة بتتمسح من التخزين — العرض هو اللي بيتغيّر.
+     ============================================================================ -->
+<style id="mzNoSmallPhotoCss">
+.mz-mono{display:flex!important;align-items:center;justify-content:center;
+  background-image:linear-gradient(150deg,var(--primary,#C2577A),var(--primary-deep,#8e3856))!important;
+  background-size:cover!important;background-position:50% 50%!important;background-repeat:no-repeat!important;
+  color:#fff!important;font-weight:900!important;line-height:1;overflow:hidden;}
+.mz-mono::after{content:attr(data-mz-letter);display:block;line-height:1;font-family:inherit;}
+.mz-mono img{display:none!important;}
+img.mz-no-photo{display:none!important;}
+</style>
+<script id="mzNoSmallPhotoJs">
+(function(){
+  if(window.__mzNoSmall) return;
+  window.__mzNoSmall = 1;            /* also switches off the two face-crop passes */
+  function A(){ try{ return (typeof appSettings!=='undefined' && appSettings) || {}; }catch(e){ return {}; } }
+  function letter(){
+    var n = String(A().teacher_name || '').trim();
+    n = n.replace(/^\s*(mrs?\.?|ms\.?|miss|dr\.?|eng\.?|prof\.?|أ\.?|د\.?|م\.?)\s+/i, '').trim() || n;
+    var c = n.charAt(0) || 'م';
+    return c.toUpperCase();
+  }
+  function isTeacher(u){
+    var av = A().avatar_url; if(!av || !u) return false;
+    return String(u).indexOf(av.split('?')[0]) > -1;
+  }
+  /* boxes that only ever hold her photo */
+  var ALWAYS = '.mzg-logo,.gate-photo,.hx-about-img,#mzAvIm,#mzdLogo,.mzo-photo';
+  /* boxes that may hold someone else's photo: only touched when it is hers */
+  var MAYBE  = '#mzTbImg,#qmAcctImg,.as-avw,.as-av,.gchat-avatar,.mzo-av';
+  var SKIP = '#hxBioPrev,#lookPhotoPrev,#mzFacePv';
+  function bgHas(el){
+    var bi = el.style && el.style.backgroundImage || '';
+    return isTeacher(bi);
+  }
+  function paint(el, size){
+    if(!el || el.dataset.mzMono === '1') return;
+    if(el.parentElement && el.parentElement.closest('[data-mz-mono="1"]')) return;
+    el.dataset.mzMono = '1';
+    el.classList.add('mz-mono');
+    el.setAttribute('data-mz-letter', letter());
+    var s = size || el.getBoundingClientRect().width || 40;
+    el.style.setProperty('font-size', Math.max(11, Math.round(s * 0.44)) + 'px', 'important');
+    [].forEach.call(el.childNodes, function(n){ if(n.nodeType === 3) n.textContent = ''; });
+    [].forEach.call(el.querySelectorAll('img'), function(im){ im.style.setProperty('display','none','important'); });
+    el.style.setProperty('background-image','linear-gradient(150deg,var(--primary,#C2577A),var(--primary-deep,#8e3856))','important');
+  }
+  function run(){
+    var a = A(), av = a.avatar_url;
+    if(!av) return;                       /* no photo on this platform: keep the app's own fallback */
+    [].forEach.call(document.querySelectorAll(ALWAYS), function(el){
+      if(el.closest(SKIP)) return;
+      paint(el);
+    });
+    [].forEach.call(document.querySelectorAll(MAYBE), function(el){
+      if(el.closest(SKIP)) return;
+      var hit = false;
+      [].forEach.call(el.querySelectorAll('img'), function(im){ if(isTeacher(im.currentSrc || im.src)) hit = true; });
+      if(!hit && bgHas(el)) hit = true;
+      if(hit) paint(el);
+    });
+    /* exam start screen: her photo with its own icon fallback */
+    var ex = document.getElementById('examStartPhoto');
+    if(ex){ ex.style.setProperty('display','none','important');
+      var fb = document.getElementById('examStartPhotoFallback'); if(fb) fb.style.setProperty('display','flex','important'); }
+    /* anything else still holding her photo in a small box */
+    [].forEach.call(document.querySelectorAll('img'), function(im){
+      if(!isTeacher(im.currentSrc || im.src)) return;
+      if(im.closest(SKIP) || im.closest('.hero-photo')) return;
+      var r = im.getBoundingClientRect();
+      if(r.width >= 200) return;          /* large and complete: leave it */
+      im.classList.add('mz-no-photo');
+      var p = im.parentElement;
+      if(p && !p.closest(SKIP) && !p.closest('.hero-photo')){
+        var pr = p.getBoundingClientRect();
+        if(pr.width > 8 && pr.width <= 200 && Math.abs(pr.width - pr.height) < 14) paint(p, pr.width);
+      }
+    });
+  }
+  var t = null;
+  function later(){ clearTimeout(t); t = setTimeout(run, 140); }
+  window.addEventListener('load', function(){ run(); setTimeout(run, 900); setTimeout(run, 2600); });
+  try{ new MutationObserver(later).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
+  setInterval(run, 3000);
+})();
 </script>
 </body>
 </html>
