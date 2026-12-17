@@ -1,0 +1,178 @@
+/* ============================================================================
+   Telegram login (OIDC) — the second student door, for a student with no Gmail.
+   ----------------------------------------------------------------------------
+   Flow: /api/tg?start=1&slug=..&back=..  -> oauth.telegram.org/auth (PKCE)
+         /api/tg?code=..&state=..        -> token exchange -> id_token check
+                                         -> Supabase user (email tg-<sub>@telegram.local)
+                                         -> session tokens back to the app
+   The app then runs the same student door as Google, so a Telegram account and
+   a Google account are the same kind of key.
+
+   Needed in Vercel env before this works (all four, or it answers 503):
+     TG_CLIENT_ID       - from @BotFather -> your bot -> Login Widget (Client ID)
+     TG_CLIENT_SECRET   - same screen (Client Secret)
+     SUPABASE_URL       - https://zjiwomeupvvsvoodubyq.supabase.co
+     SUPABASE_SERVICE_KEY - the service role key (server only, never in the page)
+   Also: the bot's Allowed URLs in @BotFather must list
+     https://academyi.vercel.app
+     https://academyi.vercel.app/api/tg
+   ========================================================================== */
+const crypto = require('crypto');
+
+const AUTH = 'https://oauth.telegram.org/auth';
+const TOKEN = 'https://oauth.telegram.org/token';
+const JWKS = 'https://oauth.telegram.org/.well-known/jwks.json';
+const ISSUER = 'https://oauth.telegram.org';
+
+function env() {
+  return {
+    id: process.env.TG_CLIENT_ID || '',
+    secret: process.env.TG_CLIENT_SECRET || '',
+    sb: process.env.SUPABASE_URL || '',
+    key: process.env.SUPABASE_SERVICE_KEY || ''
+  };
+}
+function b64url(buf) {
+  return Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function cookies(req) {
+  const out = {};
+  String(req.headers.cookie || '').split(';').forEach(p => {
+    const i = p.indexOf('=');
+    if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim());
+  });
+  return out;
+}
+function setCookie(res, name, value, maxAge) {
+  res.setHeader('Set-Cookie', `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`);
+}
+function back(res, url, hash) {
+  res.statusCode = 302;
+  res.setHeader('Location', url + (hash || ''));
+  res.end();
+}
+
+async function jwks() {
+  const r = await fetch(JWKS);
+  if (!r.ok) throw new Error('jwks');
+  return r.json();
+}
+async function verifyIdToken(idToken, clientId) {
+  const [h, p, s] = String(idToken || '').split('.');
+  if (!h || !p || !s) throw new Error('bad_token');
+  const header = JSON.parse(Buffer.from(h, 'base64url').toString('utf8'));
+  const payload = JSON.parse(Buffer.from(p, 'base64url').toString('utf8'));
+  const set = await jwks();
+  const jwk = (set.keys || []).find(k => k.kid === header.kid) || (set.keys || [])[0];
+  if (!jwk) throw new Error('no_key');
+  const pub = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+  const ok = crypto.verify('RSA-SHA256', Buffer.from(h + '.' + p), pub, Buffer.from(s, 'base64url'));
+  if (!ok) throw new Error('bad_signature');
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.iss !== ISSUER) throw new Error('bad_issuer');
+  if (String(payload.aud) !== String(clientId)) throw new Error('bad_audience');
+  if (!payload.exp || payload.exp < now - 60) throw new Error('expired');
+  return payload;
+}
+
+async function sbAdmin(path, body, cfg, method) {
+  const r = await fetch(cfg.sb.replace(/\/$/, '') + path, {
+    method: method || 'POST',
+    headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const text = await r.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch (e) {}
+  return { ok: r.ok, status: r.status, json, text };
+}
+
+module.exports = async (req, res) => {
+  const cfg = env();
+  const q = req.query || {};
+  const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'academyi.vercel.app');
+
+  if (!cfg.id || !cfg.secret || !cfg.sb || !cfg.key) {
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end('<meta charset="utf-8"><body style="font:800 16px Cairo,sans-serif;padding:28px;direction:rtl">'
+      + 'دخول تيليجرام لسه متظبطش.<br><br>ناقص: '
+      + [!cfg.id && 'TG_CLIENT_ID', !cfg.secret && 'TG_CLIENT_SECRET', !cfg.sb && 'SUPABASE_URL', !cfg.key && 'SUPABASE_SERVICE_KEY'].filter(Boolean).join(', ')
+      + '</body>');
+    return;
+  }
+
+  const backTo = String(q.back || '/') .replace(/^\/+/, '/');
+  const safeBack = /^\/(?!\/)/.test(backTo) ? backTo : '/';
+
+  try {
+    /* ---- step 1: start ---- */
+    if (q.start) {
+      const verifier = b64url(crypto.randomBytes(32));
+      const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
+      const state = b64url(crypto.randomBytes(16));
+      setCookie(res, 'mztg_v', verifier, 600);
+      setCookie(res, 'mztg_s', state + '|' + safeBack, 600);
+      const u = new URL(AUTH);
+      u.searchParams.set('client_id', cfg.id);
+      u.searchParams.set('redirect_uri', origin + '/api/tg');
+      u.searchParams.set('response_type', 'code');
+      u.searchParams.set('scope', 'openid profile phone');
+      u.searchParams.set('state', state);
+      u.searchParams.set('code_challenge', challenge);
+      u.searchParams.set('code_challenge_method', 'S256');
+      return back(res, u.toString());
+    }
+
+    /* ---- step 2: return ---- */
+    const ck = cookies(req);
+    const verifier = ck.mztg_v || '';
+    const [state, savedBack] = String(ck.mztg_s || '').split('|');
+    if (!q.code || !state || q.state !== state) throw new Error('state');
+
+    const form = new URLSearchParams({
+      grant_type: 'authorization_code',
+      code: String(q.code),
+      redirect_uri: origin + '/api/tg',
+      client_id: cfg.id,
+      client_secret: cfg.secret,
+      code_verifier: verifier
+    });
+    const tr = await fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
+    const tj = await tr.json();
+    if (!tr.ok || !tj.id_token) throw new Error('token_exchange');
+
+    const claims = await verifyIdToken(tj.id_token, cfg.id);
+    const sub = String(claims.sub || claims.id || '');
+    const phone = String(claims.phone_number || '');
+    if (!sub) throw new Error('no_sub');
+
+    /* one Supabase user per Telegram account, so the app treats it as a key */
+    const email = 'tg-' + sub.replace(/[^0-9a-zA-Z]/g, '') + '@telegram.local';
+    await sbAdmin('/auth/v1/admin/users', {
+      email,
+      email_confirm: true,
+      user_metadata: { telegram_id: sub, telegram_phone: phone, name: claims.name || '' }
+    }, cfg);
+
+    const link = await sbAdmin('/auth/v1/admin/generate_link', { type: 'magiclink', email }, cfg);
+    const hashed = link.json && (link.json.hashed_token || (link.json.properties && link.json.properties.hashed_token));
+    if (!hashed) throw new Error('link');
+
+    const ver = await sbAdmin('/auth/v1/verify', { type: 'magiclink', token: hashed }, cfg);
+    const sess = ver.json || {};
+    if (!sess.access_token) throw new Error('session');
+
+    setCookie(res, 'mztg_v', '', 0);
+    setCookie(res, 'mztg_s', '', 0);
+    const hash = '#access_token=' + encodeURIComponent(sess.access_token)
+      + '&refresh_token=' + encodeURIComponent(sess.refresh_token || '')
+      + '&token_type=bearer&type=magiclink';
+    return back(res, origin + (savedBack || safeBack), hash);
+  } catch (e) {
+    res.statusCode = 400;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end('<meta charset="utf-8"><body style="font:800 16px Cairo,sans-serif;padding:28px;direction:rtl">'
+      + 'تعذّر الدخول بتيليجرام. جرّب تاني، أو ادخل بحساب جوجل.<br><small>' + String(e && e.message || e) + '</small></body>');
+  }
+};

@@ -13033,6 +13033,14 @@ async function approveDeviceTransfer(phone){
     // Only now — with the admin's explicit approval — does a name typed
     // during the transfer request actually become the student's real name.
     if(row.pending_name) updatePayload.name = row.pending_name;
+    // A request that came from a different sign-in account: the approval is
+    // what makes that account the key of this student.
+    if(row.pending_google_sub){
+      updatePayload.google_sub = row.pending_google_sub;
+      updatePayload.google_email = row.pending_google_email || row.google_email || null;
+      updatePayload.pending_google_sub = null;
+      updatePayload.pending_google_email = null;
+    }
     const { error } = await TS.update(phone, updatePayload);
     if(error) throw error;
     showToast(row.pending_name ? '✅ اتنقل الحساب للجهاز الجديد، والاسم اتحدّث كمان' : '✅ اتنقل الحساب للجهاز الجديد، وأُلغي الجهاز القديم');
@@ -13043,7 +13051,7 @@ async function approveDeviceTransfer(phone){
 
 async function rejectDeviceTransfer(phone){
   try{
-    const { error } = await TS.update(phone, { transfer_requested: false, transfer_requested_at: null, pending_device_token: null, pending_name: null });
+    const { error } = await TS.update(phone, { transfer_requested: false, transfer_requested_at: null, pending_device_token: null, pending_name: null, pending_google_sub: null, pending_google_email: null });
     if(error) throw error;
     showToast('تم رفض طلب نقل الجهاز — الحساب فاضل شغال على جهازه القديم بنفس اسمه');
     logAdminActivity('device_transfer_reject', `رفض نقل جهاز الطالب ${phone}`);
@@ -41147,7 +41155,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.14';
+  var BUILD='2026-12-17.15';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41671,5 +41679,11 @@ img.mz-no-photo{display:none!important;}
   };
 })();
 </script>
+<script>
+/* دخول الطالب: الحساب هو المفتاح (جوجل، وتيليجرام لما يظبط) — مش رقم الموبايل */
+window.MZ_SG_ON = true;
+window.MZ_TG_LOGIN = false;   /* يتفتح لما بوت تيليجرام و env يظبطوا */
+</script>
+<script src="/student-google.js" defer></script>
 </body>
 </html>
