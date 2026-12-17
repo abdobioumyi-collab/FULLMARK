@@ -53,8 +53,8 @@
     if (/[?&]sg=off/.test(location.search)) return true;
     if (!slug()) return true;                                  /* teacher door */
     if (ls('mz_student_phone')) return true;                    /* already a student here */
-    try { if (typeof isAdminUnlocked !== 'undefined' && isAdminUnlocked) return true; } catch (e) {}
-    if (ls('mz_admin_token') || ls('mz_owner_token')) return true;
+    /* على رابط طالب الباب بيفتح دايمًا، حتى لو الجهاز ده عليه جلسة مدرس أو مالك:
+       رابط الطالب مالوش غير وضع الطالب. المدرس بيدخل من رابطه من غير ?t=. */
     return false;
   }
 
