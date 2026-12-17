@@ -201,21 +201,39 @@ module.exports = async (req, res) => {
     const phone = String(claims.phone_number || '');
     if (!sub) throw new Error('no_sub');
 
-    /* one Supabase user per Telegram account, so the app treats it as a key */
+    /* one Supabase user per Telegram account, so the app treats it as a key.
+       The session is minted with a throwaway password: a fresh random one is
+       set on the account at every login and exchanged for a session straight
+       away. Nothing is stored, and generate_link+verify does not work for
+       magic links through the admin API (GoTrue rejects it with
+       "Only an email address or phone number should be provided on verify"). */
     const email = 'tg-' + sub.replace(/[^0-9a-zA-Z]/g, '') + '@telegram.local';
-    await sbAdmin('/auth/v1/admin/users', {
-      email,
-      email_confirm: true,
-      user_metadata: { telegram_id: sub, telegram_phone: phone, name: claims.name || '' }
-    }, cfg);
+    const password = crypto.randomBytes(32).toString('base64url');
 
-    const link = await sbAdmin('/auth/v1/admin/generate_link', { type: 'magiclink', email }, cfg);
-    const hashed = link.json && (link.json.hashed_token || (link.json.properties && link.json.properties.hashed_token));
-    if (!hashed) throw new Error('link');
+    let known = await sbAdmin('/rest/v1/tg_users?telegram_id=eq.' + encodeURIComponent(sub) + '&select=user_id', null, cfg, 'GET');
+    let userId = Array.isArray(known.json) && known.json[0] ? known.json[0].user_id : null;
 
-    const ver = await sbAdmin('/auth/v1/verify', { type: 'magiclink', token: hashed }, cfg);
-    const sess = ver.json || {};
-    if (!sess.access_token) throw new Error('session');
+    if (!userId) {
+      const made = await sbAdmin('/auth/v1/admin/users', {
+        email, password, email_confirm: true,
+        user_metadata: { telegram_id: sub, telegram_phone: phone, name: claims.name || '' }
+      }, cfg);
+      if (!made.ok || !made.json || !made.json.id) {
+        diag(cfg, 'user_create_failed', { status: made.status, body: String(made.text || '').slice(0, 200) });
+        throw new Error('user_create ' + made.status);
+      }
+      userId = made.json.id;
+      await sbAdmin('/rest/v1/tg_users', { telegram_id: sub, user_id: userId, email, phone }, cfg);
+    } else {
+      const upd = await sbAdmin('/auth/v1/admin/users/' + userId, { password }, cfg, 'PUT');
+      if (!upd.ok) { diag(cfg, 'password_reset_failed', { status: upd.status }); throw new Error('password_reset ' + upd.status); }
+    }
+
+    const sess = await sbAdmin('/auth/v1/token?grant_type=password', { email, password }, cfg);
+    if (!sess.ok || !sess.json || !sess.json.access_token) {
+      diag(cfg, 'session_failed', { status: sess.status, body: String(sess.text || '').slice(0, 200) });
+      throw new Error('session ' + sess.status);
+    }
 
     setCookie(res, 'mztg_v', '', 0);
     setCookie(res, 'mztg_s', '', 0);
