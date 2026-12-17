@@ -24,6 +24,23 @@ const TOKEN = 'https://oauth.telegram.org/token';
 const JWKS = 'https://oauth.telegram.org/.well-known/jwks.json';
 const ISSUER = 'https://oauth.telegram.org';
 
+/* One record per attempt, no secrets: what we sent and what Telegram answered.
+   console.log for the Vercel function log, plus a best-effort row in tg_auth_log
+   so the record survives even when nobody is watching the logs. */
+function diag(cfg, step, data) {
+  try {
+    var line = '[mztg] ' + JSON.stringify(Object.assign({ step: step, at: new Date().toISOString() }, data));
+    console.log(line);
+    if (cfg && cfg.sb && cfg.key) {
+      fetch(cfg.sb.replace(/\/$/, '') + '/rest/v1/tg_auth_log', {
+        method: 'POST',
+        headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ step: step, detail: data })
+      }).catch(function () {});
+    }
+  } catch (e) {}
+}
+
 function env() {
   return {
     id: process.env.TG_CLIENT_ID || '',
@@ -164,10 +181,22 @@ module.exports = async (req, res) => {
     try { tj = await tr.json(); } catch (e) { tj = null; }
     if (!tr.ok || !tj || !tj.id_token) {
       const why = tj && (tj.error_description || tj.error) ? String(tj.error_description || tj.error) : 'no_body';
+      diag(cfg, 'exchange_failed', {
+        status: tr.status,
+        body: String(JSON.stringify(tj || {})).slice(0, 400),
+        redirect_uri: origin + '/api/tg',
+        code_len: String(q.code || '').length,
+        verifier_len: String(verifier || '').length,
+        verifier_source: (parts[1] ? 'state' : (ck.mztg_v ? 'cookie' : 'none')),
+        client_id: cfg.id
+      });
       throw new Error('token_exchange ' + tr.status + ' ' + why);
     }
+    diag(cfg, 'exchange_ok', { status: tr.status, redirect_uri: origin + '/api/tg', verifier_source: (parts[1] ? 'state' : 'cookie') });
 
-    const claims = await verifyIdToken(tj.id_token, cfg.id);
+    let claims;
+    try { claims = await verifyIdToken(tj.id_token, cfg.id); }
+    catch (ve) { diag(cfg, 'id_token_invalid', { error: String(ve && ve.message || ve) }); throw ve; }
     const sub = String(claims.sub || claims.id || '');
     const phone = String(claims.phone_number || '');
     if (!sub) throw new Error('no_sub');
@@ -195,6 +224,7 @@ module.exports = async (req, res) => {
       + '&token_type=bearer&type=magiclink';
     return back(res, origin + (savedBack || safeBack), hash);
   } catch (e) {
+    try { diag(env(), 'failed', { error: String(e && e.message || e) }); } catch (x) {}
     res.statusCode = 400;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end('<meta charset="utf-8"><body style="font:800 16px Cairo,sans-serif;padding:28px;direction:rtl">'
