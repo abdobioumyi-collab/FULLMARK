@@ -151,7 +151,7 @@ window.mzAppReturnPill=function(){
       var o=window[n];
       if(typeof o!=='function'||o.__mzStuSeal) return;
       var w=function(){
-        if(onStudentLink()){
+        if(onStudentLink() && !window.__mzOwnerOrAdmin){
           try{ if(window.mzCoverOff) window.mzCoverOff(); }catch(e){}
           try{ if(typeof window.mzStudentDoor==='function') window.mzStudentDoor(); }catch(e){}
           return Promise.resolve();
@@ -167,21 +167,56 @@ window.mzAppReturnPill=function(){
       if(c&&c.auth&&typeof c.auth.signInWithOAuth==='function'&&!c.auth.__mzStuOAuth){
         var so=c.auth.signInWithOAuth;
         c.auth.signInWithOAuth=function(args){
+          if(onStudentLink() && !window.__mzOwnerOrAdmin){
           try{
             args=args||{}; args.options=args.options||{};
             args.options.redirectTo=location.origin+location.pathname+location.search;
             localStorage.setItem('mz_sg_intent',String(Date.now()));
             localStorage.removeItem('mz_oauth_pending');
           }catch(e){}
+          }
           return so.call(c.auth,args);
         };
         c.auth.__mzStuOAuth=1;
       }
     }catch(e){}
     /* زرار «لوحة المدرس» في التطبيق المثبّت مالوش وجود على رابط طالب */
-    try{ window.MZ_APP_STUDENT_LINK=false; var p=document.getElementById('mzAppReturnPill'); if(p) p.remove(); }catch(e){}
+    try{ if(!window.__mzOwnerOrAdmin){ window.MZ_APP_STUDENT_LINK=false; var p=document.getElementById('mzAppReturnPill'); if(p) p.remove(); } }catch(e){}
     try{ window.__mzKeepCover=false; }catch(e){}
   }
+  /* ===== صاحب المنصة أو أدمن متحقق منه السيرفر: بابه لوحة الإدارة، مش باب الطالب =====
+     الفحص كله من السيرفر: owner_login_google بيقارن إيميل جوجل المسجّل دخوله بسجل
+     المالك ويرجّع توكن مالك لو طابق، وcheck_admin_session بتتحقق من توكن جلسة
+     الإدارة في الداتابيز. مفيش أي علم محلي بيأثر في القرار. */
+  function mzMarkRole(role){
+    if(!onStudentLink() || window.__mzOwnerOrAdmin) return;
+    window.__mzOwnerOrAdmin=role;
+    try{ document.documentElement.setAttribute('data-mz-role', role); }catch(e){}
+    try{
+      if(role==='owner' && typeof window.mzoOpen==='function') window.mzoOpen();
+      else if(typeof window.openAdmin==='function') window.openAdmin();
+    }catch(e){}
+  }
+  function mzRoleCheck(){
+    try{
+      var c=window._supabase;
+      if(!c||typeof c.rpc!=='function') return;
+      c.rpc('owner_login_google').then(function(r){
+        if(r && !r.error && typeof r.data==='string' && r.data){
+          try{ if(window.mzOwnerTokSet) window.mzOwnerTokSet(r.data); }catch(e){}
+          mzMarkRole('owner'); return;
+        }
+        var t=null; try{ t=localStorage.getItem('mz_admin_token'); }catch(e){}
+        if(!t) return;
+        c.rpc('check_admin_session',{p_token:t}).then(function(x){
+          if(x && !x.error && x.data) mzMarkRole(String(x.data));
+        },function(){});
+      },function(){});
+    }catch(e){}
+  }
+  window.mzRoleCheck=mzRoleCheck;
+  try{ setTimeout(mzRoleCheck,900); setTimeout(mzRoleCheck,4000); }catch(e){}
+
   window.mzStudentSeal=seal;
   seal();
   try{ document.addEventListener('DOMContentLoaded',seal); }catch(e){}
@@ -9060,9 +9095,12 @@ function showGateSessionMoved(){
   const wa = resolveWhatsappHref(appSettings.whatsapp_number);
   const teacherName = appSettings.teacher_name || 'المدرس';
   card.innerHTML = `
-    <div class="gate-icon" style="background:linear-gradient(135deg,var(--danger),#a11d1d);"><i class="fa-solid fa-mobile-screen-button"></i></div>
-    <div class="gate-title">تم تسجيل الدخول من جهاز تاني 📵</div>
-    <div class="gate-sub">رقم موبايلك مفعّل دلوقتي على جهاز تاني. مش مسموح إن نفس الرقم يشتغل على أكتر من موبايل في نفس الوقت. لو ده مش انت، تواصل مع <b>${teacherName}</b> فورًا.</div>
+    <div class="gate-icon" style="background:linear-gradient(135deg,var(--gold),#a9762a);"><i class="fa-solid fa-mobile-screen-button"></i></div>
+    <div class="gate-title">رقمك مسجّل على جهاز تاني</div>
+    <div class="gate-sub">نفس الرقم مينفعش يشتغل على موبايلين في نفس الوقت.</div>
+    <div class="gate-sub" style="font-weight:800;">تحب تسجّل من الأول تاني؟</div>
+    <button class="gate-btn" onclick="mzStartOverFromWall()"><i class="fa-solid fa-rotate-right"></i> أيوه، سجّلني من الأول</button>
+    <div class="gate-sub" style="font-size:.8rem;opacity:.85;margin-top:10px;">لو سجّلت من الأول، الطلب بيروح لـ <b>${teacherName}</b> توافق عليه، والموبايل ده يشتغل بعد الموافقة.</div>
     ${wa ? `<a class="gate-btn wa" href="${wa}" target="_blank"><i class="fa-brands fa-whatsapp"></i> تواصل مع ${teacherName}</a>` : ''}
   `;
   overlay.classList.add('show');
@@ -9472,6 +9510,25 @@ function showGatePending(){
   overlay.classList.add('show');
   startStatusPolling();
 }
+
+/* ===== مخرج من حيطة «رقمك على جهاز تاني» =====
+   بيمسح حالة الطالب المحلية بس (رقمه وتوكن الجهاز وطلب النقل المعلّق) ويخرج من
+   جلسة جوجل ويرجّعه لأول الباب، فيسجّل من الأول والطلب بيروح للمدرس. قاعدة
+   الجهاز الواحد ما اتلمستش: المخرج هو الطلب، مش تجاوز. */
+async function mzStartOverFromWall(){
+  try{ localStorage.removeItem('mz_student_phone'); }catch(e){}
+  try{ localStorage.removeItem('mz_device_token'); }catch(e){}
+  try{ localStorage.removeItem('mz_pending_device_token'); }catch(e){}
+  try{ localStorage.removeItem('mz_wait_state'); }catch(e){}
+  try{ if(typeof myStudent!=='undefined') myStudent=null; }catch(e){}
+  try{ if(window._supabase && window._supabase.auth) await window._supabase.auth.signOut(); }catch(e){}
+  try{
+    var u=new URL(location.href); u.hash=''; location.replace(u.toString());
+    return;
+  }catch(e){}
+  location.reload();
+}
+window.mzStartOverFromWall=mzStartOverFromWall;
 
 function showGateKicked(){
   stopPlayback();
@@ -26772,6 +26829,8 @@ html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
   var standalone=window.navigator.standalone===true || (window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   if(standalone) return;
+  /* الطالب اللي جوه التطبيق على رابط طالب: برومبت التثبيت بقى في شاشة الانتظار */
+  try{ if(window.MZ_TENANT && localStorage.getItem('mz_student_phone')) return; }catch(_){}
   var deferred=null, DAYS=[3,7,14,30];
   function mzInstMeasure(){ try{ var h=box.offsetHeight||0; if(h) document.documentElement.style.setProperty('--mz-install-h', h+'px'); }catch(_){} }
   function mzInstPad(){ try{ document.documentElement.classList.add('mz-install-on'); mzInstMeasure(); requestAnimationFrame(mzInstMeasure); setTimeout(mzInstMeasure,350); setTimeout(mzInstMeasure,1200); }catch(_){} }
