@@ -92,6 +92,17 @@ module.exports = async (req, res) => {
   const q = req.query || {};
   const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'academyi.vercel.app');
 
+  /* a Telegram Client ID is the bot's numeric id; a handle (@name) or a bot
+     token in this variable would only send the student to a dead Telegram page */
+  var idLooksRight = /^\d{5,}$/.test(String(cfg.id || ''));
+  if (cfg.id && !idLooksRight) {
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end('<meta charset="utf-8"><body style="font:800 16px Cairo,sans-serif;padding:28px;direction:rtl">'
+      + 'إعداد تيليجرام ناقص: TG_CLIENT_ID لازم يكون رقم الـ Client ID من BotFather (شاشة Login Widget)، مش اسم البوت ولا توكن البوت.'
+      + '</body>');
+    return;
+  }
   if (!cfg.id || !cfg.secret || !cfg.sb || !cfg.key) {
     res.statusCode = 503;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
