@@ -25,7 +25,22 @@
   function slug() { return window.MZ_TENANT || ''; }
   function newDev() { try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} return 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12); }
   function dev() { var d = ls('mz_device_token'); if (!d) { d = newDev(); ls('mz_device_token', d); } return d; }
-  function tname() { try { return (window.appSettings && appSettings.teacher_name) || 'المستر'; } catch (e) { return 'المستر'; } }
+  function tname() {
+    try { if (window.appSettings && appSettings.teacher_name) return appSettings.teacher_name; } catch (e) {}
+    try {
+      var c = JSON.parse(localStorage.getItem('mz_cfg_v1_' + slug()) || 'null');
+      if (c && c.teacher_name) return c.teacher_name;
+    } catch (e) {}
+    return 'المستر';
+  }
+  /* الاسم بيتحمّل بعد فتح الشاشة بشوية: نحدّثه أول ما يوصل */
+  function refreshName() {
+    var n = tname();
+    if (n === 'المستر') return;
+    var o = $('mzSg');
+    if (!o) return;
+    [].slice.call(o.querySelectorAll('[data-mz-tname]')).forEach(function (el) { el.textContent = n; });
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function off() {
     if (!window.MZ_SG_ON && window.MZ_SG_ON !== undefined) return true;
@@ -69,6 +84,8 @@
     var o = $('mzSg');
     if (!o) { o = document.createElement('div'); o.id = 'mzSg'; document.body.appendChild(o); }
     o.innerHTML = '<div class="c">' + html + '</div>';
+    var x = o.querySelector('.x');
+    if (x) x.addEventListener('click', function () { userClosed = true; });
     return o;
   }
   function close() { var o = $('mzSg'); if (o) o.remove(); }
@@ -90,7 +107,7 @@
   function waiting(title, text) {
     sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
       '<h2>' + esc(title) + '</h2><p class="sub">' + esc(text) + '</p>' +
-      '<div class="who"><b>' + esc(tname()) + '</b><small>هيوصلك ردّه في أقرب وقت</small></div>');
+      '<div class="who"><b data-mz-tname>' + esc(tname()) + '</b><small>هيوصلك ردّه في أقرب وقت</small></div>');
   }
 
   /* ------------------------------------------------------------ screens */
@@ -98,11 +115,11 @@
     var tg = !!window.MZ_TG_LOGIN;
     sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
       '<h2>دخول الطالب</h2>' +
-      '<p class="sub">منصة ' + esc(tname()) + '. سجّل دخولك بحسابك، والمنصة تفتكرك على أي جهاز.</p>' +
+      '<p class="sub">منصة <span data-mz-tname>' + esc(tname()) + '</span>. سجّل دخولك بحسابك، والمنصة تفتكرك على أي جهاز.</p>' +
       '<button class="g" id="mzSgGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.3l7.8 6.1C12.2 13.4 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.7c-.3 2.1-1.7 5.2-4.8 7.3l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.4z"/><path fill="#FBBC05" d="M10.3 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.7 0 20.2 0 24s.9 7.3 2.5 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.5l-7.5-5.8c-2 1.4-4.7 2.4-7.8 2.4-6.4 0-11.8-3.9-13.7-9.4l-7.8 6.1C6.4 42.6 14.6 48 24 48z"/></svg> المتابعة بحساب جوجل</button>' +
       (tg ? '<button class="t" id="mzSgTg">الدخول بتيليجرام</button>' : '') +
       '<div class="err" id="mzSgErr"></div>' +
-      '<span class="lnk" id="mzSgOld">مش معاك جيميل؟ كلّم ' + esc(tname()) + '</span>');
+      '<span class="lnk" id="mzSgOld">مش معاك جيميل؟ كلّم <span data-mz-tname>' + esc(tname()) + '</span></span>');
     var g = $('mzSgGoogle');
     if (g) g.onclick = function () { google(); };
     var t = $('mzSgTg');
@@ -217,7 +234,7 @@
   function newStudent(phone) {
     sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
       '<h2>حساب جديد</h2>' +
-      '<p class="sub">الرقم ده مش مسجل عند ' + esc(tname()) + '. سجّل بياناتك وارفع إيصال التحويل، والطلب هيوصل للمستر للموافقة.</p>' +
+      '<p class="sub">الرقم ده مش مسجل عند <span data-mz-tname>' + esc(tname()) + '</span>. سجّل بياناتك وارفع إيصال التحويل، والطلب هيوصل للمستر للموافقة.</p>' +
       '<button class="go" id="mzSgReg">سجّل بياناتي</button>');
     $('mzSgReg').onclick = function () {
       close();
@@ -257,8 +274,25 @@
     resume();
   }
 
+  /* قافل الشاشة بنفسه؟ لو التطبيق طلب بوابة تاني، بنرجّع الباب بدل ما يبقى مسدود */
+  var userClosed = false;
+  function wrapGates() {
+    ['showGatePayment', 'showGatePending', 'showGateKicked', 'showGateNoGrade', 'showGateStopped'].forEach(function (fn) {
+      var o = window[fn];
+      if (typeof o !== 'function' || o.__mzSgWrapped) return;
+      var w = function () {
+        if (userClosed) { userClosed = false; resume(); return; }
+        return o.apply(this, arguments);
+      };
+      w.__mzSgWrapped = true;
+      try { window[fn] = w; } catch (e) {}
+    });
+  }
+
   function start() {
     if (off()) return;
+    wrapGates();
+    setInterval(refreshName, 900);
     setTimeout(boot, 1200);
     try { if (window._supabase && _supabase.auth && _supabase.auth.onAuthStateChange) { _supabase.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN') setTimeout(boot, 600); }); } } catch (e) {}
     window.mzStudentDoor = boot;   /* quick menu can call it */
