@@ -21,7 +21,13 @@
 
   function $(id) { return document.getElementById(id); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
-  function sb() { return window._supabase || null; }
+  function sb() {
+    /* the app declares its client with a top-level const: it is reachable as a
+       bare identifier but it is NOT a property of window */
+    try { if (typeof _supabase !== 'undefined' && _supabase && _supabase.auth) return _supabase; } catch (e) {}
+    try { if (window._supabase && window._supabase.auth) return window._supabase; } catch (e) {}
+    return null;
+  }
   function slug() { return window.MZ_TENANT || ''; }
   function newDev() { try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} return 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12); }
   function dev() { var d = ls('mz_device_token'); if (!d) { d = newDev(); ls('mz_device_token', d); } return d; }
@@ -136,7 +142,11 @@
 
   function google() {
     var c = sb();
-    if (!c || !c.auth) { err('مش قادر أوصل للسيرفر — جرّب تاني'); return; }
+    if (!c || !c.auth) {
+      /* لا نسدّ الباب في وش الطالب: نفتحله فورم التسجيل القديم بدل رسالة خطأ */
+      try { close(); var ov = document.getElementById('gateOverlay'); if (ov) ov.classList.add('show'); if (typeof showGatePayment === 'function') showGatePayment(); } catch (e) {}
+      return;
+    }
     try {
       ls('mz_sg_intent', '1');
       c.auth.signInWithOAuth({
@@ -294,7 +304,7 @@
     wrapGates();
     setInterval(refreshName, 900);
     setTimeout(boot, 1200);
-    try { if (window._supabase && _supabase.auth && _supabase.auth.onAuthStateChange) { _supabase.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN') setTimeout(boot, 600); }); } } catch (e) {}
+    try { var c = sb(); if (c && c.auth && c.auth.onAuthStateChange) { c.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN') setTimeout(boot, 600); }); } } catch (e) {}
     window.mzStudentDoor = boot;   /* quick menu can call it */
   }
 
