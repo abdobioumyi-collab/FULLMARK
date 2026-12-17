@@ -27,16 +27,19 @@ const ISSUER = 'https://oauth.telegram.org';
 /* One record per attempt, no secrets: what we sent and what Telegram answered.
    console.log for the Vercel function log, plus a best-effort row in tg_auth_log
    so the record survives even when nobody is watching the logs. */
-function diag(cfg, step, data) {
+async function diag(cfg, step, data) {
   try {
     var line = '[mztg] ' + JSON.stringify(Object.assign({ step: step, at: new Date().toISOString() }, data));
     console.log(line);
     if (cfg && cfg.sb && cfg.key) {
-      fetch(cfg.sb.replace(/\/$/, '') + '/rest/v1/tg_auth_log', {
-        method: 'POST',
-        headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ step: step, detail: data })
-      }).catch(function () {});
+      /* awaited: a serverless instance is frozen as soon as the response goes out */
+      try {
+        await fetch(cfg.sb.replace(/\/$/, '') + '/rest/v1/tg_auth_log', {
+          method: 'POST',
+          headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ step: step, detail: data })
+        });
+      } catch (e) {}
     }
   } catch (e) {}
 }
@@ -181,7 +184,7 @@ module.exports = async (req, res) => {
     try { tj = await tr.json(); } catch (e) { tj = null; }
     if (!tr.ok || !tj || !tj.id_token) {
       const why = tj && (tj.error_description || tj.error) ? String(tj.error_description || tj.error) : 'no_body';
-      diag(cfg, 'exchange_failed', {
+      await diag(cfg, 'exchange_failed', {
         status: tr.status,
         body: String(JSON.stringify(tj || {})).slice(0, 400),
         redirect_uri: origin + '/api/tg',
@@ -192,11 +195,11 @@ module.exports = async (req, res) => {
       });
       throw new Error('token_exchange ' + tr.status + ' ' + why);
     }
-    diag(cfg, 'exchange_ok', { status: tr.status, redirect_uri: origin + '/api/tg', verifier_source: (parts[1] ? 'state' : 'cookie') });
+    await diag(cfg, 'exchange_ok', { status: tr.status, redirect_uri: origin + '/api/tg', verifier_source: (parts[1] ? 'state' : 'cookie') });
 
     let claims;
     try { claims = await verifyIdToken(tj.id_token, cfg.id); }
-    catch (ve) { diag(cfg, 'id_token_invalid', { error: String(ve && ve.message || ve) }); throw ve; }
+    catch (ve) { await diag(cfg, 'id_token_invalid', { error: String(ve && ve.message || ve) }); throw ve; }
     const sub = String(claims.sub || claims.id || '');
     const phone = String(claims.phone_number || '');
     if (!sub) throw new Error('no_sub');
@@ -219,19 +222,19 @@ module.exports = async (req, res) => {
         user_metadata: { telegram_id: sub, telegram_phone: phone, name: claims.name || '' }
       }, cfg);
       if (!made.ok || !made.json || !made.json.id) {
-        diag(cfg, 'user_create_failed', { status: made.status, body: String(made.text || '').slice(0, 200) });
+        await diag(cfg, 'user_create_failed', { status: made.status, body: String(made.text || '').slice(0, 200) });
         throw new Error('user_create ' + made.status);
       }
       userId = made.json.id;
       await sbAdmin('/rest/v1/tg_users', { telegram_id: sub, user_id: userId, email, phone }, cfg);
     } else {
       const upd = await sbAdmin('/auth/v1/admin/users/' + userId, { password }, cfg, 'PUT');
-      if (!upd.ok) { diag(cfg, 'password_reset_failed', { status: upd.status }); throw new Error('password_reset ' + upd.status); }
+      if (!upd.ok) { await diag(cfg, 'password_reset_failed', { status: upd.status }); throw new Error('password_reset ' + upd.status); }
     }
 
     const sess = await sbAdmin('/auth/v1/token?grant_type=password', { email, password }, cfg);
     if (!sess.ok || !sess.json || !sess.json.access_token) {
-      diag(cfg, 'session_failed', { status: sess.status, body: String(sess.text || '').slice(0, 200) });
+      await diag(cfg, 'session_failed', { status: sess.status, body: String(sess.text || '').slice(0, 200) });
       throw new Error('session ' + sess.status);
     }
 
@@ -242,7 +245,7 @@ module.exports = async (req, res) => {
       + '&token_type=bearer&type=magiclink';
     return back(res, origin + (savedBack || safeBack), hash);
   } catch (e) {
-    try { diag(env(), 'failed', { error: String(e && e.message || e) }); } catch (x) {}
+    try { await diag(env(), 'failed', { error: String(e && e.message || e) }); } catch (x) {}
     res.statusCode = 400;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end('<meta charset="utf-8"><body style="font:800 16px Cairo,sans-serif;padding:28px;direction:rtl">'
