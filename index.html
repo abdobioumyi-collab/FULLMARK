@@ -4,60 +4,6 @@
 <!-- build-restore-2026-12-17T20-33 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<style id="mzParentLinkCss">
-/* ===== رابط ولي الأمر: بوابة ولي الأمر فوق كل حاجة، ومفيش صفحة مدرس ===== */
-html.mz-parent-link #mzpLand{display:none!important}
-html.mz-parent-link #mzdScrim{display:none!important}
-html.mz-parent-link #paOv{display:block!important;z-index:2147483646!important}
-html.mz-parent-link .mz-cover,html.mz-parent-link #mzCover{display:none!important}
-</style>
-<script id="mzParentLinkGuard">
-/* ===== رابط ولي الأمر (#parent&p=…&c=…) =====
-   المشكلة اللي كانت: بوابة ولي الأمر بتفتح (paOv) لكن صفحة الترحيب بتاعة المدرس
-   (#mzpLand، z-index 2147483000) كانت فوقها، فولي الأمر كان بيشوف زرار جوجل
-   بتاع المدرس ويدخل على إنشاء منصة. الحل: على رابط ولي الأمر بنخفي صفحة المدرس
-   وبنرفع البوابة فوق كل حاجة، وبنقفل مسارات المدرس وجوجل على الرابط ده. */
-(function(){
-  function isParentLink(){
-    var h=String(location.hash||''), q=String(location.search||'');
-    var hit = /(^|[#&?])parent([&=]|$)/i.test(h) || /[?&]parent([&=]|$)/i.test(q);
-    if(hit){ try{ sessionStorage.setItem('mz_parent_link','1'); }catch(e){} }
-    if(!hit){ try{ hit = sessionStorage.getItem('mz_parent_link')==='1'; }catch(e){} }
-    return hit;
-  }
-  if(!isParentLink()) return;
-  window.__mzParentLink = true;
-  try{ document.documentElement.classList.add('mz-parent-link'); }catch(e){}
-  var NAMES=['mzAfterOAuth','mzTeacherFlow','mzEnterAsTeacher','mzOwnerFlow','mzoOpen'];
-  function lock(){
-    try{ document.documentElement.classList.add('mz-parent-link'); }catch(e){}
-    NAMES.forEach(function(n){
-      var o=window[n];
-      if(typeof o!=='function'||o.__mzParentLock) return;
-      var w=function(){ return Promise.resolve(); }; w.__mzParentLock=1;
-      try{ window[n]=w; }catch(e){}
-    });
-    try{
-      var c=window.__mzSb||window._supabase;
-      if(c&&c.auth&&typeof c.auth.signInWithOAuth==='function'&&!c.auth.__mzParentLock){
-        c.auth.signInWithOAuth=function(){ return Promise.resolve({ data:{}, error:null }); };
-        c.auth.__mzParentLock=1;
-      }
-    }catch(e){}
-    try{
-      var l=document.getElementById('mzpLand'); if(l) l.style.display='none';
-      var sc=document.getElementById('mzdScrim'); if(sc) sc.style.display='none';
-      var pa=document.getElementById('paOv');
-      if(pa && getComputedStyle(pa).display!=='none'){ pa.style.zIndex='2147483646'; }
-    }catch(e){}
-  }
-  lock();
-  try{ document.addEventListener('DOMContentLoaded',lock); }catch(e){}
-  try{ window.addEventListener('load',lock); }catch(e){}
-  [0,200,600,1200,2500,5000,9000].forEach(function(ms){ try{ setTimeout(lock,ms); }catch(e){} });
-  try{ setInterval(lock,1500); }catch(e){}
-})();
-</script>
 <script>
 /* ===== إصدار كاش إعدادات المنصات: تغيير الرقم بيمسح إعدادات المنصات المحفوظة مرة واحدة على كل جهاز ===== */
 (function(){
@@ -277,6 +223,57 @@ window.mzAppReturnPill=function(){
   try{ document.addEventListener('DOMContentLoaded',seal); }catch(e){}
   try{ window.addEventListener('load',seal); }catch(e){}
   [0,200,600,1500,3000,6000].forEach(function(ms){ try{ setTimeout(seal,ms); }catch(e){} });
+})();
+</script>
+<style id="mzParentLinkCss">
+/* ===== رابط ولي الأمر: بوابة ولي الأمر فوق كل حاجة، ومفيش صفحة مدرس ===== */
+html.mz-parent-link #mzpLand{display:none!important}
+html.mz-parent-link #mzdScrim{display:none!important}
+html.mz-parent-link #paOv{display:block!important;z-index:2147483646!important}
+html.mz-parent-link .mz-cover,html.mz-parent-link #mzCover{display:none!important}
+</style>
+<script id="mzParentLinkGuard">
+/* ===== رابط ولي الأمر (#parent&p=…&c=…) =====
+   المشكلة اللي كانت: بوابة ولي الأمر بتفتح (paOv) لكن صفحة الترحيب بتاعة المدرس
+   (#mzpLand، z-index 2147483000) كانت فوقها، فولي الأمر كان بيشوف زرار جوجل
+   بتاع المدرس ويدخل على إنشاء منصة. الحل: على رابط ولي الأمر بنخفي صفحة المدرس
+   وبنرفع البوابة فوق كل حاجة، وبنقفل مسارات المدرس وجوجل على الرابط ده. */
+(function(){
+  function isParentLink(){
+    var h=String(location.hash||''), q=String(location.search||'');
+    return /(^|[#&?])parent([&=]|$)/i.test(h) || /[?&]parent([&=]|$)/i.test(q);
+  }
+  if(!isParentLink()) return;
+  window.__mzParentLink = true;
+  try{ document.documentElement.classList.add('mz-parent-link'); }catch(e){}
+  var NAMES=['mzAfterOAuth','mzTeacherFlow','mzEnterAsTeacher','mzOwnerFlow','mzoOpen'];
+  function lock(){
+    try{ document.documentElement.classList.add('mz-parent-link'); }catch(e){}
+    NAMES.forEach(function(n){
+      var o=window[n];
+      if(typeof o!=='function'||o.__mzParentLock) return;
+      var w=function(){ return Promise.resolve(); }; w.__mzParentLock=1;
+      try{ window[n]=w; }catch(e){}
+    });
+    try{
+      var c=window.__mzSb||window._supabase;
+      if(c&&c.auth&&typeof c.auth.signInWithOAuth==='function'&&!c.auth.__mzParentLock){
+        c.auth.signInWithOAuth=function(){ return Promise.resolve({ data:{}, error:null }); };
+        c.auth.__mzParentLock=1;
+      }
+    }catch(e){}
+    try{
+      var l=document.getElementById('mzpLand'); if(l) l.style.display='none';
+      var sc=document.getElementById('mzdScrim'); if(sc) sc.style.display='none';
+      var pa=document.getElementById('paOv');
+      if(pa && getComputedStyle(pa).display!=='none'){ pa.style.zIndex='2147483646'; }
+    }catch(e){}
+  }
+  lock();
+  try{ document.addEventListener('DOMContentLoaded',lock); }catch(e){}
+  try{ window.addEventListener('load',lock); }catch(e){}
+  [0,200,600,1200,2500,5000,9000].forEach(function(ms){ try{ setTimeout(lock,ms); }catch(e){} });
+  try{ setInterval(lock,1500); }catch(e){}
 })();
 </script>
 <script id="mz-net">
