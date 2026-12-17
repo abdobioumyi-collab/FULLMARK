@@ -23,17 +23,23 @@
   var slug=null;
   /* إشارة الرجوع من جوجل بتتقرا مرة واحدة هنا، قبل أي حاجة تمسح العلامة أو تنظّف الرابط */
   try{ window.MZ_OAUTH_RETURN = !!(localStorage.getItem('mz_oauth_pending') || /[#&?](access_token|code)=/.test(String(location.hash||'')+String(location.search||''))); }catch(e){ window.MZ_OAUTH_RETURN = false; }
-  /* رجوع من جوجل بدون ?t= : نرجّع منصة المدرس اللي الطالب بدأ منها */
+  /* ===== الباب هو اللي بيحدد الدور =====
+     /t = باب المدرس (جوجل بس).  /s?t=slug = باب الطالب (موبايل بس).
+     مفيش منصة متخزنة من زيارة قديمة بتتحقن في رابط المدرس تاني. */
+  var MZ_DOOR='other';
   try{
-    if(!new URLSearchParams(location.search).get('t')){
-      var _mzStash = localStorage.getItem('mz_oauth_tenant') || '';
-      if(window.MZ_OAUTH_RETURN && /^[a-z][a-z0-9-]{2,29}$/i.test(_mzStash)){
-        var _mzUs = new URLSearchParams(location.search);
-        _mzUs.set('t', _mzStash.toLowerCase());
-        history.replaceState(null, '', location.pathname + '?' + _mzUs.toString() + (location.hash || ''));
-      }
+    var _dp=String(location.pathname||'');
+    MZ_DOOR = /^\/t(\/|$)/.test(_dp) ? 'teacher' : (/^\/s(\/|$)/.test(_dp) ? 'student' : (/^\/app(\/|$)/.test(_dp) ? 'app' : 'other'));
+    var _dq=new URLSearchParams(location.search), _dt=(_dq.get('t')||'').toLowerCase();
+    var _stay=(_dq.get('reset')==='1'||_dq.get('go')||_dq.get('preview')==='1'||_dq.get('build')==='1');
+    var _inAppNow=(navigator.standalone===true)||!!(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches));
+    /* تحويل اللينكات القديمة: الجذر → /t ، واللي فيه ?t= → /s?t= */
+    if(MZ_DOOR==='other' && !window.MZ_OAUTH_RETURN && !_stay && !_inAppNow && _dp.indexOf('/app/')!==0){
+      if(_dt) location.replace('/s?t='+encodeURIComponent(_dt)+(location.hash||''));
+      else location.replace('/t'+(location.hash||''));
     }
   }catch(e){}
+  window.MZ_DOOR=MZ_DOOR;
   try{
     var q=new URLSearchParams(location.search);
     if(q.get('reset')==='1'){
@@ -53,7 +59,10 @@
       if(seg && seg.indexOf('/')<0 && /^[a-z][a-z0-9-]{2,29}$/i.test(seg)) pathSlug=seg.toLowerCase();
       else if(seg.indexOf('/')>0){ var s0=seg.split('/')[0]; if(/^[a-z][a-z0-9-]{2,29}$/i.test(s0)) pathSlug=s0.toLowerCase(); }
     }
-    var p=q.get('t'); if(!p && pathSlug) p=pathSlug;
+    var p=q.get('t');
+    if(MZ_DOOR==='teacher') p=null;                                  /* باب المدرس مالوش منصة في الرابط */
+    if(MZ_DOOR==='student' && !p){ var _sm=/^\/s\/([a-z][a-z0-9-]{2,29})\/?$/i.exec(String(location.pathname||'')); if(_sm) p=_sm[1]; }
+    if(!p && pathSlug) p=pathSlug;
     if(window.MZ_PATHS && !pathSlug && p && /^[a-z][a-z0-9-]{2,29}$/i.test(p) && location.pathname==='/'){ try{ history.replaceState(null,'','/'+p.toLowerCase()+location.hash); }catch(e){} } /* ?t=nora القديم يتحوّل لـ /nora */
     if(pathSlug && location.pathname!=='/'+pathSlug){ try{ history.replaceState(null,'','/'+pathSlug+location.search+location.hash); }catch(e){} } /* ننضّف الرابط: بدون / في الآخر */
     var tok=localStorage.getItem('mz_admin_token');
@@ -104,8 +113,8 @@
   }catch(e){}
   window.MZ_TENANT = slug || null;
 /* رابط التلاميذ دايمًا على الجذر /?t=slug — بره /app/ (scope التطبيق المثبّت) عشان يفتح في المتصفح */
-window.mzTeacherUrl = function(sl){ return window.MZ_PATHS ? location.origin + '/' + sl : location.origin + '/?t=' + sl; };
-window.mzHomeUrl = function(){ return window.MZ_PATHS ? '/' : location.pathname; };
+window.mzTeacherUrl = function(sl){ return location.origin + '/s?t=' + encodeURIComponent(String(sl||'')); };
+window.mzHomeUrl = function(){ return location.origin + '/t'; };
 /* لينك منصة للفتح في نفس المكان: جوه التطبيق المثبت بيفضل جوه التطبيق (/app/ جوه الـ scope)
    بدل ما يطلع في شريط متصفح فوقه. بره التطبيق بيفضل /?t=slug زي ما هو. */
 window.mzPlatformUrl = function(sl){
@@ -9325,29 +9334,9 @@ async function submitPaymentRequest(){
     // paid/approved account to protect here.
     const { data: existing } = await SS.status(phone);
     if(existing && existing.status === 'active' && !isMyDevice(existing)){
-      // نفس حساب جوجل صاحب الصف؟ يبقى ده رجوع طبيعي، مش طلب نقل جهاز.
-      // student_get_status مبيرجّعش google_sub، فالقرار كله من student_google_check
-      // اللي بيرجّع رقم الموبايل المرتبط بالحساب ده.
-      let sameGoogle = false;
-      try{
-        const cc = (typeof _supabase !== 'undefined' && _supabase) ? _supabase : (window._supabase || null);
-        if(cc && cc.auth && cc.auth.getSession && cc.rpc){
-          const se = await cc.auth.getSession();
-          const uid = (se && se.data && se.data.session && se.data.session.user) ? String(se.data.session.user.id || '') : '';
-          if(uid){
-            const chk = await cc.rpc('student_google_check', {});
-            const bound = chk && chk.data && chk.data.phone;
-            const a = String(bound == null ? '' : bound).replace(/[^0-9]/g, '');
-            const b = String(phone == null ? '' : phone).replace(/[^0-9]/g, '');
-            if(a && b && a === b) sameGoogle = true;
-          }
-        }
-      }catch(e){ try{ console.warn('[gate] same-google check failed', e); }catch(_){} }
-      if(!sameGoogle){
-        showDeviceTransferConfirm(existing, name);
-        return;
-      }
-      // نفس الحساب: نكمل للـ register وهو اللي هيحوّل التوكن على نفس الصف.
+      // جوجل مبقى مسار طالب: أي دخول من جهاز تاني = طلب نقل جهاز بموافقة الإدارة.
+      showDeviceTransferConfirm(existing, name);
+      return;
     }
     // A PENDING student opening from a new/different device is a totally
     // different case: nothing has been approved yet, so there's nothing
@@ -32065,24 +32054,21 @@ window.mzTeacherFlow=async function(email){
   var row=Array.isArray(r.data)?r.data[0]:r.data;
   if(row&&row.status==='ok'){ G('mzEnterAsTeacher')(row); return; }
   if(row&&row.status==='suspended'){ showT('⛔ الحساب موقوف — تواصل مع الإدارة'); await _supabase.auth.signOut(); return; }
-  /* على رابط مدرس: أي جيميل مش مدرس المنصة دي هو طالب — نرجّعه لبوابة الطالب
-     بالاسم مليان من جوجل، وممنوع نفتح له ويزارد "جهّز منصتك". */
-  if(window.MZ_TENANT){ window.mzStudentGateFromGoogle(); return; }
+  /* جوجل = مدرس بس. أي إيميل مش مدرس بيدخل ويزارد التجهيز أو رسالة "التسجيل مقفول"،
+     ومفيش أي بوابة دفع على مسار الجيميل. */
+
   if(row&&row.status==='closed'){ showT('🔒 التسجيل مغلق حاليًا — تواصل مع الإدارة لإضافة جيميلك'); await _supabase.auth.signOut(); return; }
   window.mzWizStart(email);
 };
 /* جيميل مش مدرس فتح رابط مدرس: نقفل كل حاجة تخص المدرس/الويزارد ونفتح
    بوابة الطالب بنفس الجلسة، فبتتعبّى بالاسم من جوجل (showGatePayment ملفوف في mzg). */
 window.mzStudentGateFromGoogle=function(){
+  /* جوجل مبقى مسار طالب: بنقفل الويزارد ونفتح بوابة الطالب العادية (موبايل) — مفيش دفع هنا. */
   try{ var w=document.getElementById('mzw'); if(w) w.remove(); }catch(e){}
   try{ window.__mzKeepCover=false; }catch(e){}
-  try{
-    ['mz_teacher_name','mz_teacher_email','mz_owner_name','mz_owner_gphoto','mz_admin_token','mz_admin_device','mz_admin_tenant','mz_admin_name'].forEach(function(k){ localStorage.removeItem(k); });
-    isAdminUnlocked=false; adminAccessLevel=null; adminToken=null;
-  }catch(e){}
   try{ closeAdmin(); }catch(e){}
   try{ if(window.mzCoverOff) mzCoverOff(); }catch(e){}
-  try{ if(typeof showGatePayment==='function') showGatePayment(); }catch(e){}
+  try{ var g=document.getElementById('gateOverlay'); if(g) g.classList.add('show'); }catch(e){}
 };
 
 /* ================= 4) بعد أول دخول: رفع الصورة + الجولة ================= */
@@ -38715,6 +38701,7 @@ html.mz-shell-lock body{position:fixed;left:0;right:0;width:100%;}
 <script id="mzgJs">
 (function(){
   'use strict';
+  return;                              /* كارت جيميل الطالب اتشال: جوجل للمدرس بس */
   if(window.__mzgReady) return;
   window.__mzgReady = true;
 
@@ -41141,8 +41128,12 @@ document.addEventListener('keydown', function(e){
       if(row && (row.status === 'ok' || row.status === 'suspended') && same(row.slug)) return oFlow.apply(this, arguments);
       /* مش مدرسها: لو الحساب مالك المنصة → إدارة، مش طالب */
       if(await ownerOpenHere()) return;
-      /* طالب حقيقي: نفس بوابة الاشتراك بالحرف */
-      return oFlow.apply(this, arguments);
+      /* مدرس منصة تانية: ممنوع يشوف بوابة دفع — بيفتح باب المدرس بتاعه */
+      if(row && row.status === 'ok'){ try{ location.replace('/t'); }catch(e){} return; }
+      /* جوجل مبقى مسار طالب: أي حساب تاني على رابط طالب بيتقفل، والطالب بيدخل برقمه */
+      try{ await _supabase.auth.signOut(); }catch(e){}
+      try{ if(typeof window.mzStudentGateFromGoogle==='function') window.mzStudentGateFromGoogle(); }catch(e){}
+      return;
     };
   }
 
@@ -41168,7 +41159,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.12';
+  var BUILD='2026-12-17.13';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
@@ -41213,6 +41204,7 @@ document.addEventListener('keydown', function(e){
   }
 
   window.mzRestoreStudentFromGoogle = async function(){
+    return 'off';                       /* جوجل للطلاب اتلغى — الطالب بيدخل برقم الموبايل بس */
     try{
       if(adminHere()) return 'admin';
       if(localStorage.getItem('mz_student_phone')) return 'local';
@@ -41241,8 +41233,7 @@ document.addEventListener('keydown', function(e){
     }catch(e){ return 'error'; }
   };
 
-  /* عند فتح المنصة بجلسة جوجل: نرجّعه لحالته بدل فورم التسجيل */
-  setTimeout(function(){ window.mzRestoreStudentFromGoogle(); }, 1200);
+  /* عند فتح المنصة: مفيش استرجاع بجلسة جوجل — الطالب برقم الموبايل بس */
 
   /* والرجوع من جوجل: نفس القرار قبل أي بوابة */
   var of = window.mzTeacherFlow;
@@ -41312,7 +41303,7 @@ document.addEventListener('keydown', function(e){
     o.innerHTML='<div class="as-card"><div class="as-grip"></div>'
       +'<div class="as-head"><div class="as-av"><i class="fa-solid fa-user-graduate"></i></div>'
       +'<div style="min-width:0"><div class="as-n">'+esc(m.name||'طالب')+'</div>'
-      +'<div class="as-m" style="direction:ltr;text-align:right">'+esc(email||'مش داخل بحساب جوجل')+'</div>'
+      +''
       +'<span class="as-role"><i class="fa-solid fa-circle-check"></i>طالب</span></div></div>'
       +'<div class="as-link"><small>رقم الموبايل المسجّل</small><div class="as-url"><span dir="ltr">'+esc(m.phone||'—')+'</span></div></div>'
       +'<div id="mzStuAct">'
