@@ -252,68 +252,86 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
       err('مش عرفنا نفتح جوجل — جرّب تاني');
     }
   }
-  function askPhone(email) {
-    head('رقم موبايلك', (email ? 'داخل بحساب ' + esc(email) + '. ' : '') + 'اكتب رقمك عشان نعرف حسابك، أو نسجّله لأول مرة.');
-    paint('<input id="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">' +
-      '<button class="go" id="next">التالي</button>');
-    $('next').onclick = lookup;
-    $('phone').addEventListener('keydown', function (e) { if (e.key === 'Enter') lookup(); });
-    setTimeout(function () { try { $('phone').focus(); } catch (e) {} }, 200);
+  /* ---- صفحة واحدة: الرقم الأول، وبعدين إما حسابه أو فورم الحساب الجديد ---- */
+  var LOOK = { phone: '', seq: 0, timer: null, found: null, out: null };
+  var HINT = 'style="color:var(--ink-soft);font-size:.86rem;margin:12px 2px;display:flex;gap:8px;align-items:center;justify-content:center;text-align:center"';
+  function slot(html) { var s = $('slot'); if (s) s.innerHTML = html; }
+
+  function singlePage() {
+    head('دخول الطالب', 'اكتب رقم موبايلك: لو الرقم جديد هتكمّل بياناتك هنا، ولو مسجّل هتلاقي حسابك على طول.');
+    paint('<input id="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="11">' +
+      '<div id="slot"></div>');
+    var inp = $('phone');
+    inp.addEventListener('input', onType);
+    inp.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var b = $('goBtn') || $('regSend');
+      if (b) b.click();
+    });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 200);
   }
-  async function lookup() {
-    var phone = norm($('phone').value);
+
+  /* البحث بيشتغل لما الرقم يبقى كامل (11 رقم) بعد وقفة قصيرة — مش مع كل حرف */
+  function onType() {
+    var v = norm($('phone').value);
     err('');
-    if (phone.length < 8) { err('اكتب رقم موبايل صحيح'); return; }
-    var b = $('next'); if (b) b.disabled = true;
+    clearTimeout(LOOK.timer);
+    if (v.length < 11 || v.slice(0, 2) !== '01') {
+      LOOK.seq++; LOOK.found = null; LOOK.out = null; LOOK.phone = '';
+      slot(v.length ? '<div ' + HINT + '>كمّل الرقم — 11 رقم</div>' : '');
+      return;
+    }
+    if (LOOK.phone === v && LOOK.found !== null) return;
+    LOOK.phone = v;
+    var myseq = ++LOOK.seq;
+    slot('<div ' + HINT + '><span class="spin"></span>بندوّر على الرقم…</div>');
+    LOOK.timer = setTimeout(function () { doLookup(v, myseq); }, 500);
+  }
+
+  async function doLookup(phone, myseq) {
     var r = null;
     try { r = await sb.rpc('student_phone_lookup', { p_slug: SLUG, p_phone: phone }); } catch (e) {}
-    if (b) b.disabled = false;
+    if (myseq !== LOOK.seq) return;
     var out = (r && r.data) || {};
-    if (!out.found) { register(phone); return; }
-    confirmIt(phone, out);
+    LOOK.found = !!out.found;
+    LOOK.out = out;
+    if (out.found) showExisting(phone, out); else showNew(phone);
   }
-  function confirmIt(phone, out) {
-    head('ده حسابك؟', 'لو ده حسابك، ابعت طلب لـ ' + esc(tname()) + ' يفعّل الدخول من الجهاز ده. جهازك القديم هيفضل شغال لحد ما يوافق.');
-    paint('<div class="who"><b>' + esc(out.name || 'بدون اسم') + '</b><small>' +
+
+  function showExisting(phone, out) {
+    slot('<div class="who"><b>' + esc(out.name || 'بدون اسم') + '</b><small>' +
       esc(stageLabel(out.stage) || out.stage || '') + ' · ' + esc(phone) + '</small></div>' +
-      '<button class="go" id="claim">أيوه، ده حسابي</button>' +
-      '<span class="lnk" id="notme">مش حسابي — سجّل حساب جديد</span>');
-    $('claim').onclick = function () { claim(phone); };
-    $('notme').onclick = function () { register(phone); };
+      '<button class="go" id="goBtn">ادخل على حسابي</button>' +
+      '<span class="lnk" id="fresh">الرقم ده مش رقمي — أسجّل رقم جديد</span>');
+    $('goBtn').onclick = function () { claim(phone); };
+    $('fresh').onclick = function () {
+      LOOK.seq++; LOOK.found = null; LOOK.out = null; LOOK.phone = '';
+      var i = $('phone');
+      if (i) { i.value = ''; i.focus(); }
+      slot('');
+    };
   }
-  async function claim(phone) {
-    var b = $('claim'); if (b) b.disabled = true; err('');
-    var r = null;
-    try { r = await sb.rpc('student_request_google', { p_slug: SLUG, p_phone: phone, p_device: device() }); } catch (e) {
-      err('مش قادر أبعت الطلب — جرّب تاني'); if (b) b.disabled = false; return; }
-    var out = (r && r.data) || {};
-    if (out.result === 'bound' || out.result === 'already') { enter(out.row || { phone: phone }); return; }
-    if (out.result === 'requested') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. جهازك القديم شغال لحد ما يوافق.'); return; }
-    if (out.result === 'account_taken') { if (b) b.disabled = false; err('الحساب ده مربوط بحساب تاني — كلّم ' + tname()); return; }
-    if (out.result === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
-    if (b) b.disabled = false;
-    err('مش قادر أبعت الطلب — جرّب تاني');
-  }
-  function register(phone) {
-    head('حساب جديد', 'الرقم ده مش مسجل عند <b>' + esc(tname()) + '</b>. سجّل بياناتك وارفع إيصال التحويل، والطلب هيوصل للمستر للموافقة.');
+
+  function showNew(phone) {
     var price = (settings && settings.subscription_price) || '';
     var vodafone = (settings && settings.vodafone_number) || (settings && settings.payment_number) || '';
-    paint(
+    slot(
+      '<div ' + HINT + '>الرقم ده جديد عند ' + esc(tname()) + ' — كمّل بياناتك وارفع إيصال التحويل.</div>' +
       (price || vodafone ? '<div class="pay-box"><div class="row price"><span>الاشتراك</span><span>' + esc(price || '') + '</span></div>' +
         (vodafone ? '<div class="row price"><span>فودافون كاش</span><span dir="ltr">' + esc(vodafone) + '</span></div>' : '') + '</div>' : '') +
       '<label class="f">اسمك بالكامل (اسم ولقب)</label><input id="regName" placeholder="اكتب اسمك الحقيقي بالكامل">' +
-      '<label class="f">رقم الموبايل</label><input id="regPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" value="' + esc(phone || '') + '">' +
       '<label class="f">الصف الدراسي (إجباري)</label><select id="regStage">' +
         '<option value="">اختر الصف الدراسي *</option>' +
         stages.map(function (s) { return '<option value="' + esc(s.key) + '">' + esc(s.label) + '</option>'; }).join('') +
       '</select>' +
       '<label class="f">صورة إيصال التحويل</label>' +
       '<label class="file" id="regFileLbl">اضغط لاختيار صورة الإيصال<input type="file" id="regFile" accept="image/*" style="display:none"></label>' +
-      '<button class="go" id="regSend">سجّل بياناتي</button>'
+      '<button class="go" id="regSend">سجّل وادخل</button>'
     );
     $('regFile').addEventListener('change', onReceipt);
-    $('regSend').onclick = submitRegistration;
+    $('regSend').onclick = function () { submitRegistration(phone); };
   }
+
   var receiptUrl = null;
   async function onReceipt() {
     var f = $('regFile') && $('regFile').files && $('regFile').files[0];
@@ -337,10 +355,10 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
       err('رفع الصورة فشل — جرّب صورة تانية');
     }
   }
-  async function submitRegistration() {
+  async function submitRegistration(phoneArg) {
     err('');
     var name = ($('regName').value || '').trim();
-    var phone = norm($('regPhone').value);
+    var phone = norm(phoneArg || LOOK.phone);
     var stage = $('regStage').value;
     if (!isRealName(name)) { err('اكتب اسمك الحقيقي الكامل (اسم ولقب على الأقل)'); return; }
     if (phone.length < 8) { err('اكتب رقم موبايل صحيح'); return; }
@@ -354,14 +372,14 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
       });
       if (r.error) throw r.error;
       var out = r.data || {};
-      if (out.result === 'needs_transfer') { confirmIt(phone, out.row || {}); return; }
+      if (out.result === 'needs_transfer') { LOOK.found = true; showExisting(phone, out.row || {}); return; }
       var row = out.row || {};
       ls('mz_student_phone', phone);
       try { await sb.rpc('student_bind_after_register', { p_slug: SLUG, p_phone: phone, p_device: device() }); } catch (e) {}
       if (out.result === 'moved_active' || row.status === 'active') { enter(row); return; }
       waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. هيوصلك ردّه في أقرب وقت.');
     } catch (e) {
-      if (b) { b.disabled = false; b.textContent = 'سجّل بياناتي'; }
+      if (b) { b.disabled = false; b.textContent = 'سجّل وادخل'; }
       var m = String((e && (e.message || e.details)) || e);
       err(/grade_required/.test(m) ? 'الصف الدراسي إجباري' : 'حدث خطأ — جرّب تاني');
     }
@@ -419,7 +437,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
     if (out.status === 'pending' && out.row) { enter(out.row); return; }
     if (out.status === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
     if (out.status === 'request_pending') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. جهازك القديم شغال لحد ما يوافق.'); return; }
-    askPhone(u.email || '');
+    singlePage();
   }
 
   /* --------------------------------------------------------------- start */
@@ -432,9 +450,9 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
   /* للعرض والمراجعة بس: بيفتح الشاشات من غير ما تسجّل دخول (مفيش أي كتابة على الداتا) */
   window.mzStudentPreview = {
     door: door,
-    askPhone: askPhone,
-    confirm: confirmIt,
-    register: register,
+    single: singlePage,
+    existing: showExisting,
+    fresh: showNew,
     waiting: waiting,
     enter: enter,
     settings: function () { return settings; },
