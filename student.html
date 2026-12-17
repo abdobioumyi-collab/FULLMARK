@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="robots" content="noindex">
+<title>دخول الطالب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ===== نفس متغيّرات المنصة الحقيقية (من index.html) ===== */
+:root{
+  --bg1:#DCE7F7;
+  --bg2:#E1E9F8;
+  --bg3:#EAF1FC;
+  --card:#FFFFFF;
+  --ink:#2C2230;
+  --ink-soft:#8C7B8A;
+  --line:rgba(44,34,48,0.10);
+  --primary:#C2577A;
+  --primary-deep:#8E3856;
+  --gold:#D3A94E;
+  --gold-deep:#A67F2E;
+  --teal:#4FA69A;
+  --teal-deep:#2E6B62;
+  --purple:#8462B8;
+  --purple-deep:#5B447F;
+  --danger:#C24C43;
+  --radius:24px;
+  --shadow:0 18px 44px rgba(44,34,48,0.14);
+  --glass-bg:rgba(255,255,255,0.55);
+  --glass-bg-strong:rgba(255,255,255,0.72);
+  --glass-border:rgba(255,255,255,0.65);
+  --transition:all .35s cubic-bezier(.19,1,.22,1);
+}
+*{ box-sizing:border-box; margin:0; padding:0; font-family:'Cairo',sans-serif; -webkit-tap-highlight-color:transparent; }
+html{ scroll-behavior:smooth; }
+/* ===== نفس خلفية المنصة ===== */
+body{
+  background:
+    radial-gradient(1200px 700px at 12% -10%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 60%),
+    radial-gradient(1000px 700px at 100% 0%, color-mix(in srgb, var(--purple) 16%, transparent), transparent 55%),
+    radial-gradient(900px 600px at 50% 100%, color-mix(in srgb, var(--teal) 14%, transparent), transparent 55%),
+    linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 55%, var(--bg3) 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex; align-items:center; justify-content:center;
+  padding:18px;
+}
+button{ font-family:inherit; }
+
+/* ===== نفس كارت باب الطالب في المنصة (#mzSg .c) ===== */
+.card{
+  width:100%; max-width:430px; background:#fff; border-radius:24px;
+  padding:22px 18px 18px; box-shadow:0 24px 60px rgba(0,0,0,.3);
+  max-height:calc(100vh - 40px); overflow:auto; position:relative;
+}
+h1{ margin:0 0 4px; font-size:1.12rem; font-weight:900; color:#2C2230; }
+p.sub{ margin:0 0 16px; font-size:.82rem; font-weight:700; color:#8B8073; line-height:1.9; }
+p.sub b{ color:#2C2230; font-weight:900; }
+
+/* ===== نفس أزرار وحقول المنصة ===== */
+.g{
+  width:100%; display:flex; align-items:center; justify-content:center; gap:10px; padding:14px;
+  border-radius:16px; border:2px solid #e6e1dd; background:#fff;
+  font:900 .98rem Cairo,sans-serif; color:#332B24; cursor:pointer;
+}
+.g:active{ transform:scale(.99); }
+.g[disabled]{ opacity:.6; cursor:default; }
+.go{
+  width:100%; margin-top:12px; padding:14px; border-radius:14px; border:0;
+  background:linear-gradient(135deg,#6a2c91,#c2577a); color:#fff;
+  font:900 1rem Cairo,sans-serif; cursor:pointer;
+}
+.go[disabled]{ opacity:.55; cursor:default; }
+input,select{
+  width:100%; padding:13px 14px; border-radius:14px; border:2px solid #e6e1dd;
+  font:800 1rem Cairo,sans-serif; color:#332B24; background:#fff;
+}
+input{ direction:ltr; text-align:left; }
+input::placeholder{ color:#b7ada2; }
+input:focus,select:focus{ outline:none; border-color:#6a2c91; }
+select{ text-align:right; }
+label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; color:#8B8073; }
+
+.lnk{ display:block; text-align:center; margin-top:14px; font:800 .78rem Cairo,sans-serif; color:#8B8073; cursor:pointer; text-decoration:underline; }
+
+/* ===== نفس صناديق المعلومات في المنصة ===== */
+.who{ margin:14px 0; padding:12px 14px; border-radius:16px; background:#f7f3f0; }
+.who b{ display:block; font-size:1rem; color:#2C2230; margin-bottom:2px; }
+.who small{ font-size:.78rem; font-weight:800; color:#8B8073; }
+.price{ display:flex; justify-content:space-between; align-items:center; padding:5px 0; font-weight:800; font-size:.85rem; }
+.price span:first-child{ color:var(--ink-soft); }
+.price span:last-child{ direction:ltr; color:var(--primary-deep); font-family:'Poppins',sans-serif; }
+.pay-box{ background:var(--glass-bg-strong); border-radius:18px; padding:16px 18px; margin-bottom:16px; text-align:right; }
+.tag{ display:inline-block; padding:3px 10px; border-radius:999px; font:800 .72rem Cairo,sans-serif; }
+.tag.active{ background:#e6f6ee; color:#1f7a4d; }
+.tag.pending{ background:#fff3d6; color:#8a6100; }
+.tag.kicked{ background:#fdecea; color:#96291d; }
+
+.file{ display:block; margin-top:6px; padding:14px; border:2px dashed #e6e1dd; border-radius:14px;
+       text-align:center; font:800 .85rem Cairo,sans-serif; color:#8B8073; cursor:pointer; }
+.file.ok{ border-color:#9ad3b4; color:#1f7a4d; }
+.err{ margin-top:10px; padding:10px 12px; border-radius:12px; background:#fdecea; color:#96291d;
+      font:800 .8rem Cairo,sans-serif; display:none; line-height:1.8; }
+.spin{ width:16px; height:16px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff;
+       border-radius:50%; animation:sp .7s linear infinite; display:inline-block; vertical-align:-3px; margin-inline-end:6px; }
+@keyframes sp{ to{ transform:rotate(360deg); } }
+.hide{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1 id="h">دخول الطالب</h1>
+  <p class="sub" id="sub">بنجهّز الصفحة…</p>
+  <div id="body"></div>
+  <div class="err" id="err"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SUPABASE_URL = 'https://zjiwomeupvvsvoodubyq.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_zQwGJrEzdgnlcGM4C48ALw_7DGS1YDy';
+  var BUCKET = 'app-images';
+
+  var qs = new URLSearchParams(location.search);
+  var SLUG = (qs.get('t') || '').toLowerCase();
+  var sb = null;
+  var settings = null;
+  var stages = [];
+  var busy = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k);
+    if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function device() {
+    var d = ls('mz_device_token');
+    if (!d) { d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12); ls('mz_device_token', d); }
+    return d;
+  }
+  function tname() { return (settings && settings.teacher_name) || 'المستر'; }
+  function err(msg) { var e = $('err'); if (!e) return; if (!msg) { e.style.display = 'none'; e.textContent = ''; return; }
+    e.textContent = msg; e.style.display = 'block'; }
+  function head(title, sub) { $('h').textContent = title; $('sub').innerHTML = sub || ''; }
+  function paint(html) { $('body').innerHTML = html; }
+  function norm(v) {
+    var d = String(v || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
+    if (d.indexOf('0020') === 0) d = '0' + d.slice(4);
+    else if (d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2);
+    if (d.length === 9) d = '0' + d;
+    return d;
+  }
+  function isRealName(n) { return String(n || '').trim().split(/\s+/).filter(Boolean).length >= 2; }
+
+  /* ---------------------------------------------------------------- stages */
+  var DEFAULT_STAGES = [
+    { key: 'found', label: 'كورس التأسيسي' },
+    { key: 'prep3', label: 'الصف الثالث الإعدادي' },
+    { key: 'sec1', label: 'الصف الأول الثانوي' },
+    { key: 'sec2', label: 'الصف الثاني الثانوي' },
+    { key: 'sec3', label: 'الصف الثالث الثانوي' }
+  ];
+  function buildStages() {
+    var list = DEFAULT_STAGES.slice();
+    var custom = (settings && settings.custom_stages) || [];
+    if (Array.isArray(custom)) custom.forEach(function (s) {
+      if (s && s.key && list.every(function (x) { return x.key !== s.key; })) list.push({ key: s.key, label: s.label || s.key });
+    });
+    var names = (settings && settings.stage_names) || {};
+    list = list.map(function (s) { return { key: s.key, label: names[s.key] || s.label }; });
+    var order = (settings && settings.stage_order) || [];
+    if (Array.isArray(order) && order.length) {
+      list.sort(function (a, b) {
+        var ia = order.indexOf(a.key), ib = order.indexOf(b.key);
+        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+      });
+    }
+    var hidden = (settings && settings.stage_status) || {};
+    stages = list.filter(function (s) {
+      var st = hidden[s.key];
+      return !(st && st.mode === 'hidden');
+    });
+    if (!stages.length) stages = DEFAULT_STAGES.slice();
+  }
+  function stageLabel(key) {
+    var s = stages.filter(function (x) { return x.key === key; })[0];
+    return s ? s.label : (key || '');
+  }
+
+  /* ------------------------------------------------------------- settings */
+  async function loadSettings() {
+    try {
+      var r = await sb.from('app_settings').select('*').eq('id', 1).maybeSingle();
+      settings = (r && r.data) || {};
+    } catch (e) { settings = {}; }
+    buildStages();
+  }
+
+  /* ---------------------------------------------------------------- flows */
+  function door() {
+    head('دخول الطالب', 'منصة <b>' + esc(tname()) + '</b>. سجّل دخولك بحسابك، والمنصة تفتكرك على أي جهاز.');
+    paint(
+      '<button class="g" id="btnGoogle">' + googleIcon() + ' المتابعة بحساب جوجل</button>' +
+      '<span class="lnk" id="btnWa">مش معاك جيميل؟ كلّم ' + esc(tname()) + '</span>'
+    );
+    $('btnGoogle').onclick = google;
+    $('btnWa').onclick = function () {
+      var w = (settings && settings.whatsapp_number) || '';
+      if (w) { location.href = 'https://wa.me/' + String(w).replace(/\D/g, ''); return; }
+      alert('كلّم ' + tname());
+    };
+  }
+  function lockIcon() {
+    return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+  }
+  function clockIcon() {
+    return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+  }
+  function googleIcon() {
+    return '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">' +
+      '<path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.3l7.8 6.1C12.2 13.4 17.6 9.5 24 9.5z"/>' +
+      '<path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.7c-.3 2.1-1.7 5.2-4.8 7.3l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.4z"/>' +
+      '<path fill="#FBBC05" d="M10.3 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.7 0 20.2 0 24s.9 7.3 2.5 10.7l7.8-6.1z"/>' +
+      '<path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.5l-7.5-5.8c-2 1.4-4.7 2.4-7.8 2.4-6.4 0-11.8-3.9-13.7-9.4l-7.8 6.1C6.4 42.6 14.6 48 24 48z"/></svg>';
+  }
+  async function google() {
+    if (busy) return;
+    busy = true; err('');
+    var b = $('btnGoogle'); if (b) b.disabled = true;
+    try {
+      var r = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: location.origin + location.pathname + location.search,
+          queryParams: { prompt: 'select_account' }
+        }
+      });
+      if (r && r.error) throw r.error;
+    } catch (e) {
+      busy = false; if (b) b.disabled = false;
+      err('مش عرفنا نفتح جوجل — جرّب تاني');
+    }
+  }
+  /* ---- صفحة واحدة: الرقم الأول، وبعدين إما حسابه أو فورم الحساب الجديد ---- */
+  var LOOK = { phone: '', seq: 0, timer: null, found: null, out: null };
+  /* ---- install prompt (يظهر في شاشة الانتظار، قبل ما الطالب يدخل) ---- */
+  var DEFERRED = null, INSTALLED = false;
+  try {
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); DEFERRED = e; window.__mzBIP = true; paintInstall(); });
+    window.addEventListener('appinstalled', function () { INSTALLED = true; DEFERRED = null; paintInstall(); });
+  } catch (e) {}
+  function standalone() {
+    try { return (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; }
+  }
+  function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+  function paintInstall() {
+    var box = $('inst'), btn = $('instYes'), line = $('instIos');
+    if (!box) return;
+    if (standalone() || INSTALLED) { box.style.display = 'none'; return; }
+    if (DEFERRED) {                     /* أندرويد/كروم: زرار واحد بيندّي برومبت التثبيت الحقيقي */
+      box.style.display = 'block';
+      if (btn) btn.style.display = 'block';
+      if (line) line.style.display = 'none';
+      return;
+    }
+    if (isIOS()) {                      /* آيفون: مفيش API، سطر واحد بس */
+      box.style.display = 'block';
+      if (btn) btn.style.display = 'none';
+      if (line) line.style.display = 'block';
+      return;
+    }
+    box.style.display = 'none';         /* متصفح تاني من غير برومبت: مانعرضش حاجة */
+  }
+  function installTap() {
+    if (!DEFERRED) return;
+    try { DEFERRED.prompt(); } catch (e) {}
+    try { DEFERRED.userChoice && DEFERRED.userChoice.then(function () { DEFERRED = null; paintInstall(); }); } catch (e) {}
+  }
+  var HINT = 'style="color:var(--ink-soft);font-size:.86rem;margin:12px 2px;display:flex;gap:8px;align-items:center;justify-content:center;text-align:center"';
+  function slot(html) { var s = $('slot'); if (s) s.innerHTML = html; }
+
+  function singlePage() {
+    head('دخول الطالب', 'اكتب رقم موبايلك: لو الرقم جديد هتكمّل بياناتك هنا، ولو مسجّل هتلاقي حسابك على طول.');
+    paint('<input id="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" maxlength="11">' +
+      '<div id="slot"></div>');
+    var inp = $('phone');
+    inp.addEventListener('input', onType);
+    inp.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var b = $('goBtn') || $('regSend');
+      if (b) b.click();
+    });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 200);
+  }
+
+  /* البحث بيشتغل لما الرقم يبقى كامل (11 رقم) بعد وقفة قصيرة — مش مع كل حرف */
+  function onType() {
+    var v = norm($('phone').value);
+    err('');
+    clearTimeout(LOOK.timer);
+    if (v.length < 11 || v.slice(0, 2) !== '01') {
+      LOOK.seq++; LOOK.found = null; LOOK.out = null; LOOK.phone = '';
+      slot(v.length ? '<div ' + HINT + '>كمّل الرقم — 11 رقم</div>' : '');
+      return;
+    }
+    if (LOOK.phone === v && LOOK.found !== null) return;
+    LOOK.phone = v;
+    var myseq = ++LOOK.seq;
+    slot('<div ' + HINT + '><span class="spin"></span>بندوّر على الرقم…</div>');
+    LOOK.timer = setTimeout(function () { doLookup(v, myseq); }, 500);
+  }
+
+  async function doLookup(phone, myseq) {
+    var r = null;
+    try { r = await sb.rpc('student_phone_lookup', { p_slug: SLUG, p_phone: phone }); } catch (e) {}
+    if (myseq !== LOOK.seq) return;
+    var out = (r && r.data) || {};
+    LOOK.found = !!out.found;
+    LOOK.out = out;
+    if (out.found) showExisting(phone, out); else showNew(phone);
+  }
+
+  function showExisting(phone, out) {
+    slot('<div class="who"><b>' + esc(out.name || 'بدون اسم') + '</b><small>' +
+      esc(stageLabel(out.stage) || out.stage || '') + ' · ' + esc(phone) + '</small></div>' +
+      '<button class="go" id="goBtn">ادخل على حسابي</button>' +
+      '<span class="lnk" id="fresh">الرقم ده مش رقمي — أسجّل رقم جديد</span>');
+    $('goBtn').onclick = function () { claim(phone); };
+    $('fresh').onclick = function () {
+      LOOK.seq++; LOOK.found = null; LOOK.out = null; LOOK.phone = '';
+      var i = $('phone');
+      if (i) { i.value = ''; i.focus(); }
+      slot('');
+    };
+  }
+
+  function showNew(phone) {
+    var price = (settings && settings.subscription_price) || '';
+    var vodafone = (settings && settings.vodafone_number) || (settings && settings.payment_number) || '';
+    slot(
+      '<div ' + HINT + '>الرقم ده جديد عند ' + esc(tname()) + ' — كمّل بياناتك وارفع إيصال التحويل.</div>' +
+      (price || vodafone ? '<div class="pay-box"><div class="row price"><span>الاشتراك</span><span>' + esc(price || '') + '</span></div>' +
+        (vodafone ? '<div class="row price"><span>فودافون كاش</span><span dir="ltr">' + esc(vodafone) + '</span></div>' : '') + '</div>' : '') +
+      '<label class="f">اسمك بالكامل (اسم ولقب)</label><input id="regName" placeholder="اكتب اسمك الحقيقي بالكامل">' +
+      '<label class="f">الصف الدراسي (إجباري)</label><select id="regStage">' +
+        '<option value="">اختر الصف الدراسي *</option>' +
+        stages.map(function (s) { return '<option value="' + esc(s.key) + '">' + esc(s.label) + '</option>'; }).join('') +
+      '</select>' +
+      '<label class="f">صورة إيصال التحويل</label>' +
+      '<label class="file" id="regFileLbl">اضغط لاختيار صورة الإيصال<input type="file" id="regFile" accept="image/*" style="display:none"></label>' +
+      '<button class="go" id="regSend">سجّل وادخل</button>'
+    );
+    $('regFile').addEventListener('change', onReceipt);
+    $('regSend').onclick = function () { submitRegistration(phone); };
+  }
+
+  var receiptUrl = null;
+  async function onReceipt() {
+    var f = $('regFile') && $('regFile').files && $('regFile').files[0];
+    if (!f) return;
+    var lbl = $('regFileLbl');
+    lbl.textContent = 'بنرفع الصورة…';
+    receiptUrl = null;
+    try {
+      var ext = (f.name.split('.').pop() || 'jpg').toLowerCase().slice(0, 4);
+      var path = 'receipts/' + SLUG + '/' + device() + '-' + Date.now() + '.' + ext;
+      var up = await sb.storage.from(BUCKET).upload(path, f, { contentType: f.type || 'image/jpeg', upsert: false });
+      if (up.error) throw up.error;
+      var pub = sb.storage.from(BUCKET).getPublicUrl(path);
+      receiptUrl = (pub && pub.data && pub.data.publicUrl) || null;
+      if (!receiptUrl) throw new Error('no url');
+      lbl.classList.add('ok');
+      lbl.textContent = '✅ تم رفع الإيصال';
+    } catch (e) {
+      receiptUrl = null;
+      lbl.textContent = 'مش قادر أرفع الصورة — جرّب تاني';
+      err('رفع الصورة فشل — جرّب صورة تانية');
+    }
+  }
+  async function submitRegistration(phoneArg) {
+    err('');
+    var name = ($('regName').value || '').trim();
+    var phone = norm(phoneArg || LOOK.phone);
+    var stage = $('regStage').value;
+    if (!isRealName(name)) { err('اكتب اسمك الحقيقي الكامل (اسم ولقب على الأقل)'); return; }
+    if (phone.length < 8) { err('اكتب رقم موبايل صحيح'); return; }
+    if (!stage) { err('اختر صفك الدراسي'); return; }
+    if (!receiptUrl) { err('ارفع صورة إيصال التحويل الأول'); return; }
+    var b = $('regSend'); if (b) { b.disabled = true; b.innerHTML = '<span class="spin"></span>بنبعت…'; }
+    try {
+      var r = await sb.rpc('student_register', {
+        p_slug: SLUG, p_phone: phone, p_name: name, p_stage: stage,
+        p_device: device(), p_screenshot: receiptUrl, p_hash: null
+      });
+      if (r.error) throw r.error;
+      var out = r.data || {};
+      if (out.result === 'needs_transfer') { LOOK.found = true; showExisting(phone, out.row || {}); return; }
+      var row = out.row || {};
+      ls('mz_student_phone', phone);
+      try { await sb.rpc('student_bind_after_register', { p_slug: SLUG, p_phone: phone, p_device: device() }); } catch (e) {}
+      if (out.result === 'moved_active' || row.status === 'active') { enter(row); return; }
+      waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. هيوصلك ردّه في أقرب وقت.');
+    } catch (e) {
+      if (b) { b.disabled = false; b.textContent = 'سجّل وادخل'; }
+      var m = String((e && (e.message || e.details)) || e);
+      err(/grade_required/.test(m) ? 'الصف الدراسي إجباري' : 'حدث خطأ — جرّب تاني');
+    }
+  }
+  var POLL = null;
+  function stopPoll() { if (POLL) { clearInterval(POLL); POLL = null; } }
+  function waiting(title, text) {
+    head(title, text);
+    ls('mz_wait_state', JSON.stringify({ t: title, s: text }));
+    paint('<div class="who"><b>' + esc(tname()) + '</b><small><span class="dot"></span> بنشوف حالة طلبك… هتدخل لوحدك أول ما ' + esc(tname()) + ' توافق</small></div>' +
+      '<div id="inst" style="display:none;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line,#e6e0e4);border-radius:16px;text-align:center;background:var(--card,#fff)">' +
+        '<button class="go" id="instYes" type="button" style="display:none;font-size:.9rem;padding:11px 14px">ثبّت التطبيق على موبايلك</button>' +
+        '<div id="instIos" style="display:none;font-size:.82rem;color:var(--ink-soft);line-height:1.6">من سفاري: زرار المشاركة ← «إضافة للشاشة الرئيسية»</div>' +
+      '</div>' +
+      '<button class="lnk" id="again" type="button" style="border:0;background:none;width:100%">تحديث الحالة</button>');
+    $('again').onclick = pollNow;
+    if ($('instYes')) $('instYes').onclick = installTap;
+    paintInstall();
+    stopPoll();
+    POLL = setInterval(pollNow, 5000);
+    setTimeout(pollNow, 1200);
+  }
+  async function pollNow() {
+    var phone = ls('mz_student_phone') || LOOK.phone || '';
+    if (!phone) { boot(); return; }
+    var r = null;
+    try { r = await sb.rpc('student_get_status', { p_slug: SLUG, p_phone: phone, p_device: device() }); } catch (e) {}
+    var out = (r && r.data) || {};
+    var row = out.row || out || {};
+    if (out.status === 'active' || row.status === 'active') { stopPoll(); enter(row); return; }
+    if (out.status === 'kicked' || row.status === 'kicked') { stopPoll(); waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
+    try { if ($('again')) $('again').textContent = 'تحديث الحالة'; } catch (e) {}
+  }
+  function enter(row) {
+    stopPoll();
+    ls('mz_wait_state', null);
+    var phone = (row && row.phone) || ls('mz_student_phone') || '';
+    if (phone) ls('mz_student_phone', phone);
+    if (row && row.device_token) ls('mz_device_token', row.device_token);
+    var status = (row && row.status) || 'pending';
+    var stage = stageLabel((row && row.stage_key) || (row && row.stage) || '');
+    var email = (row && (row.google_email || row.email)) || '';
+    head('أهلاً ' + esc((row && row.name) || ''), 'إنت داخل على منصة <b>' + esc(tname()) + '</b>.');
+    paint(
+      '<div class="who"><b>' + esc((row && row.name) || '') + '</b><small>' + esc(stage) +
+        (phone ? ' · ' + esc(phone) : '') + '</small></div>' +
+      '<div class="price"><span>حالتك</span><span class="tag ' + esc(status) + '">' +
+        (status === 'active' ? 'مفعّل' : status === 'kicked' ? 'موقوف' : 'مستني الموافقة') + '</span></div>' +
+      (email ? '<div class="price"><span>الحساب</span><span dir="ltr">' + esc(email) + '</span></div>' : '') +
+      '<button class="go" id="open">افتح المنصة</button>' +
+      '<span class="lnk" id="out">تسجيل الخروج من الحساب</span>'
+    );
+    $('open').onclick = function () { location.href = '/' + '?t=' + encodeURIComponent(SLUG); };
+    $('out').onclick = signOut;
+  }
+  async function signOut() {
+    try { await sb.auth.signOut(); } catch (e) {}
+    ls('mz_student_phone', null);
+    door();
+  }
+
+  /* ----------------------------------------------------------------- boot */
+  async function boot() {
+    if (!SLUG) {
+      head('الرابط ناقص', 'افتح رابط المدرس اللي فيه <span dir="ltr">?t=</span> كود المنصة.');
+      paint('');
+      return;
+    }
+    head('دخول الطالب', 'بنحمّل…');
+    paint('');
+    if (!settings) await loadSettings();
+    var s = null;
+    try { s = await sb.auth.getSession(); } catch (e) {}
+    var u = s && s.data && s.data.session && s.data.session.user;
+    if (!u) { door(); return; }
+    var r = null;
+    try { r = await sb.rpc('student_google_login', { p_slug: SLUG, p_device: device() }); } catch (e) {}
+    var out = (r && r.data) || {};
+    if (out.status === 'ok' && out.row) { enter(out.row); return; }
+    if (out.status === 'pending' && out.row) { enter(out.row); return; }
+    if (out.status === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
+    if (out.status === 'request_pending') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. جهازك القديم شغال لحد ما يوافق.'); return; }
+    var saved = null;
+    try { saved = JSON.parse(ls('mz_wait_state') || 'null'); } catch (e) {}
+    if (saved && saved.t && ls('mz_student_phone')) { waiting(saved.t, saved.s || ''); return; }
+    singlePage();
+  }
+
+  /* --------------------------------------------------------------- start */
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    global: { headers: SLUG ? { 'x-tenant': SLUG } : {} }
+  });
+  try {
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN') setTimeout(boot, 400); });
+  } catch (e) {}
+  /* للعرض والمراجعة بس: بيفتح الشاشات من غير ما تسجّل دخول (مفيش أي كتابة على الداتا) */
+  window.mzStudentPreview = {
+    door: door,
+    single: singlePage,
+    existing: showExisting,
+    fresh: showNew,
+    waiting: waiting,
+    enter: enter,
+    settings: function () { return settings; },
+    stages: function () { return stages; }
+  };
+  document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState !== 'loading') boot();
+})();
+</script>
+</body>
+</html>
