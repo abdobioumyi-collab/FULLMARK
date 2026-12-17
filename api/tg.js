@@ -121,9 +121,12 @@ module.exports = async (req, res) => {
     if (q.start) {
       const verifier = b64url(crypto.randomBytes(32));
       const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
-      const state = b64url(crypto.randomBytes(16));
+      const nonce = b64url(crypto.randomBytes(12));
+      /* the verifier travels inside state: a cookie can be dropped by an in-app
+         browser, and a lost verifier makes Telegram answer invalid_grant */
+      const state = nonce + '.' + verifier + '.' + b64url(safeBack);
       setCookie(res, 'mztg_v', verifier, 600);
-      setCookie(res, 'mztg_s', state + '|' + safeBack, 600);
+      setCookie(res, 'mztg_s', nonce + '|' + safeBack, 600);
       const u = new URL(AUTH);
       u.searchParams.set('client_id', cfg.id);
       u.searchParams.set('redirect_uri', origin + '/api/tg');
@@ -137,9 +140,15 @@ module.exports = async (req, res) => {
 
     /* ---- step 2: return ---- */
     const ck = cookies(req);
-    const verifier = ck.mztg_v || '';
-    const [state, savedBack] = String(ck.mztg_s || '').split('|');
-    if (!q.code || !state || q.state !== state) throw new Error('state');
+    const parts = String(q.state || '').split('.');
+    const nonce = parts[0] || '';
+    const verifier = parts[1] || ck.mztg_v || '';
+    let savedBack = '/';
+    try { savedBack = decodeURIComponent(Buffer.from(parts[2] || '', 'base64url').toString('utf8')) || '/'; } catch (e) { savedBack = '/'; }
+    if (!savedBack || savedBack[0] !== '/') savedBack = '/';
+    if (q.error) throw new Error('telegram: ' + String(q.error));
+    if (!q.code || !nonce) throw new Error('state');
+    if (ck.mztg_s && String(ck.mztg_s).split('|')[0] !== nonce) throw new Error('state_mismatch');
 
     const form = new URLSearchParams({
       grant_type: 'authorization_code',
@@ -149,9 +158,14 @@ module.exports = async (req, res) => {
       client_secret: cfg.secret,
       code_verifier: verifier
     });
-    const tr = await fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString() });
-    const tj = await tr.json();
-    if (!tr.ok || !tj.id_token) throw new Error('token_exchange');
+    const basic = Buffer.from(cfg.id + ':' + cfg.secret).toString('base64');
+    const tr = await fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + basic }, body: form.toString() });
+    let tj = null;
+    try { tj = await tr.json(); } catch (e) { tj = null; }
+    if (!tr.ok || !tj || !tj.id_token) {
+      const why = tj && (tj.error_description || tj.error) ? String(tj.error_description || tj.error) : 'no_body';
+      throw new Error('token_exchange ' + tr.status + ' ' + why);
+    }
 
     const claims = await verifyIdToken(tj.id_token, cfg.id);
     const sub = String(claims.sub || claims.id || '');
