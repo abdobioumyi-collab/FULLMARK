@@ -97,22 +97,68 @@
   function close() { var o = $('mzSg'); if (o) o.remove(); }
   function err(msg) { var e = $('mzSgErr'); if (e) { e.textContent = msg; e.style.display = 'block'; } }
 
-  /* ------------------------------------------------ رجوع من جوجل */
-  /* الباب ده هو اللي بيملك رجوعه من جوجل. معالج رجوع باب المدرس (mzAfterOAuth)
-     بياخد الجلسة الجديدة، يجرّب يدخّل صاحبها كمدرس، مالوش حساب مدرس، فيعمل
-     signOut — فالطالب يرجع من جوجل مش داخل. بنمنعه يشتغل على رجوع الباب ده. */
+  /* -------------------------------------- رابط طالب: مفيش مسار مدرس */
+  /* على رابط ?t=<كود المدرس> الطالب هو الوحيد اللي ليه وجود. تلات حاجات كانت
+     بتخرّج الطالب من بابه:
+       1. رجوع جوجل كان بيتعامل معاه كرجوع مدرس (mzAfterOAuth ← mzTeacherFlow)
+          فالطالب بيتقفل بعد ما يدخل.
+       2. زرار جوجل بتاع البوابة وزرار «واحد لكل الناس» كانوا بيبعتوا
+          redirectTo = mzTeacherUrl(MZ_TENANT) — يعني يرجع على رابط المدرس.
+       3. أي حساب مدرس في منصة تانية كان بيتحوّل للوحة المدرس.
+     هنا بنسدّ التلاتة على رابط الطالب، وبنحرس كمان دخول لوحة المدرس نفسها. */
+  function studentLink() { return !!slug(); }
+
+  /* 1) رجوع جوجل على رابط طالب = ملك باب الطالب، مهما كانت العلامة اللي قبله */
   function guardOAuthReturn() {
     var o = window.mzAfterOAuth;
     if (typeof o !== 'function' || o.__mzSgGuard) return;
     var w = function () {
-      var at = 0;
-      try { at = Number(ls('mz_sg_intent') || 0); } catch (e) {}
-      if (at && (Date.now() - at) < 600000 && slug()) return Promise.resolve();
+      if (studentLink()) {
+        /* شاشة الغطا بتتحط مع أي رجوع من جوجل — بنشيلها هنا بدل ما تفضل ١٥ ثانية */
+        try { window.__mzKeepCover = false; if (window.mzCoverOff) window.mzCoverOff(); } catch (e) {}
+        return Promise.resolve();
+      }
       return o.apply(this, arguments);
     };
     w.__mzSgGuard = 1;
     try { window.mzAfterOAuth = w; } catch (e) {}
   }
+
+  /* 2) كل زرار جوجل في الصفحة بيرجع على نفس رابط الطالب، ومن غير علامة مدرس */
+  function guardStudentSignIn() {
+    var c = sb();
+    if (!c || !c.auth || typeof c.auth.signInWithOAuth !== 'function' || c.auth.__mzSgOAuth) return;
+    var o = c.auth.signInWithOAuth;
+    c.auth.signInWithOAuth = function (args) {
+      try {
+        if (studentLink()) {
+          args = args || {};
+          args.options = args.options || {};
+          args.options.redirectTo = location.origin + location.pathname + location.search;
+          ls('mz_sg_intent', String(Date.now()));
+          ls('mz_oauth_pending', null);
+        }
+      } catch (e) {}
+      return o.call(c.auth, args);
+    };
+    c.auth.__mzSgOAuth = 1;
+  }
+
+  /* 3) مسار المدرس ولوحة المدرس مقفولين على رابط الطالب — والباب بيرجع يشتغل */
+  function guardTeacherPath() {
+    ['mzTeacherFlow', 'mzEnterAsTeacher', 'mzOwnerFlow'].forEach(function (n) {
+      var o = window[n];
+      if (typeof o !== 'function' || o.__mzSgNoTeacher) return;
+      var w = function () {
+        if (studentLink()) { try { boot(); } catch (e) {} return Promise.resolve(); }
+        return o.apply(this, arguments);
+      };
+      w.__mzSgNoTeacher = 1;
+      try { window[n] = w; } catch (e) {}
+    });
+  }
+
+  function guardStudentLink() { guardOAuthReturn(); guardStudentSignIn(); guardTeacherPath(); }
 
   /* ------------------------------------------------------------ entry */
   function enter(phone, device) {
@@ -317,9 +363,9 @@
   }
 
   function start() {
+    guardStudentLink();
+    window.addEventListener('load', guardStudentLink);   /* لو اتلفّ أي واحد منهم قبل التحميل */
     if (off()) return;
-    guardOAuthReturn();
-    window.addEventListener('load', guardOAuthReturn);
     wrapGates();
     setInterval(refreshName, 900);
     setTimeout(boot, 1200);
