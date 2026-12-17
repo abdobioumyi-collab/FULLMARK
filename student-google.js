@@ -97,6 +97,23 @@
   function close() { var o = $('mzSg'); if (o) o.remove(); }
   function err(msg) { var e = $('mzSgErr'); if (e) { e.textContent = msg; e.style.display = 'block'; } }
 
+  /* ------------------------------------------------ رجوع من جوجل */
+  /* الباب ده هو اللي بيملك رجوعه من جوجل. معالج رجوع باب المدرس (mzAfterOAuth)
+     بياخد الجلسة الجديدة، يجرّب يدخّل صاحبها كمدرس، مالوش حساب مدرس، فيعمل
+     signOut — فالطالب يرجع من جوجل مش داخل. بنمنعه يشتغل على رجوع الباب ده. */
+  function guardOAuthReturn() {
+    var o = window.mzAfterOAuth;
+    if (typeof o !== 'function' || o.__mzSgGuard) return;
+    var w = function () {
+      var at = 0;
+      try { at = Number(ls('mz_sg_intent') || 0); } catch (e) {}
+      if (at && (Date.now() - at) < 600000 && slug()) return Promise.resolve();
+      return o.apply(this, arguments);
+    };
+    w.__mzSgGuard = 1;
+    try { window.mzAfterOAuth = w; } catch (e) {}
+  }
+
   /* ------------------------------------------------------------ entry */
   function enter(phone, device) {
     ls('mz_student_phone', phone);
@@ -148,7 +165,7 @@
       return;
     }
     try {
-      ls('mz_sg_intent', '1');
+      ls('mz_sg_intent', String(Date.now()));   /* وقت البدء: بيقفل مسار رجوع باب المدرس مؤقتًا */
       c.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -301,6 +318,8 @@
 
   function start() {
     if (off()) return;
+    guardOAuthReturn();
+    window.addEventListener('load', guardOAuthReturn);
     wrapGates();
     setInterval(refreshName, 900);
     setTimeout(boot, 1200);
