@@ -128,6 +128,7 @@
 </head>
 <body>
 <div class="card" id="card">
+  <div class="badge" id="badge" hidden></div>
   <h1 id="h">دخول الطالب</h1>
   <p class="sub" id="sub">بنجهّز الصفحة…</p>
   <div id="body"></div>
@@ -163,7 +164,12 @@
   function tname() { return (settings && settings.teacher_name) || 'المستر'; }
   function err(msg) { var e = $('err'); if (!e) return; if (!msg) { e.style.display = 'none'; e.textContent = ''; return; }
     e.textContent = msg; e.style.display = 'block'; }
-  function head(title, sub) { $('h').textContent = title; $('sub').innerHTML = sub || ''; }
+  function setBadge(svg) {
+    var b = $('badge'); if (!b) return;
+    if (!svg) { b.hidden = true; b.innerHTML = ''; return; }
+    b.hidden = false; b.innerHTML = svg;
+  }
+  function head(title, sub) { setBadge(null); $('h').textContent = title; $('sub').innerHTML = sub || ''; }
   function paint(html) { $('body').innerHTML = html; }
   function norm(v) {
     var d = String(v || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
@@ -220,9 +226,9 @@
 
   /* ---------------------------------------------------------------- flows */
   function door() {
+    setBadge(lockIcon());
     head('دخول الطالب', 'منصة <b>' + esc(tname()) + '</b>. سجّل دخولك بحسابك، والمنصة تفتكرك على أي جهاز.');
     paint(
-      '<div class="badge">' + lockIcon() + '</div>' +
       '<button class="g" id="btnGoogle">' + googleIcon() + ' المتابعة بحساب جوجل</button>' +
       '<span class="lnk" id="btnWa">مش معاك جيميل؟ كلّم ' + esc(tname()) + '</span>'
     );
@@ -382,8 +388,8 @@
   }
   function waiting(title, text) {
     head(title, text);
-    paint('<div class="badge">' + clockIcon() + '</div>' +
-      '<div class="who"><b>' + esc(tname()) + '</b><small><span class="dot"></span> هيوصلك ردّه في أقرب وقت</small></div>' +
+    setBadge(clockIcon());
+    paint('<div class="who"><b>' + esc(tname()) + '</b><small><span class="dot"></span> هيوصلك ردّه في أقرب وقت</small></div>' +
       '<button class="g" id="again">تحديث الحالة</button>');
     $('again').onclick = boot;
   }
