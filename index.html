@@ -136,6 +136,59 @@ window.mzAppReturnPill=function(){
 };
 })();
 </script>
+<script id="mzStudentOnly">
+/* ===== على رابط الطالب (?t=كود المدرس) تطبيق المدرس مالوش وجود =====
+   الباب بيتحدد من الرابط في السكربت اللي فوق، وده أول سكربت بعده: بنقفل مسارات
+   المدرس (رجوع جوجل، دخول المدرس، لوحة المالك، زرار «لوحة المدرس») قبل ما
+   تتعرّف أصلًا، وبنعيد القفل بعد كل مرحلة تحميل عشان أي تعريف جديد للدوال دي
+   ما يفلتش. على رابط المدرس (من غير ?t=) مفيش أي تغيير. */
+(function(){
+  var NAMES=['mzAfterOAuth','mzTeacherFlow','mzEnterAsTeacher','mzOwnerFlow','mzoOpen','mzAppReturnPill'];
+  function onStudentLink(){ return !!window.MZ_TENANT; }
+  function seal(){
+    if(!onStudentLink()) return;
+    NAMES.forEach(function(n){
+      var o=window[n];
+      if(typeof o!=='function'||o.__mzStuSeal) return;
+      var w=function(){
+        if(onStudentLink()){
+          try{ if(window.mzCoverOff) window.mzCoverOff(); }catch(e){}
+          try{ if(typeof window.mzStudentDoor==='function') window.mzStudentDoor(); }catch(e){}
+          return Promise.resolve();
+        }
+        return o.apply(this,arguments);
+      };
+      w.__mzStuSeal=1;
+      try{ window[n]=w; }catch(e){}
+    });
+    /* كل زرار جوجل في الصفحة بيرجع على نفس رابط الطالب، ومن غير علامة مدرس */
+    try{
+      var c=window._supabase;
+      if(c&&c.auth&&typeof c.auth.signInWithOAuth==='function'&&!c.auth.__mzStuOAuth){
+        var so=c.auth.signInWithOAuth;
+        c.auth.signInWithOAuth=function(args){
+          try{
+            args=args||{}; args.options=args.options||{};
+            args.options.redirectTo=location.origin+location.pathname+location.search;
+            localStorage.setItem('mz_sg_intent',String(Date.now()));
+            localStorage.removeItem('mz_oauth_pending');
+          }catch(e){}
+          return so.call(c.auth,args);
+        };
+        c.auth.__mzStuOAuth=1;
+      }
+    }catch(e){}
+    /* زرار «لوحة المدرس» في التطبيق المثبّت مالوش وجود على رابط طالب */
+    try{ window.MZ_APP_STUDENT_LINK=false; var p=document.getElementById('mzAppReturnPill'); if(p) p.remove(); }catch(e){}
+    try{ window.__mzKeepCover=false; }catch(e){}
+  }
+  window.mzStudentSeal=seal;
+  seal();
+  try{ document.addEventListener('DOMContentLoaded',seal); }catch(e){}
+  try{ window.addEventListener('load',seal); }catch(e){}
+  [0,200,600,1500,3000,6000].forEach(function(ms){ try{ setTimeout(seal,ms); }catch(e){} });
+})();
+</script>
 <script id="mz-net">
 /* ===== طبقة الاتصال (هادية) =====
    - مفيش شريط فوق ومفيش "متصل/غير متصل": المتصفح نفسه بيتعامل مع قطع النت.
@@ -41155,7 +41208,7 @@ document.addEventListener('keydown', function(e){
 <script>
 /* ===== بصمة النسخة: تتقرا من أي صفحة، وتظهر على الشاشة بس لما الرابط فيه ?build=1 ===== */
 (function(){
-  var BUILD='2026-12-17.28';
+  var BUILD='2026-12-17.29';
   try{ document.documentElement.setAttribute('data-mz-build', BUILD); window.MZ_BUILD = BUILD; }catch(e){}
   try{
     if(!/[?&]build=1/.test(String(location.search||''))) return;
