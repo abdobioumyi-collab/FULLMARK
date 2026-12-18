@@ -96,6 +96,45 @@
     }
   }catch(e){}
   window.MZ_TENANT = slug || null;
+/* ===== الدور من الحساب نفسه، والبابين صريحين =====
+   /teacher = باب المدرس، و/?t=slug = باب الطالب.
+   الحساب اللي على الجهاز هو اللي بيحكم، مش الرابط: حساب مدرس/مالك بيفتح رابط طالب
+   بيتحوّل على بابه /teacher بدل ما يشوف شاشة الطالب، وحساب طالب بيفتح باب المدرس
+   بيتحوّل على رابط منصته. (ده بيغيّر القاعدة القديمة اللي كانت بتخلي الرابط هو اللي
+   يحدد الدور لوحده.) */
+window.MZ_TEACHER_DOOR = (String(location.pathname||'')==='/teacher' || String(location.pathname||'')==='/teacher/');
+window.MZ_ROLE = function(){
+  try{
+    var own=false;
+    try{ own=!!(sessionStorage.getItem('mz_owner_token')||localStorage.getItem('mz_owner_token')||localStorage.getItem('mz_admin_token')); }catch(e){}
+    if(own) return 'teacher';
+    var ph=null; try{ ph=localStorage.getItem('mz_student_phone'); }catch(e){}
+    if(ph) return 'student';
+    return 'guest';
+  }catch(e){ return 'guest'; }
+};
+window.mzRoleCorrect = function(){
+  try{
+    var h=String(location.hash||'');
+    if(h.indexOf('#parent')===0) return false;                        /* بوابة ولي الأمر تفتح على أي جهاز */
+    if(String(location.search||'').indexOf('reset=1')>=0) return false;
+    var path=String(location.pathname||''), role=window.MZ_ROLE();
+    var p=null; try{ p=new URLSearchParams(location.search).get('t'); }catch(e){}
+    var adm=null; try{ adm=localStorage.getItem('mz_admin_tenant'); }catch(e){}
+    var ownApp=(path.indexOf('/app/')===0) && p && adm && String(p).toLowerCase()===String(adm).toLowerCase();
+    if(role==='teacher'){
+      if(!window.MZ_TEACHER_DOOR && !ownApp && p){ location.replace('/teacher'+(h||'')); return true; }
+      return false;
+    }
+    if(role==='student'){
+      var sl=null; try{ sl=localStorage.getItem('mz_student_tenant'); }catch(e){}
+      if(sl && (window.MZ_TEACHER_DOOR || !p)){ location.replace('/?t='+encodeURIComponent(sl)+(h||'')); return true; }
+      return false;
+    }
+    return false;
+  }catch(e){ return false; }
+};
+window.mzRoleCorrect();
 /* رابط التلاميذ دايمًا على الجذر /?t=slug — بره /app/ (scope التطبيق المثبّت) عشان يفتح في المتصفح */
 window.mzTeacherUrl = function(sl){ return window.MZ_PATHS ? location.origin + '/' + sl : location.origin + '/?t=' + sl; };
 window.mzHomeUrl = function(){ return window.MZ_PATHS ? '/' : location.pathname; };
@@ -145,7 +184,7 @@ window.mzAppReturnPill=function(){
    ما يفلتش. على رابط المدرس (من غير ?t=) مفيش أي تغيير. */
 (function(){
   var NAMES=['mzAfterOAuth','mzTeacherFlow','mzEnterAsTeacher','mzOwnerFlow','mzoOpen','mzAppReturnPill'];
-  function onStudentLink(){ return !!window.MZ_TENANT; }
+  function onStudentLink(){ return !!window.MZ_TENANT && !window.MZ_TEACHER_DOOR; }
   function seal(){
     if(!onStudentLink()) return;
     NAMES.forEach(function(n){
@@ -193,10 +232,12 @@ window.mzAppReturnPill=function(){
     if(!onStudentLink() || window.__mzOwnerOrAdmin) return;
     window.__mzOwnerOrAdmin=role;
     try{ document.documentElement.setAttribute('data-mz-role', role); }catch(e){}
-    try{
-      if(role==='owner' && typeof window.mzoOpen==='function') window.mzoOpen();
-      else if(typeof window.openAdmin==='function') window.openAdmin();
-    }catch(e){}
+    /* السيرفر أكّد إن الحساب ده مدرس/مالك: بابه /teacher. زمان كانت لوحة الإدارة
+       بتفتح فوق شاشة الطالب على نفس رابط الطالب، ودي كانت اللخبطة نفسها. */
+    try{ location.replace('/teacher'); }catch(e){
+      try{ if(role==='owner' && typeof window.mzoOpen==='function') window.mzoOpen();
+      else if(typeof window.openAdmin==='function') window.openAdmin(); }catch(e2){}
+    }
   }
   function mzRoleCheck(){
     try{
