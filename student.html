@@ -112,6 +112,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
        border-radius:50%; animation:sp .7s linear infinite; display:inline-block; vertical-align:-3px; margin-inline-end:6px; }
 @keyframes sp{ to{ transform:rotate(360deg); } }
 .hide{ display:none !important; }
+.mz-iso{white-space:nowrap;unicode-bidi:isolate}
 </style>
 </head>
 <body>
@@ -151,7 +152,9 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
   /* اسم المدرس لاتيني وسط جملة عربية: بنلفّه في عزل اتجاه (U+2068/U+2069)
      عشان الجملة تفضل بترتيبها الصح، في أي مكان يتحط فيه. */
   function iso(v) { return '\u2068' + String(v == null ? '' : v) + '\u2069'; }
-  function tname() { return iso((settings && settings.teacher_name) || 'المستر'); }
+  function rawName() { return (settings && settings.teacher_name) || 'المستر'; }
+  function tname() { return iso(rawName()); }
+  function tnH() { return '<bdi class="mz-iso">' + esc(rawName()) + '</bdi>'; }
   function err(msg) { var e = $('err'); if (!e) return; if (!msg) { e.style.display = 'none'; e.textContent = ''; return; }
     e.textContent = msg; e.style.display = 'block'; }
   function head(title, sub) { $('h').textContent = title; $('sub').innerHTML = sub || ''; }
@@ -211,10 +214,10 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
 
   /* ---------------------------------------------------------------- flows */
   function door() {
-    head('دخول الطالب', 'منصة <b>' + esc(tname()) + '</b>. سجّل دخولك بحسابك، والمنصة تفتكرك على أي جهاز.');
+    head('دخول الطالب', 'منصة <b>' + tnH() + '</b>. سجّل دخولك بحسابك، والمنصة تفتكرك على أي جهاز.');
     paint(
       '<button class="g" id="btnGoogle">' + googleIcon() + ' المتابعة بحساب جوجل</button>' +
-      '<span class="lnk" id="btnWa">مش معاك جيميل؟ كلّم ' + esc(tname()) + '</span>'
+      '<span class="lnk" id="btnWa">مش معاك جيميل؟ كلّم ' + tnH() + '</span>'
     );
     $('btnGoogle').onclick = google;
     $('btnWa').onclick = function () {
@@ -357,9 +360,9 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
     var out = (r && r.data) || {};
     ls('mz_student_phone', phone);
     if (out.result === 'bound' || out.result === 'already') { enter(out.row || { phone: phone }); return; }
-    if (out.result === 'requested') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. جهازك القديم شغال لحد ما توافق.'); return; }
+    if (out.result === 'requested') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tnH() + '. جهازك القديم شغال لحد ما توافق.'); return; }
     if (out.result === 'account_taken') { if (b) { b.disabled = false; b.textContent = 'ادخل على حسابي'; } err('الحساب ده مربوط بحساب تاني — كلّم ' + tname()); return; }
-    if (out.result === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
+    if (out.result === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tnH() + ' لمعرفة السبب.'); return; }
     if (b) { b.disabled = false; b.textContent = 'ادخل على حسابي'; }
     err('مفيش رد واضح من السيرفر (' + String(out.result || 'unknown') + ') — جرّب تاني أو كلّم ' + tname());
   }
@@ -382,7 +385,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
     var price = (settings && settings.subscription_price) || '';
     var vodafone = (settings && settings.vodafone_number) || (settings && settings.payment_number) || '';
     slot(
-      '<div ' + HINT + '>الرقم ده جديد عند ' + esc(tname()) + ' — كمّل بياناتك وارفع إيصال التحويل.</div>' +
+      '<div ' + HINT + '>الرقم ده جديد عند ' + tnH() + ' — كمّل بياناتك وارفع إيصال التحويل.</div>' +
       (price || vodafone ? '<div class="pay-box"><div class="row price"><span>الاشتراك</span><span>' + esc(price || '') + '</span></div>' +
         (vodafone ? '<div class="row price"><span>فودافون كاش</span><span dir="ltr">' + esc(vodafone) + '</span></div>' : '') + '</div>' : '') +
       '<label class="f">اسمك بالكامل (اسم ولقب)</label><input id="regName" placeholder="اكتب اسمك الحقيقي بالكامل">' +
@@ -443,7 +446,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
       ls('mz_student_phone', phone);
       try { await sb.rpc('student_bind_after_register', { p_slug: SLUG, p_phone: phone, p_device: device() }); } catch (e) {}
       if (out.result === 'moved_active' || row.status === 'active') { enter(row); return; }
-      waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. هيوصلك ردّه في أقرب وقت.');
+      waiting('طلبك وصل', 'طلبك مستني موافقة ' + tnH() + '. هيوصلك ردّه في أقرب وقت.');
     } catch (e) {
       if (b) { b.disabled = false; b.textContent = 'سجّل وادخل'; }
       var m = String((e && (e.message || e.details)) || e);
@@ -455,7 +458,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
   function waiting(title, text) {
     head(title, text);
     ls('mz_wait_state', JSON.stringify({ t: title, s: text }));
-    paint('<div class="who"><b>' + esc(tname()) + '</b><small><span class="dot"></span> بنشوف حالة طلبك… هتدخل لوحدك أول ما ' + esc(tname()) + ' توافق</small></div>' +
+    paint('<div class="who"><b>' + tnH() + '</b><small><span class="dot"></span> بنشوف حالة طلبك… هتدخل لوحدك أول ما ' + tnH() + ' توافق</small></div>' +
       '<div id="inst" style="display:none;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line,#e6e0e4);border-radius:16px;text-align:center;background:var(--card,#fff)">' +
         '<button class="go" id="instYes" type="button" style="display:none;font-size:.9rem;padding:11px 14px">ثبّت التطبيق على موبايلك</button>' +
         '<div id="instIos" style="display:none;font-size:.82rem;color:var(--ink-soft);line-height:1.6">من سفاري: زرار المشاركة ← «إضافة للشاشة الرئيسية»</div>' +
@@ -476,7 +479,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
     var out = (r && r.data) || {};
     var row = out.row || out || {};
     if (out.status === 'active' || row.status === 'active') { stopPoll(); enter(row); return; }
-    if (out.status === 'kicked' || row.status === 'kicked') { stopPoll(); waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
+    if (out.status === 'kicked' || row.status === 'kicked') { stopPoll(); waiting('حسابك موقوف', 'تواصل مع ' + tnH() + ' لمعرفة السبب.'); return; }
     try { if ($('again')) $('again').textContent = 'تحديث الحالة'; } catch (e) {}
   }
   function enter(row) {
@@ -488,7 +491,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
     var status = (row && row.status) || 'pending';
     var stage = stageLabel((row && row.stage_key) || (row && row.stage) || '');
     var email = (row && (row.google_email || row.email)) || '';
-    head('أهلاً ' + esc(iso((row && row.name) || '')), 'إنت داخل على منصة <b>' + esc(tname()) + '</b>.');
+    head('أهلاً ' + esc(iso((row && row.name) || '')), 'إنت داخل على منصة <b>' + tnH() + '</b>.');
     paint(
       '<div class="who"><b>' + esc((row && row.name) || '') + '</b><small>' + esc(stage) +
         (phone ? ' · ' + esc(phone) : '') + '</small></div>' +
@@ -526,8 +529,8 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
     var out = (r && r.data) || {};
     if (out.status === 'ok' && out.row) { enter(out.row); return; }
     if (out.status === 'pending' && out.row) { enter(out.row); return; }
-    if (out.status === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
-    if (out.status === 'request_pending') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. جهازك القديم شغال لحد ما يوافق.'); return; }
+    if (out.status === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tnH() + ' لمعرفة السبب.'); return; }
+    if (out.status === 'request_pending') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tnH() + '. جهازك القديم شغال لحد ما يوافق.'); return; }
     var saved = null;
     try { saved = JSON.parse(ls('mz_wait_state') || 'null'); } catch (e) {}
     if (saved && saved.t && ls('mz_student_phone')) { waiting(saved.t, saved.s || ''); return; }
