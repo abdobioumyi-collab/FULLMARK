@@ -41463,7 +41463,7 @@ document.addEventListener('keydown', function(e){
     o.innerHTML='<div class="as-card"><div class="as-grip"></div>'
       +'<div class="as-head"><div class="as-av"><i class="fa-solid fa-user-graduate"></i></div>'
       +'<div style="min-width:0"><div class="as-n">'+esc(m.name||'طالب')+'</div>'
-      +''
+      +(email?('<div class="as-m" dir="ltr"><bdi>'+esc(email)+'</bdi></div>'):'')
       +'<span class="as-role"><i class="fa-solid fa-circle-check"></i>طالب</span></div></div>'
       +'<div class="as-link"><small>رقم الموبايل المسجّل</small><div class="as-url"><span dir="ltr">'+esc(m.phone||'—')+'</span></div></div>'
       +'<div id="mzStuAct">'
