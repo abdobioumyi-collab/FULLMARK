@@ -148,7 +148,10 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
       : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12); ls('mz_device_token', d); }
     return d;
   }
-  function tname() { return (settings && settings.teacher_name) || 'المستر'; }
+  /* اسم المدرس لاتيني وسط جملة عربية: بنلفّه في عزل اتجاه (U+2068/U+2069)
+     عشان الجملة تفضل بترتيبها الصح، في أي مكان يتحط فيه. */
+  function iso(v) { return '\u2068' + String(v == null ? '' : v) + '\u2069'; }
+  function tname() { return iso((settings && settings.teacher_name) || 'المستر'); }
   function err(msg) { var e = $('err'); if (!e) return; if (!msg) { e.style.display = 'none'; e.textContent = ''; return; }
     e.textContent = msg; e.style.display = 'block'; }
   function head(title, sub) { $('h').textContent = title; $('sub').innerHTML = sub || ''; }
@@ -362,7 +365,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
   }
 
   function showExisting(phone, out) {
-    slot('<div class="who"><b>' + esc(out.name || 'بدون اسم') + '</b><small>' +
+    slot('<div class="who"><b>' + esc(iso(out.name || 'بدون اسم')) + '</b><small>' +
       esc(stageLabel(out.stage) || out.stage || '') + ' · ' + esc(phone) + '</small></div>' +
       '<button class="go" id="goBtn">ادخل على حسابي</button>' +
       '<span class="lnk" id="fresh">الرقم ده مش رقمي — أسجّل رقم جديد</span>');
@@ -485,7 +488,7 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
     var status = (row && row.status) || 'pending';
     var stage = stageLabel((row && row.stage_key) || (row && row.stage) || '');
     var email = (row && (row.google_email || row.email)) || '';
-    head('أهلاً ' + esc((row && row.name) || ''), 'إنت داخل على منصة <b>' + esc(tname()) + '</b>.');
+    head('أهلاً ' + esc(iso((row && row.name) || '')), 'إنت داخل على منصة <b>' + esc(tname()) + '</b>.');
     paint(
       '<div class="who"><b>' + esc((row && row.name) || '') + '</b><small>' + esc(stage) +
         (phone ? ' · ' + esc(phone) : '') + '</small></div>' +
