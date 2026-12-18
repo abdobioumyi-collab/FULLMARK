@@ -332,6 +332,35 @@ label.f{ display:block; margin:12px 0 6px; font:800 .78rem Cairo,sans-serif; col
     if (out.found) showExisting(phone, out); else showNew(phone);
   }
 
+  /* ادخل على حسابي: بيبعت طلب ربط جوجل بالرقم. لازم يبان للطالب أي نتيجة،
+     ومفيش أي مخرج صامت: كل فرع بيقول حاجة. */
+  async function claim(phone) {
+    err('');
+    var b = $('goBtn');
+    if (b) { b.disabled = true; b.textContent = 'بنبعت الطلب…'; }
+    var r = null;
+    try {
+      r = await sb.rpc('student_request_google', { p_slug: SLUG, p_phone: phone, p_device: device() });
+    } catch (e) {
+      if (b) { b.disabled = false; b.textContent = 'ادخل على حسابي'; }
+      err('مش قادر أبعت الطلب — جرّب تاني');
+      return;
+    }
+    if (r && r.error) {
+      if (b) { b.disabled = false; b.textContent = 'ادخل على حسابي'; }
+      err('مش قادر أبعت الطلب: ' + String((r.error && (r.error.message || r.error.details)) || r.error).slice(0, 140));
+      return;
+    }
+    var out = (r && r.data) || {};
+    ls('mz_student_phone', phone);
+    if (out.result === 'bound' || out.result === 'already') { enter(out.row || { phone: phone }); return; }
+    if (out.result === 'requested') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. جهازك القديم شغال لحد ما توافق.'); return; }
+    if (out.result === 'account_taken') { if (b) { b.disabled = false; b.textContent = 'ادخل على حسابي'; } err('الحساب ده مربوط بحساب تاني — كلّم ' + tname()); return; }
+    if (out.result === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
+    if (b) { b.disabled = false; b.textContent = 'ادخل على حسابي'; }
+    err('مفيش رد واضح من السيرفر (' + String(out.result || 'unknown') + ') — جرّب تاني أو كلّم ' + tname());
+  }
+
   function showExisting(phone, out) {
     slot('<div class="who"><b>' + esc(out.name || 'بدون اسم') + '</b><small>' +
       esc(stageLabel(out.stage) || out.stage || '') + ' · ' + esc(phone) + '</small></div>' +
