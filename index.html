@@ -42572,12 +42572,12 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
           + '<div style="width:40px;height:40px;border-radius:14px;background:#F1EAFF;display:flex;align-items:center;justify-content:center;font-size:18px">👤</div>'
           + '<div style="flex:1;min-width:0"><div style="font-weight:900;color:#2A1450">'+esc(m.name)+'</div>'
           + '<div dir="ltr" style="font-size:12px;color:#6B5A85;text-align:right;overflow:hidden;text-overflow:ellipsis">'+esc(m.email||'—')+'</div></div></div>'
-          + '<select data-id="'+m.id+'" class="asPermSel" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1.5px solid #E3DAFA;background:#FBF9FF;font-family:inherit;margin-bottom:8px">'+opts+'</select>'
+          + '<select data-id="'+m.id+'" data-email="'+esc(m.email||'')+'" data-name="'+esc(m.name||'')+'" class="asPermSel" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1.5px solid #E3DAFA;background:#FBF9FF;font-family:inherit;margin-bottom:8px">'+opts+'</select>'
           + '<button data-del="'+m.id+'" class="asDel" style="width:100%;padding:11px;border:0;border-radius:12px;background:#FDECEC;color:#B3261E;font-weight:800;font-family:inherit;cursor:pointer">امسح المساعد</button>'
           + '</div>';
       }).join('');
       [].forEach.call(box.querySelectorAll('.asPermSel'),function(s){
-        s.onchange=function(){ save({id:parseInt(s.getAttribute('data-id'),10), permission:s.value}); };
+        s.onchange=function(){ save({id:parseInt(s.getAttribute('data-id'),10), permission:s.value, email:s.getAttribute('data-email'), name:s.getAttribute('data-name')}); };
       });
       [].forEach.call(box.querySelectorAll('.asDel'),function(b){
         b.onclick=function(){ remove(parseInt(b.getAttribute('data-del'),10)); };
