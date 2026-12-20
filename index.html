@@ -42515,7 +42515,13 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
   var PERM={full:'المنصة كلها',students:'موافقة الطلاب بس',exams:'الامتحانات والأسئلة بس'};
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function token(){ try{ return (window.adminToken||localStorage.getItem('mz_admin_token')||''); }catch(e){ return ''; } }
-  function isTeacher(){ try{ return !!(window.MZ_TENANT && typeof isMaster==='function' && isMaster()); }catch(e){ return false; } }
+  function isTeacher(){
+    try{
+      if(!window.MZ_TENANT) return false;
+      var dev=localStorage.getItem('mz_admin_device')||'', ten=localStorage.getItem('mz_admin_tenant')||'';
+      return dev==='master' && String(ten).toLowerCase()===String(window.MZ_TENANT).toLowerCase() && !!localStorage.getItem('mz_admin_token');
+    }catch(e){ return false; }
+  }
   function el(id){ return document.getElementById(id); }
 
   function close(){ var p=el('mzAsstPage'); if(p) p.remove(); }
