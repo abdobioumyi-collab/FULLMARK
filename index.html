@@ -120,10 +120,13 @@ window.mzRoleCorrect = function(){
     if(String(location.search||'').indexOf('reset=1')>=0) return false;
     var path=String(location.pathname||''), role=window.MZ_ROLE();
     var p=null; try{ p=new URLSearchParams(location.search).get('t'); }catch(e){}
+    /* خرج من حساب طالب دلوقتي؟ الرابط يفضل رابط طالب على التحميل ده (مرة واحدة) */
+    var stuOut=false;
+    try{ if(p && localStorage.getItem('mz_stu_signed_out')==='1'){ stuOut=true; localStorage.removeItem('mz_stu_signed_out'); } }catch(e){}
     var adm=null; try{ adm=localStorage.getItem('mz_admin_tenant'); }catch(e){}
     var ownApp=(path.indexOf('/app/')===0) && p && adm && String(p).toLowerCase()===String(adm).toLowerCase();
     if(role==='teacher'){
-      if(!window.MZ_TEACHER_DOOR && !ownApp && p){ location.replace('/teacher'+(h||'')); return true; }
+      if(!window.MZ_TEACHER_DOOR && !ownApp && p){ if(stuOut) return false; location.replace('/teacher'+(h||'')); return true; }
       return false;
     }
     if(role==='student'){
@@ -39786,6 +39789,9 @@ function mzStuLogoutSync(){
 async function mzStuLogoutRun(){
   var ph=null;
   try{ ph=localStorage.getItem('mz_student_phone'); }catch(e){}
+  /* علامة لتحميل واحد بعد الخروج: على رابط منصة نفضل في وضع الطالب،
+     توكن المدرس اللي على نفس الجهاز ما يحوّلناش على /teacher */
+  try{ localStorage.setItem('mz_stu_signed_out','1'); }catch(e){}
   try{ myStudent=null; }catch(e){}
   try{
     localStorage.removeItem('mz_student_phone');
