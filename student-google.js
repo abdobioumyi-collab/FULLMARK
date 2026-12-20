@@ -518,7 +518,8 @@
           try { if (typeof closeGate === 'function') closeGate(); } catch (e) {}
           var ph = ls('mz_student_phone') || '';
           var nm = '';
-          try { nm = (window.myStudent && myStudent.name) || ''; } catch (e) {}
+          /* myStudent معرّفة بـ let في الصفحة، مش على window — نقراها كمعرّف مباشر */
+          try { if (typeof myStudent !== 'undefined' && myStudent && myStudent.name) nm = myStudent.name; } catch (e) {}
           if (ph) { try { ls('mz_pending_' + slug(), ph); } catch (e) {} }
           queue({ name: nm, contact: signinEmail || ph,
                   note: 'طلبك في الطابور عند ' + tname() + '. أول ما يوافق هتقدر تدخل بنفس الحساب من أي جهاز.' });
