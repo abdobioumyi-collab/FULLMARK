@@ -1363,7 +1363,9 @@ input[type=range]::-moz-range-thumb:hover{transform:scale(1.16);}
 .gate-card:has(.pay-box) .pay-box .row .num{color:#5B2BB5;font-weight:900;}
 .gate-card:has(.pay-box) .gate-input{background:#FBF8FF;border:1.5px solid #EADDFB;border-radius:16px;
   padding:15px 16px;color:#241049;font-weight:800;font-size:.92rem;}
-.gate-card:has(.pay-box) .gate-input:focus{border-color:#7C4DFF;background:#fff;}
+.gate-card:has(.pay-box) .gate-input:focus{border-color:#7C4DFF;background:#fff;outline:none;box-shadow:0 0 0 3px rgba(124,77,255,.16);}
+.gate-card:has(.pay-box) .gate-input:user-invalid{border-color:#EADDFB;box-shadow:none;}
+.gate-card:has(.pay-box) select:focus-visible{outline:none;}
 .gate-card:has(.pay-box) .gate-input.input-invalid{border-color:#D98A84!important;background:#FDF4F3;}
 .gate-card:has(.pay-box) div[style*=".7rem"]{color:#8A7DA3!important;font-weight:700;}
 .gate-card:has(.pay-box) label.gate-input{color:#5B2BB5!important;border-style:dashed!important;border-color:#D9C9F5!important;background:#FAF6FF!important;}
