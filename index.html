@@ -3364,7 +3364,7 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 <body>
 <div id="mzSplash" aria-hidden="true">
   <div class="mzsp-l">
-    <img class="mzsp-mark" src="/icon-192.png" alt="">
+    <img class="mzsp-mark" src="/mark-192.png" alt="">
     <div class="mzsp-word">FULL MARK</div>
   </div>
 </div>
@@ -3381,16 +3381,29 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 <script id="mzSplashJs">
 (function(){
   var el=document.getElementById('mzSplash'); if(!el) return;
-  var gone=false;
+  var gone=false, t0=Date.now(), MIN=700, MAX=2600;
   function hide(){
     if(gone) return; gone=true;
     try{ el.classList.add('out'); }catch(e){}
     setTimeout(function(){ try{ el.remove(); }catch(e){} }, 260);
   }
-  /* أول ما التطبيق يبقى جاهز نشيله، وبحد أقصى قصير عشان مايفضلش واقف */
-  document.addEventListener('DOMContentLoaded', function(){ setTimeout(hide, 520); });
-  window.addEventListener('load', function(){ setTimeout(hide, 120); });
-  setTimeout(hide, 2600);
+  /* الشاشة تفضل لحد ما يبقى جوه التطبيق حاجة حقيقية معروضة، وبعدها تنزل بهدوء
+     من غير ما تسيب لحظة فاضية، وبحد أقصى قصير عشان مايفضلش واقف */
+  function hasContent(){
+    var b=document.body; if(!b) return false;
+    for(var i=0;i<b.children.length;i++){
+      var c=b.children[i]; if(!c||c.id==='mzSplash') continue;
+      var tg=c.tagName;
+      if(tg==='SCRIPT'||tg==='STYLE'||tg==='LINK'||tg==='TEMPLATE'||tg==='NOSCRIPT') continue;
+      try{ if(c.getBoundingClientRect().height>40) return true; }catch(e){}
+    }
+    return false;
+  }
+  var iv=setInterval(function(){
+    var t=Date.now()-t0;
+    if(t>=MAX){ clearInterval(iv); hide(); return; }
+    if(t>=MIN && hasContent()){ clearInterval(iv); hide(); }
+  }, 90);
 })();
 </script>
 <script id="mzBootGuardJS">try{document.documentElement.classList.add('mz-booting')}catch(e){}</script><style id="mzBootGuardCSS">
