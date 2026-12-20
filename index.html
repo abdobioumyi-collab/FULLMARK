@@ -42507,5 +42507,130 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
   setInterval(clean, 900); document.addEventListener('DOMContentLoaded', clean);
 })();
 </script>
+<script>
+/* ===== المساعدين: صفحة المدرس =====
+   إضافة مساعد بإيميله، الاسم اللي المدرس بيكتبه، وصلاحية لكل واحد لوحده.
+   الصفحة مابتتفتحش غير لجلسة المدرس نفسها (مش للطالب ومش لمساعد محدود). */
+(function(){
+  var PERM={full:'المنصة كلها',students:'موافقة الطلاب بس',exams:'الامتحانات والأسئلة بس'};
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function token(){ try{ return (window.adminToken||localStorage.getItem('mz_admin_token')||''); }catch(e){ return ''; } }
+  function isTeacher(){ try{ return !!(window.MZ_TENANT && typeof isMaster==='function' && isMaster()); }catch(e){ return false; } }
+  function el(id){ return document.getElementById(id); }
+
+  function close(){ var p=el('mzAsstPage'); if(p) p.remove(); }
+
+  function open(){
+    if(!isTeacher()) return false;
+    if(el('mzAsstPage')) return true;
+    var p=document.createElement('div');
+    p.id='mzAsstPage';
+    p.setAttribute('style','position:fixed;inset:0;z-index:2147483004;background:#F7F4FF;direction:rtl;font-family:Cairo,sans-serif;overflow:auto');
+    p.innerHTML =
+      '<div style="position:sticky;top:0;background:linear-gradient(135deg,#4B24A8,#6C3FE0);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(60,30,120,.25)">'
+      + '<button id="mzAsstX" aria-label="رجوع" style="background:rgba(255,255,255,.18);border:0;color:#fff;width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer">→</button>'
+      + '<div style="flex:1"><div style="font-weight:900;font-size:18px">المساعدين</div><div style="font-size:12px;opacity:.85">كل واحد بإيميله وصلاحيته</div></div></div>'
+      + '<div style="padding:16px;max-width:640px;margin:0 auto">'
+      + '<div style="background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(60,30,120,.10);margin-bottom:16px">'
+      + '<div style="font-weight:900;color:#2A1450;margin-bottom:10px">أضف مساعد</div>'
+      + '<input id="asEmail" type="email" inputmode="email" dir="ltr" placeholder="assistant@gmail.com" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid #E3DAFA;background:#FBF9FF;font-family:inherit;margin-bottom:8px">'
+      + '<input id="asName" placeholder="الاسم اللي هيظهر له" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid #E3DAFA;background:#FBF9FF;font-family:inherit;margin-bottom:8px">'
+      + '<select id="asPerm" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1.5px solid #E3DAFA;background:#FBF9FF;font-family:inherit;margin-bottom:10px">'
+      + '<option value="full">المنصة كلها</option><option value="students">موافقة الطلاب بس</option><option value="exams">الامتحانات والأسئلة بس</option></select>'
+      + '<button id="asAdd" style="width:100%;padding:13px;border:0;border-radius:14px;background:#5B2AB5;color:#fff;font-weight:900;font-family:inherit;cursor:pointer">أضف المساعد</button>'
+      + '<div id="asMsg" style="margin-top:8px;font-size:13px;color:#B3261E"></div></div>'
+      + '<div style="font-weight:900;color:#2A1450;margin:0 4px 8px">المساعدين الحاليين</div>'
+      + '<div id="asList"></div></div>';
+    document.body.appendChild(p);
+    el('mzAsstX').onclick=close;
+    el('asAdd').onclick=add;
+    load();
+    return true;
+  }
+
+  function msg(t,ok){ var m=el('asMsg'); if(!m) return; m.style.color= ok?'#1B7F4B':'#B3261E'; m.textContent=t||''; }
+
+  async function load(){
+    var box=el('asList'); if(!box) return;
+    box.innerHTML='<div style="padding:14px;color:#6B5A85">بنحمّل…</div>';
+    try{
+      var r=await window._supabase.rpc('teacher_assistants_list',{p_token:token()});
+      if(r.error) throw r.error;
+      var rows=Array.isArray(r.data)?r.data:((r.data&&r.data.assistants)||[]);
+      if(!rows.length){ box.innerHTML='<div style="background:#fff;border-radius:18px;padding:18px;text-align:center;color:#6B5A85">مفيش مساعدين لسه.</div>'; return; }
+      box.innerHTML=rows.map(function(m){
+        var opts=Object.keys(PERM).map(function(k){ return '<option value="'+k+'"'+(m.permission===k?' selected':'')+'>'+PERM[k]+'</option>'; }).join('');
+        return '<div style="background:#fff;border-radius:18px;padding:14px;box-shadow:0 6px 18px rgba(60,30,120,.08);margin-bottom:10px">'
+          + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'
+          + '<div style="width:40px;height:40px;border-radius:14px;background:#F1EAFF;display:flex;align-items:center;justify-content:center;font-size:18px">👤</div>'
+          + '<div style="flex:1;min-width:0"><div style="font-weight:900;color:#2A1450">'+esc(m.name)+'</div>'
+          + '<div dir="ltr" style="font-size:12px;color:#6B5A85;text-align:right;overflow:hidden;text-overflow:ellipsis">'+esc(m.email||'—')+'</div></div></div>'
+          + '<select data-id="'+m.id+'" class="asPermSel" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1.5px solid #E3DAFA;background:#FBF9FF;font-family:inherit;margin-bottom:8px">'+opts+'</select>'
+          + '<button data-del="'+m.id+'" class="asDel" style="width:100%;padding:11px;border:0;border-radius:12px;background:#FDECEC;color:#B3261E;font-weight:800;font-family:inherit;cursor:pointer">امسح المساعد</button>'
+          + '</div>';
+      }).join('');
+      [].forEach.call(box.querySelectorAll('.asPermSel'),function(s){
+        s.onchange=function(){ save({id:parseInt(s.getAttribute('data-id'),10), permission:s.value}); };
+      });
+      [].forEach.call(box.querySelectorAll('.asDel'),function(b){
+        b.onclick=function(){ remove(parseInt(b.getAttribute('data-del'),10)); };
+      });
+    }catch(e){
+      box.innerHTML='<div style="background:#FDECEC;color:#B3261E;border-radius:18px;padding:14px">مش عرفنا نجيب القائمة.</div>';
+    }
+  }
+
+  async function save(o){
+    msg('');
+    try{
+      var args={p_token:token(), p_email:o.email, p_name:o.name, p_permission:o.permission};
+      if(o.id) args.p_id=o.id;
+      var r=await window._supabase.rpc('teacher_assistant_save',args);
+      if(r.error) throw r.error;
+      msg('اتحفظ.',true); load();
+      return true;
+    }catch(e){
+      var m=String((e&&e.message)||e||'');
+      msg(/email_exists/.test(m)?'الإيميل ده متضاف قبل كده.':(/bad_email/.test(m)?'اكتب إيميل صح.':(/bad_name/.test(m)?'اكتب الاسم.':'مش اتحفظ، جرّب تاني.')));
+      return false;
+    }
+  }
+
+  async function add(){
+    var e=el('asEmail'), n=el('asName'), p=el('asPerm');
+    if(!e||!n||!p) return;
+    var ok=await save({email:(e.value||'').trim(), name:(n.value||'').trim(), permission:p.value});
+    if(ok){ e.value=''; n.value=''; p.value='full'; }
+  }
+
+  async function remove(id){
+    if(!confirm('تمسح المساعد ده؟ مش هيقدر يدخل المنصة بعد كده.')) return;
+    try{
+      var r=await window._supabase.rpc('teacher_assistant_delete',{p_token:token(), p_id:id});
+      if(r.error) throw r.error;
+      load();
+    }catch(e){ msg('مش اتمسح، جرّب تاني.'); }
+  }
+
+  window.mzAssistantsOpen=open;
+  window.mzAssistantsClose=close;
+
+  /* زرار في لوحة الإدارة: للمدرس نفسه بس */
+  function addEntry(){
+    try{
+      if(!isTeacher()) return;
+      var f=el('mzdFoot'); if(!f || el('mzdAsstBtn')) return;
+      var b=document.createElement('button');
+      b.id='mzdAsstBtn';
+      b.innerHTML='👥 <span>المساعدين</span>';
+      b.onclick=function(){ try{ if(window.closeDrawer) closeDrawer(); }catch(e){} open(); };
+      f.appendChild(b);
+    }catch(e){}
+  }
+  setInterval(addEntry, 1200);
+  document.addEventListener('DOMContentLoaded', addEntry);
+})();
+
+</script>
 </body>
 </html>
