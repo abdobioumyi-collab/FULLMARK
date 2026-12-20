@@ -3413,6 +3413,8 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
    jump. The app's content stays hidden until it is ready. */
 html.mz-booting,html.mz-booting body{background:#2a0a5e !important}
 html.mz-booting body > *{visibility:hidden !important}
+/* شاشة البداية هي الوحيدة اللي تفضل ظاهرة وقت التحميل: هي اللي شايلة الاسم */
+html.mz-booting body > #mzSplash,#mzSplash{visibility:visible !important}
 </style><script id="mz-inapp-guard">
 /* ============================================================
    🧭 حارس المتصفحات الداخلية (ماسنجر / فيسبوك / إنستجرام / واتساب / تيك توك ... )
