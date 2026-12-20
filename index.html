@@ -3361,7 +3361,39 @@ html.mz-boot-anim .stage-grid>.stage-card:nth-child(n+5){animation-delay:.16s}
 }
 </style>
 </head>
-<body><script id="mzBootGuardJS">try{document.documentElement.classList.add('mz-booting')}catch(e){}</script><style id="mzBootGuardCSS">
+<body>
+<div id="mzSplash" aria-hidden="true">
+  <div class="mzsp-l">
+    <img class="mzsp-mark" src="/icon-192.png" alt="">
+    <div class="mzsp-word">FULL MARK</div>
+  </div>
+</div>
+<style id="mzSplashCss">
+#mzSplash{position:fixed;inset:0;z-index:2147483646;background:#2a0a5e;display:flex;align-items:center;justify-content:center;
+  direction:ltr;transition:opacity .22s ease;will-change:opacity}
+#mzSplash.out{opacity:0;pointer-events:none}
+.mzsp-l{display:flex;flex-direction:column;align-items:center;gap:20px}
+.mzsp-mark{width:96px;height:96px;border-radius:26px;display:block;box-shadow:none}
+.mzsp-word{font-family:'Poppins','Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:800;font-size:1.62rem;line-height:1;
+  letter-spacing:.2em;text-transform:uppercase;color:#fff;text-align:center;padding-inline-start:.2em}
+@media (max-width:380px){.mzsp-mark{width:84px;height:84px;border-radius:23px}.mzsp-word{font-size:1.4rem;letter-spacing:.18em}}
+</style>
+<script id="mzSplashJs">
+(function(){
+  var el=document.getElementById('mzSplash'); if(!el) return;
+  var gone=false;
+  function hide(){
+    if(gone) return; gone=true;
+    try{ el.classList.add('out'); }catch(e){}
+    setTimeout(function(){ try{ el.remove(); }catch(e){} }, 260);
+  }
+  /* أول ما التطبيق يبقى جاهز نشيله، وبحد أقصى قصير عشان مايفضلش واقف */
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(hide, 520); });
+  window.addEventListener('load', function(){ setTimeout(hide, 120); });
+  setTimeout(hide, 2600);
+})();
+</script>
+<script id="mzBootGuardJS">try{document.documentElement.classList.add('mz-booting')}catch(e){}</script><style id="mzBootGuardCSS">
 /* No splash of our own: the holding frame is the exact background colour the
    installed app's own launch screen uses (manifest background_color #2a0a5e),
    with nothing drawn on it, so the handover has no colour, size or position to
