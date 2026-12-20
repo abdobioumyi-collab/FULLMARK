@@ -142,7 +142,14 @@ window.mzRoleCorrect = function(){
     var adm=null; try{ adm=localStorage.getItem('mz_admin_tenant'); }catch(e){}
     var ownApp=(path.indexOf('/app/')===0) && p && adm && String(p).toLowerCase()===String(adm).toLowerCase();
     if(role==='teacher'){
-      if(!window.MZ_TEACHER_DOOR && !ownApp && p){ if(stuOut) return false; location.replace('/teacher'+(h||'')); return true; }
+      if(!window.MZ_TEACHER_DOOR && !ownApp && p){ if(stuOut) return false;
+        /* المالك: منصته هو اسمها master، فمفيش مدرس اسمه كده. لو جلسة الإدارة على منصة المالك،
+           أو الجلسة الحالية اتبدلت لمنصة الرابط ده، بيفضل على رابط المنصة ومش بيتحوّل لباب المدرس. */
+        var _ownHome=false;
+        try{ _ownHome = (String(adm||'').toLowerCase()==='master'); }catch(e){}
+        if(!_ownHome){ try{ _ownHome = (String(sessionStorage.getItem('mz_admin_here')||'').toLowerCase()===String(p).toLowerCase()); }catch(e){} }
+        if(_ownHome) return false;
+        location.replace('/teacher'+(h||'')); return true; }
       return false;
     }
     if(role==='student'){
@@ -41474,7 +41481,8 @@ document.addEventListener('keydown', function(e){
   function adminOfThisPlatform(){
     try{
       var tk=localStorage.getItem('mz_admin_token'), ad=localStorage.getItem('mz_admin_tenant');
-      return !!(tk && same(ad));
+      var here=null; try{ here=sessionStorage.getItem('mz_admin_here'); }catch(e){ here=null; }
+      return !!(tk && (same(ad) || same(here)));
     }catch(e){ return false; }
   }
   window.mzTenantAdminDevice = adminOfThisPlatform;
@@ -41521,6 +41529,8 @@ document.addEventListener('keydown', function(e){
       if(!nt) return false;
       try{ localStorage.setItem('mz_admin_token', nt); }catch(e){}
       try{ adminToken = nt; }catch(e){}
+      /* منصة الجلسة الحالية: منصة الرابط اللي اتفتح، مش منصة المالك (اللي بتفضل زي ما هي) */
+      try{ sessionStorage.setItem('mz_admin_here', String(slug).toLowerCase()); }catch(e){}
       return true;
     }catch(e){ return false; }
   }
@@ -41530,9 +41540,10 @@ document.addEventListener('keydown', function(e){
     if(window.__mzRoleP) return window.__mzRoleP;
     window.__mzRoleP = (async function(){
       try{
-        if(adminOfThisPlatform()){
+        if(localStorage.getItem('mz_admin_token')){
           /* توكن المالك بيخص منصة "master"، فأي شغل على منصة تانية بيترفض.
-             بنستبدله بتوكن المنصة اللي هو فاتحها — الملك يعمل أي حاجة في أي منصة. */
+             بنستبدله بتوكن المنصة اللي هو فاتحها — الملك يعمل أي حاجة في أي منصة.
+             بنحاول دايمًا لو فيه أي توكن إدارة؛ الدالة نفسها بتتأكد إنه توكن مالك. */
           try{ await mzOwnerTokenToTeacher(); }catch(e){}
           return 'admin';
         }
