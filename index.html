@@ -42359,6 +42359,10 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
     try{
       if(sessionStorage.getItem('mz_back_home')==='1' && onTeacherPlatform()){
         sessionStorage.removeItem('mz_back_home');
+        /* الرجوع للملك: نلغي وضع الطالب المعلّق على الجهاز عشان الجذر يفتح بابه هو */
+        try{ localStorage.removeItem('mz_student_tenant'); }catch(e){}
+        try{ localStorage.removeItem('mz_stu_signed_out'); }catch(e){}
+        try{ sessionStorage.removeItem('mz_student_tenant'); }catch(e){}
         location.replace('/');
         return;
       }
