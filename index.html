@@ -13184,7 +13184,7 @@ function filterStudents(){
           <button class="btn-small" style="background:var(--teal);" onclick="event.stopPropagation();approveDeviceTransfer('${s.phone}')"><i class="fa-solid fa-right-left"></i> الموافقة على نقل الجهاز</button>
           <button class="btn-small" style="background:var(--danger);" onclick="event.stopPropagation();rejectDeviceTransfer('${s.phone}')"><i class="fa-solid fa-xmark"></i> رفض النقل</button>
         ` : ''}
-        ${s.status !== 'active' ? `<button class="btn-small" style="background:var(--teal);" onclick="event.stopPropagation();setStudentStatus('${s.phone}','active')"><i class="fa-solid fa-check"></i> تفعيل</button>` : ''}
+        ${s.status !== 'active' ? `<button class="btn-small" style="background:var(--teal);" onclick="event.stopPropagation();setStudentStatus('${s.phone}','active')" data-mzst="${s.phone}"><i class="fa-solid fa-check"></i> تفعيل</button>` : ''}
         ${s.status !== 'kicked' ? `<button class="btn-small" style="background:var(--gold);" onclick="event.stopPropagation();setStudentStatus('${s.phone}','kicked')"><i class="fa-solid fa-ban"></i> طرد</button>` : `<button class="btn-small" style="background:var(--teal);" onclick="event.stopPropagation();setStudentStatus('${s.phone}','pending')"><i class="fa-solid fa-rotate-left"></i> رجوع للمراجعة</button>`}
         ${s.device_token ? `<button class="btn-small" style="background:var(--purple);" onclick="event.stopPropagation();resetStudentDevice('${s.phone}')" title="يسمح له يدخل من أي جهاز جديد فورًا بدون طلب نقل"><i class="fa-solid fa-mobile-screen-button"></i> إعادة تعيين الجهاز</button>` : ''}
         <button class="btn-small" style="background:var(--gold);" onclick="event.stopPropagation();editStudentCertName('${s.phone}')"><i class="fa-solid fa-signature"></i> اسم الشهادة</button>
@@ -13264,6 +13264,11 @@ async function editStudentCertName(phone){
 }
 
 async function setStudentStatus(phone, status){
+  /* الزرار بيتقفل وهو شغال، والسطر بيتغيّر من اللي رجع من السيرفر على طول
+     بدل ما يستنى إعادة تحميل القايمة كلها — عشان مايبانش كأنه معلّق */
+  var busy = [].slice.call(document.querySelectorAll('[data-mzst="' + phone + '"]'));
+  busy.forEach(function(b){ try{ b.disabled = true; b.classList.add('mz-st-busy'); }catch(e){} });
+  function unbusy(){ busy.forEach(function(b){ try{ b.disabled = false; b.classList.remove('mz-st-busy'); }catch(e){} }); }
   try{
     // Any manual decision by the admin (approve/kick/send back to review)
     // resolves all flags — they've been looked at now. Admin is responsible
@@ -13278,12 +13283,30 @@ async function setStudentStatus(phone, status){
     // Stamp the real activation moment (used by the "تفعيل فعلي الشهر ده" stat
     // in Stats Hub) — only when the admin is actually turning this student on.
     if(status === 'active') updates.activated_at = new Date().toISOString();
-    const { error } = await TS.update(phone, updates);
+    const { data: savedRow, error } = await TS.update(phone, updates);
     if(error) throw error;
+    /* السطر بيتحدّث من صف السيرفر نفسه، والقايمة والطلبات والعدّاد بيرسموا
+       على طول — من غير ما نستنى إعادة القراءة */
+    try{
+      const i = allStudentsCache.findIndex(x => x.phone === phone);
+      if(i !== -1) allStudentsCache[i] = Object.assign({}, allStudentsCache[i], savedRow || updates);
+    }catch(e){}
     showToast('✅ تم تحديث حالة الطالب');
-    logAdminActivity('student_status', `غيّر حالة ${allStudentsCache.find(s=>s.phone===phone)?.name || phone} إلى "${status === 'active' ? 'مفعّل' : status === 'kicked' ? 'موقوف' : 'قيد المراجعة'}"`);
-    renderAdminStudentsTab();
-  }catch(e){ console.error(e); showToast('❌ حدث خطأ'); }
+    try{ logAdminActivity('student_status', `غيّر حالة ${(allStudentsCache.find(s=>s.phone===phone)||{}).name || phone} إلى "${status === 'active' ? 'مفعّل' : status === 'kicked' ? 'موقوف' : 'قيد المراجعة'}"`); }catch(e){}
+    try{ renderStudentStats(); }catch(e){}
+    try{ filterStudents(); }catch(e){}
+    try{ if(typeof window.mzrqSync === 'function') window.mzrqSync(); }catch(e){}
+    /* وبعدين مطابقة هادية مع السيرفر في الخلفية */
+    try{ setTimeout(function(){ try{ renderAdminStudentsTab(); }catch(e){} }, 60); }catch(e){}
+    unbusy();
+  }catch(e){
+    unbusy();
+    console.error(e);
+    const msg = String((e && e.message) || '');
+    showToast(msg.indexOf('student_not_found') > -1 ? '❌ الطالب ده مش على المنصة دي — افتح منصته الصح' : '❌ حدث خطأ');
+    /* نرجّع الشاشة للحقيقة من السيرفر بدل ما تسيب الزرار معلّق */
+    try{ setTimeout(function(){ try{ renderAdminStudentsTab(); }catch(e){} }, 300); }catch(e){}
+  }
 }
 
 /* ---- Device-transfer approval (admin side) ----
@@ -42081,6 +42104,7 @@ window.MZ_TG_LOGIN = false;   /* مقفول للطلاب لحد ما المسا�
 .mzrq-all{width:100%;margin-top:6px;border:1px solid #E4D6FA;background:#fff;color:#5B2BB5;border-radius:16px;padding:13px;
   font:900 .8rem 'Cairo',sans-serif;cursor:pointer}
 html.mz-dark .mzrq-item,html.mz-dark .mzrq-alert,html.mz-dark .mzrq-all{background:#1d1730;border-color:#332a4d}
+.mz-st-busy{opacity:.55;pointer-events:none;filter:saturate(.6)}
 </style>
 <script id="mzReqV3Js">
 /* ===== الطلبات والإشعارات (v3): عناصر منفصلة + زرار في البار العلوي + شيت بأول طلبين ===== */
@@ -42121,7 +42145,7 @@ html.mz-dark .mzrq-item,html.mz-dark .mzrq-alert,html.mz-dark .mzrq-all{backgrou
         '<div class="mzrq-tags">'+tags.join('')+'</div>'+
       '</div></div>'+
       '<div class="mzrq-acts">'+
-        '<button type="button" class="mzrq-ok" onclick="mzrqDecide(\''+esc(s.phone)+'\',\'active\')"><i class="fa-solid fa-check"></i> موافقة</button>'+
+        '<button type="button" class="mzrq-ok" data-mzst="'+esc(s.phone)+'" onclick="mzrqDecide(\''+esc(s.phone)+'\',\'active\')"><i class="fa-solid fa-check"></i> موافقة</button>'+
         '<button type="button" class="mzrq-no" onclick="mzrqDecide(\''+esc(s.phone)+'\',\'kicked\')"><i class="fa-solid fa-xmark"></i> رفض</button>'+
         '<button type="button" class="mzrq-more" onclick="mzrqOpen(\''+esc(s.phone)+'\')">التفاصيل</button>'+
       '</div></div>';
