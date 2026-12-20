@@ -273,6 +273,32 @@ html.mz-parent-link #mzdScrim{display:none!important}
 html.mz-parent-link #paOv{display:block!important;z-index:2147483646!important}
 html.mz-parent-link .mz-cover,html.mz-parent-link #mzCover{display:none!important}
 </style>
+<style id="mzStudentLinkCss">
+/* ===== رابط طالب (?t=slug): صفحة ترحيب المدرس مالهاش وجود هنا ===== */
+html.mz-student-link #mzpLand{display:none!important}
+html.mz-student-link #mzdScrim{display:none!important}
+</style>
+<script id="mzStudentLinkGuard">
+/* ===== رابط الطالب: مفيش صفحة ترحيب مدرس ولا قفل شاشة دخول عليه =====
+   المشكلة اللي كانت: علامة "داخل أسجّل دخول" (mz_signin_intent) اللي بتتساب بعد
+   خروج المدرس كانت بتخلي صفحة الترحيب بتاعته (z-index 2147483000) تفتح على رابط
+   الطالب، والقفل بتاعها كان بيخفي المنصة. فالطالب لما يقفل بابه كان بيلاقي صفحة
+   المدرس قدامه. الحل: على أي رابط فيه ?t= صفحة المدرس بتتشال والقفل بيتشال. */
+(function(){
+  function onStu(){ return !!window.MZ_TENANT; }
+  function apply(){
+    if(!onStu()) return;
+    try{ document.documentElement.classList.add('mz-student-link'); }catch(e){}
+    try{ document.documentElement.classList.remove('mz-signin-lock'); }catch(e){}
+    try{ var l=document.getElementById('mzpLand'); if(l){ l.classList.remove('show'); l.style.setProperty('display','none','important'); } }catch(e){}
+  }
+  apply();
+  try{ document.addEventListener('DOMContentLoaded',apply); }catch(e){}
+  try{ window.addEventListener('load',apply); }catch(e){}
+  [0,200,600,1500,3000,6000].forEach(function(ms){ try{ setTimeout(apply,ms); }catch(e){} });
+  try{ setInterval(apply,1500); }catch(e){}
+})();
+</script>
 <script id="mzParentLinkGuard">
 /* ===== رابط ولي الأمر (#parent&p=…&c=…) =====
    المشكلة اللي كانت: بوابة ولي الأمر بتفتح (paOv) لكن صفحة الترحيب بتاعة المدرس
@@ -7405,6 +7431,7 @@ try{
 /* كارت الدخول بعد الخروج: نفتحه ونفضل نمسكه شوية في وش أي حاجة التطبيق بيخفيها */
 function mzSigninIntentWanted(){
   try{
+    if(window.MZ_TENANT) return false;        /* رابط طالب: مفيش كارت دخول مدرس */
     return localStorage.getItem('mz_signin_intent')==='1'
       && !localStorage.getItem('mz_admin_token')
       && !localStorage.getItem('mz_owner_token')
@@ -29032,9 +29059,10 @@ html.mz-signin-lock #homeView,html.mz-signin-lock #stageView{visibility:hidden!i
     for(var _i=0;_i<localStorage.length;_i++){ var _k=localStorage.key(_i); if(_k && /^sb-/.test(_k) && /auth-token/.test(_k)){ hasSb = true; break; } }
     noSession = !hasAdm && !hasSb;
   }catch(e){ intent = false; noSession = false; }
-  var lock = intent || (!window.MZ_TENANT && noSession);
+  /* القفل ده بتاع الرابط الأساسي بس (باب المدرس). على رابط طالب مفيش صفحة ترحيب مدرس أصلًا */
+  var lock = !window.MZ_TENANT && (intent || noSession);
   if(lock) document.documentElement.classList.add('mz-signin-lock');
-  if(window.MZ_TENANT && !intent) return;
+  if(window.MZ_TENANT) return;
   var l = document.getElementById('mzpLand'); if(l) l.classList.add('show');
   try{ document.title = 'FULL MARK'; }catch(e){}
 })();
