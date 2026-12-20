@@ -42515,6 +42515,7 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
   var PERM={full:'المنصة كلها',students:'موافقة الطلاب بس',exams:'الامتحانات والأسئلة بس'};
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function token(){ try{ return (window.adminToken||localStorage.getItem('mz_admin_token')||''); }catch(e){ return ''; } }
+  function sb(){ try{ return (typeof _supabase!=='undefined' && _supabase) ? _supabase : null; }catch(e){ return null; } }
   function isTeacher(){
     try{
       if(!window.MZ_TENANT) return false;
@@ -42560,7 +42561,7 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
     var box=el('asList'); if(!box) return;
     box.innerHTML='<div style="padding:14px;color:#6B5A85">بنحمّل…</div>';
     try{
-      var r=await window._supabase.rpc('teacher_assistants_list',{p_token:token()});
+      var r=await sb().rpc('teacher_assistants_list',{p_token:token()});
       if(r.error) throw r.error;
       var rows=Array.isArray(r.data)?r.data:((r.data&&r.data.assistants)||[]);
       if(!rows.length){ box.innerHTML='<div style="background:#fff;border-radius:18px;padding:18px;text-align:center;color:#6B5A85">مفيش مساعدين لسه.</div>'; return; }
@@ -42591,7 +42592,7 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
     try{
       var args={p_token:token(), p_email:o.email, p_name:o.name, p_permission:o.permission};
       if(o.id) args.p_id=o.id;
-      var r=await window._supabase.rpc('teacher_assistant_save',args);
+      var r=await sb().rpc('teacher_assistant_save',args);
       if(r.error) throw r.error;
       msg('اتحفظ.',true); load();
       return true;
@@ -42612,7 +42613,7 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
   async function remove(id){
     if(!confirm('تمسح المساعد ده؟ مش هيقدر يدخل المنصة بعد كده.')) return;
     try{
-      var r=await window._supabase.rpc('teacher_assistant_delete',{p_token:token(), p_id:id});
+      var r=await sb().rpc('teacher_assistant_delete',{p_token:token(), p_id:id});
       if(r.error) throw r.error;
       load();
     }catch(e){ msg('مش اتمسح، جرّب تاني.'); }
