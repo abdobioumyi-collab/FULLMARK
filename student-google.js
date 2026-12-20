@@ -347,20 +347,9 @@
       return;
     }
 
-    /* new: who are you? */
-    askPhone(u.email || '');
-  }
-
-  function askPhone(email) {
-    sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
-      '<h2>رقم موبايلك</h2>' +
-      '<p class="sub">' + (email ? 'داخل بحساب ' + esc(email) + '. ' : '') + 'اكتب رقمك عشان نعرف حسابك، أو نسجّله لأول مرة.</p>' +
-      '<input id="mzSgPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">' +
-      '<button class="go" id="mzSgNext">التالي</button>' +
-      '<div class="err" id="mzSgErr"></div>');
-    $('mzSgNext').onclick = function () { lookup(); };
-    $('mzSgPhone').addEventListener('keydown', function (e) { if (e.key === 'Enter') lookup(); });
-    setTimeout(function () { try { $('mzSgPhone').focus(); } catch (e) {} }, 200);
+    /* حساب جوجل مش مربوط بأي طالب: نموذج التسجيل الواحد على طول.
+       مفيش صفحة رقم موبايل للدخول — الرقم بقى بيانات في النموذج بس. */
+    registerForm('');
   }
 
   function norm(v) {
@@ -369,16 +358,6 @@
     else if (d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2);
     if (d.length === 9) d = '0' + d;
     return d;
-  }
-
-  async function lookup() {
-    var c = sb(); var phone = norm($('mzSgPhone') && $('mzSgPhone').value);
-    if (phone.length < 8) { err('اكتب رقم موبايل صحيح'); return; }
-    var r = null;
-    try { r = await c.rpc('student_phone_lookup', { p_slug: slug(), p_phone: phone }); } catch (e) {}
-    var out = (r && r.data) || {};
-    if (!out.found) { registerForm(phone); return; }
-    confirmIt(phone, out);
   }
 
   function confirmIt(phone, out) {
@@ -468,6 +447,13 @@
     if (b) { b.disabled = true; b.textContent = 'بيبعت...'; }
     var c = sb();
     var token = dev();
+    /* الرقم ده لطالب موجود؟ نكمّل من صفحة "ده حسابك؟" ونبعت طلب نقل الجهاز،
+       بدل ما نعمل سجل مكرر. الرقم هنا بيانات تسجيل، مش دخول. */
+    try {
+      var lk = await c.rpc('student_phone_lookup', { p_slug: slug(), p_phone: phone });
+      var lo = (lk && lk.data) || {};
+      if (lo.found) { if (b) { b.disabled = false; b.textContent = 'ابعت الطلب'; } confirmIt(phone, lo); return; }
+    } catch (e) {}
     var r = null;
     try {
       r = await c.rpc('student_register', { p_slug: slug(), p_phone: phone, p_name: name, p_stage: stage, p_device: token, p_screenshot: up.url, p_hash: null });

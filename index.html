@@ -29931,7 +29931,7 @@ function mzoRenderSettings(){
     '<div class="mzo-set"><h4>🔑 إزاي بيدخل كل واحد؟</h4>'+
     '<p><b>إنتي:</b> نفس زرار جوجل بتاع المدرسين ← جيميلك ← الموقع يعرفك ويطلب كلمة السر ← تفتح هذه اللوحة. المدرسون ما بيشوفوش أي حاجة مختلفة.<br>'+
     '<b>المدرس:</b> رابط المنصة ← لوحة الإدارة ← دخول بجوجل (أو يسجّل لأول مرة).<br>'+
-    '<b>الطالب:</b> رابط مدرسه <span style="direction:ltr;display:inline-block">?t=كود-المدرس</span> ← رقم الموبايل.</p></div>';
+    '<b>الطالب:</b> رابط مدرسه <span style="direction:ltr;display:inline-block">?t=كود-المدرس</span> ← يدخل بحساب جوجل (مفيش دخول برقم الموبايل).</p></div>';
 }
 async function mzoToggleReg(open){
   try{ await mzoRpc('owner_set_registration', { p_open: open }); showToast(open ? '🔓 التسجيل مفتوح' : '🔒 التسجيل مقفول'); await mzoRefresh(); }
