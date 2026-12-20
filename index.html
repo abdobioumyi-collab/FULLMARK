@@ -42151,13 +42151,19 @@ html.mz-dark .mzrq-item,html.mz-dark .mzrq-alert,html.mz-dark .mzrq-all{backgrou
       '</div></div>';
   }
   window.mzrqDecide=async function(phone,status){
+    var btns=[].slice.call(document.querySelectorAll('[data-mzst="'+phone+'"]'));
+    btns.forEach(function(b){ try{ b.disabled=true; b.classList.add('mz-st-busy'); }catch(e){} });
+    function unlock(){ btns.forEach(function(b){ try{ b.disabled=false; b.classList.remove('mz-st-busy'); }catch(e){} }); }
     try{
-      if(status==='kicked' && !confirm('رفض الطالب '+phone+'؟')) return;
+      if(status==='kicked' && !confirm('رفض الطالب '+phone+'؟')){ unlock(); return; }
       if(typeof reqDecide==='function') await reqDecide(phone,status);
       else if(typeof setStudentStatus==='function') await setStudentStatus(phone,status);
-    }catch(e){}
+    }catch(e){ unlock(); return; }
+    unlock();
     try{ renderPanel(); }catch(e){}
     try{ sync(); }catch(e){}
+    /* الشيت بيعيد رسم نفسه، فالعنصر اللي اتوافق عليه بيختفي من قدامه على طول */
+    try{ if(document.getElementById('mzRqSheet')) openSheet(); }catch(e){}
   };
   window.mzrqOpen=function(phone){
     closeSheet();
