@@ -62,7 +62,7 @@
     var tok=localStorage.getItem('mz_admin_token');
     var adm=tok?localStorage.getItem('mz_admin_tenant'):null; /* منصة المدرس الأصلية (ما بتتغيرش لو زرت رابط مدرس تاني) */
     if(p && /^[a-z][a-z0-9-]{2,29}$/i.test(p)){ slug=p.toLowerCase(); localStorage.setItem('mz_tenant',slug); }
-    else if(tok){ slug=adm||localStorage.getItem('mz_tenant'); if(slug) localStorage.setItem('mz_tenant',slug); } else if(location.protocol!=='http:' && location.protocol!=='https:' && localStorage.getItem('mz_preview')==='1'){ slug=localStorage.getItem('mz_tenant'); } /* مدرس راجع بجلسته: يكمل منصته. أي حد تاني من غير رابط: البوابة */
+    else if(tok && !(function(){ try{ return !!localStorage.getItem('mz_owner_token'); }catch(e){ return false; } })()){ slug=adm||localStorage.getItem('mz_tenant'); if(slug) localStorage.setItem('mz_tenant',slug); } /* المالك على الجذر: منصته هو، مش منصة آخر مدرس فتحها */ else if(location.protocol!=='http:' && location.protocol!=='https:' && localStorage.getItem('mz_preview')==='1'){ slug=localStorage.getItem('mz_tenant'); } /* مدرس راجع بجلسته: يكمل منصته. أي حد تاني من غير رابط: البوابة */
     /* جلسة الإدارة تخص منصة واحدة: لو فتحنا رابط منصة تانية نتعامل كطالب هناك */
     try{ if(sessionStorage.getItem('mz_owner_return')!=='1' && localStorage.getItem('mz_owner_return')==='1' && localStorage.getItem('mz_owner_token')){ sessionStorage.setItem('mz_owner_return','1'); if(!sessionStorage.getItem('mz_owner_token')) sessionStorage.setItem('mz_owner_token',localStorage.getItem('mz_owner_token')); } }catch(e){} /* إصلاح: علامة زيارة المالك كانت بتضيع لما المتصفح يقفل التاب بعد ساعات */
     var ownerVisit=false; try{ ownerVisit=sessionStorage.getItem('mz_owner_return')==='1'; }catch(e){}
