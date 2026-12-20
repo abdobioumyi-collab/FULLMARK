@@ -120,9 +120,15 @@ window.mzRoleCorrect = function(){
     if(String(location.search||'').indexOf('reset=1')>=0) return false;
     var path=String(location.pathname||''), role=window.MZ_ROLE();
     var p=null; try{ p=new URLSearchParams(location.search).get('t'); }catch(e){}
-    /* خرج من حساب طالب دلوقتي؟ الرابط يفضل رابط طالب على التحميل ده (مرة واحدة) */
+    /* خرج من حساب طالب على الرابط ده قريب؟ الرابط يفضل في وضع الطالب
+       حتى لو الجهاز عليه توكن مدرس/مالك من تاب تاني. */
     var stuOut=false;
-    try{ if(p && localStorage.getItem('mz_stu_signed_out')==='1'){ stuOut=true; localStorage.removeItem('mz_stu_signed_out'); } }catch(e){}
+    try{
+      if(p){
+        var _so = parseInt(localStorage.getItem('mz_stu_signed_out')||'0',10) || 0;
+        if(_so && (Date.now() - _so) < 1800000) stuOut = true;
+      }
+    }catch(e){}
     var adm=null; try{ adm=localStorage.getItem('mz_admin_tenant'); }catch(e){}
     var ownApp=(path.indexOf('/app/')===0) && p && adm && String(p).toLowerCase()===String(adm).toLowerCase();
     if(role==='teacher'){
@@ -29301,6 +29307,8 @@ function mzIdentitySame(email){
 }
 function mzCommitIdentity(){
   try{
+    /* مدرس/مالك بيدخل: علامة خروج الطالب بتتشال، فالجهاز يرجع لسلوكه العادي */
+    try{ localStorage.removeItem('mz_stu_signed_out'); }catch(e0){}
     var p = window.MZ_PENDING_ID || {};
     /* نفس الشخص لو كان مالك بيفضل توكنه؛ أي حساب تاني بيمسح كل هوية قديمة على الجهاز */
     mzIdentityWipe(mzIdentitySame(p.email) ? {owner:true} : {});
@@ -39789,9 +39797,10 @@ function mzStuLogoutSync(){
 async function mzStuLogoutRun(){
   var ph=null;
   try{ ph=localStorage.getItem('mz_student_phone'); }catch(e){}
-  /* علامة لتحميل واحد بعد الخروج: على رابط منصة نفضل في وضع الطالب،
-     توكن المدرس اللي على نفس الجهاز ما يحوّلناش على /teacher */
-  try{ localStorage.setItem('mz_stu_signed_out','1'); }catch(e){}
+  /* علامة بعد الخروج: على رابط منصة نفضل في وضع الطالب،
+     توكن المدرس اللي على نفس الجهاز ما يحوّلناش على /teacher.
+     بتفضل ٣٠ دقيقة (التحميل بيتكرر كتير على الموبايل)، وبتتشال أول ما مدرس يدخل. */
+  try{ localStorage.setItem('mz_stu_signed_out', String(Date.now())); }catch(e){}
   try{ myStudent=null; }catch(e){}
   try{
     localStorage.removeItem('mz_student_phone');
