@@ -42384,5 +42384,64 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
   window.addEventListener('popstate', function(){ try{ if(closeTop()) return; }catch(e){} });
 })();
 </script>
+<style id="mzTeamEntryCss">
+#mzTeamEntry{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:340px;margin:14px auto 0;
+  border:1px solid #E4D6FA;background:#fff;color:#5B2BB5;border-radius:16px;padding:13px 16px;
+  font:900 .84rem 'Cairo',sans-serif;cursor:pointer;box-shadow:0 12px 26px -20px rgba(56,24,120,.7)}
+#mzTeamEntry i{font-size:.9rem}
+.mz-team-hint{background:#F6F1FD;border:1px solid #E4D6FA;border-radius:14px;padding:10px 12px;margin:0 0 10px;
+  font:800 .72rem 'Cairo',sans-serif;color:#5B2BB5;line-height:1.8;text-align:right}
+</style>
+<script id="mzTeamEntryJs">
+/* ===== باب فريق العمل: واضح على صفحة المدرس، بعيد عن باب الطالب ===== */
+(function(){
+  'use strict';
+  function landingVisible(){
+    var l=document.getElementById('mzpLand');
+    return !!(l && getComputedStyle(l).display!=='none' && l.getBoundingClientRect().height>200);
+  }
+  function openTeamLogin(){
+    try{
+      if(typeof openAdmin==='function') openAdmin();
+      if(typeof window.mzShowOnly==='function') window.mzShowOnly('adminLoginBox');
+      var box=document.getElementById('adminLoginBox');
+      if(box && !document.getElementById('mzTeamHint')){
+        var h=document.createElement('div'); h.id='mzTeamHint'; h.className='mz-team-hint';
+        h.textContent='دخول فريق العمل: رقم الموبايل وكلمة المرور اللي المدرس عملها لك.';
+        box.insertBefore(h, box.firstChild);
+      }
+      var p=document.getElementById('adminPhoneInput');
+      if(p) setTimeout(function(){ try{ p.focus(); }catch(e){} }, 350);
+    }catch(e){}
+  }
+  function tick(){
+    if(!landingVisible()) return;
+    if(document.getElementById('mzTeamEntry')) return;
+    var l=document.getElementById('mzpLand');
+    var host=l.querySelector('.mzg')||l;
+    var b=document.createElement('button'); b.id='mzTeamEntry'; b.type='button';
+    b.innerHTML='<i class="fa-solid fa-people-group"></i> دخول فريق العمل';
+    b.onclick=openTeamLogin;
+    host.appendChild(b);
+  }
+  setInterval(tick, 900); document.addEventListener('DOMContentLoaded', tick);
+  /* أول شاشة بعد دخول عضو الفريق: شغله — الطلبات والطلاب — مش الإعدادات */
+  var _enter=window.mzAdmEnter;
+  window.mzAdmEnter=function(){
+    var r=null;
+    try{ r=_enter?_enter.apply(this,arguments):null; }catch(e){}
+    try{
+      if(typeof adminAccessLevel!=='undefined' && adminAccessLevel==='team'){
+        setTimeout(function(){
+          try{ switchAdminTab('students'); }catch(e){}
+          try{ if(window.mzdClose) window.mzdClose(); }catch(e){}
+          try{ var p=document.getElementById('panel-students'); if(p) p.scrollIntoView({block:'start'}); }catch(e){}
+        }, 700);
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
