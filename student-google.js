@@ -401,7 +401,10 @@
       close();
       var ov = document.getElementById('gateOverlay');
       if (ov) ov.classList.add('show');
+      /* نضمن إن كارت الانتظار متلفوف دلوقتي: الباب ممكن يبدأ قبل ما الدالة تتعرّف */
+      try { wrapGates(); } catch (e) {}
       if (typeof showGatePayment === 'function') showGatePayment();
+      try { wrapGates(); } catch (e) {}
       setTimeout(function () {
         var i = document.getElementById('gatePhoneInput');
         if (i && !i.value && phone) {
