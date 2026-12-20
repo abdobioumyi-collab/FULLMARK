@@ -132,20 +132,20 @@
       '#mzSg .up.done{border-style:solid;border-color:#BFE6CF;background:#F3FBF6;color:#1F8A5B}',
       '#mzSg .up img{width:26px;height:26px;border-radius:8px;object-fit:cover}',
       /* ---- the welcome celebration ---- */
-      '#mzWelcome{position:fixed;inset:0;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:22px;',
+      '#mzSgWelcome{position:fixed;inset:0;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:22px;',
       '  background:radial-gradient(120% 90% at 50% 0%,rgba(243,233,255,.97),rgba(251,247,255,.99));direction:rtl;font-family:Cairo,system-ui,sans-serif}',
-      '#mzWelcome canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
-      '#mzWelcome .wc-card{position:relative;width:100%;max-width:400px;background:#fff;border-radius:30px;padding:30px 22px 22px;text-align:center;',
+      '#mzSgWelcome canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
+      '#mzSgWelcome .wc-card{position:relative;width:100%;max-width:400px;background:#fff;border-radius:30px;padding:30px 22px 22px;text-align:center;',
       '  border:1px solid #F1EAFB;box-shadow:0 24px 50px -30px rgba(56,24,120,.45);animation:wcIn .5s cubic-bezier(.2,.8,.25,1) both}',
       '@keyframes wcIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}',
-      '#mzWelcome .wc-ring{width:78px;height:78px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;',
+      '#mzSgWelcome .wc-ring{width:78px;height:78px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;',
       '  background:radial-gradient(circle at 32% 26%,#8B5CF0,#5B2BB5 70%);box-shadow:0 16px 30px -16px rgba(91,43,181,.85)}',
-      '#mzWelcome h2{margin:0 0 8px;font-size:1.26rem;font-weight:900;color:#241049;line-height:1.55}',
-      '#mzWelcome h2 .nm{color:#5B2BB5}',
-      '#mzWelcome p{margin:0 0 20px;font:800 .86rem Cairo,sans-serif;color:#6F6585;line-height:1.95}',
-      '#mzWelcome .wc-go{width:100%;height:54px;border-radius:18px;border:0;background:linear-gradient(135deg,#6A35C9,#4B22A8);color:#fff;font:900 1rem Cairo,sans-serif;cursor:pointer;',
+      '#mzSgWelcome h2{margin:0 0 8px;font-size:1.26rem;font-weight:900;color:#241049;line-height:1.55}',
+      '#mzSgWelcome h2 .nm{color:#5B2BB5}',
+      '#mzSgWelcome p{margin:0 0 20px;font:800 .86rem Cairo,sans-serif;color:#6F6585;line-height:1.95}',
+      '#mzSgWelcome .wc-go{width:100%;height:54px;border-radius:18px;border:0;background:linear-gradient(135deg,#6A35C9,#4B22A8);color:#fff;font:900 1rem Cairo,sans-serif;cursor:pointer;',
       '  box-shadow:0 14px 26px -16px rgba(106,53,201,.75)}',
-      '@media (prefers-reduced-motion:reduce){#mzWelcome .wc-card{animation:none}}'
+      '@media (prefers-reduced-motion:reduce){#mzSgWelcome .wc-card{animation:none}}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -511,10 +511,10 @@
 
   /* ===== أول فتحة بعد الموافقة: ترحيب بالطالب مرة واحدة بس ===== */
   function celebrate() {
-    if (document.getElementById('mzWelcome')) return;
+    if (document.getElementById('mzSgWelcome')) return;
     var teach = tname();
     var o = document.createElement('div');
-    o.id = 'mzWelcome';
+    o.id = 'mzSgWelcome';
     o.innerHTML = '<canvas id="mzWc"></canvas>' +
       '<div class="wc-card">' +
         '<div class="wc-ring"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
@@ -559,7 +559,7 @@
   function welcomeCheck() {
     try {
       if (!slug()) return;
-      if (document.getElementById('mzWelcome')) return;
+      if (document.getElementById('mzSgWelcome')) return;
       var phone = ls('mz_student_phone'); if (!phone) return;
       var key = 'mz_welcomed_' + slug();
       if (ls(key) === phone) return;
