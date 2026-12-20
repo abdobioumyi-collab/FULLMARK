@@ -42268,5 +42268,46 @@ html.mz-dark .mzrq-item,html.mz-dark .mzrq-alert,html.mz-dark .mzrq-all{backgrou
   setTimeout(sync,1800);
 })();
 </script>
+<style id="mzAdminBackCss">
+/* ===== لوحة الإدارة: البار ظاهر، وزرار رجوع واضح، وزر الرجوع بتاع الموبايل يرجّع خطوة ===== */
+body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!important}
+#mzAdminBack{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:10px;z-index:2147483002;
+  display:none;align-items:center;gap:7px;border:1px solid #E4D6FA;background:#fff;color:#5B2BB5;border-radius:14px;
+  padding:9px 14px;font:900 .78rem 'Cairo',sans-serif;cursor:pointer;box-shadow:0 10px 24px -16px rgba(56,24,120,.7)}
+#mzAdminBack i{font-size:.8rem}
+#mzAdminBack.show{display:inline-flex}
+</style>
+<script id="mzAdminBackJs">
+(function(){
+  'use strict';
+  function ov(){ return document.getElementById('adminOverlay'); }
+  function isOpen(){ var o=ov(); return !!(o && o.classList.contains('show')); }
+  function leave(){
+    try{ if(typeof window.mzdLeaveAdmin==='function'){ window.mzdLeaveAdmin(); return; } }catch(e){}
+    try{ if(typeof window.closeAdmin==='function'){ window.closeAdmin(); return; } }catch(e){}
+    try{ var o=ov(); if(o) o.classList.remove('show'); }catch(e){}
+  }
+  var pushed=false;
+  function tick(){
+    var open=isOpen();
+    var b=document.getElementById('mzAdminBack');
+    if(open && !b){
+      b=document.createElement('button'); b.id='mzAdminBack'; b.type='button';
+      b.innerHTML='<i class="fa-solid fa-arrow-right"></i> رجوع';
+      b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); leave(); };
+      document.body.appendChild(b);
+    }
+    if(b) b.classList.toggle('show', open);
+    if(open && !pushed){ pushed=true; try{ history.pushState({mzAdmin:1},''); }catch(e){} }
+    if(!open) pushed=false;
+  }
+  setInterval(tick, 600);
+  document.addEventListener('DOMContentLoaded', tick);
+  /* زر الرجوع بتاع الموبايل: يقفل لوحة الإدارة ويرجّعه للمنصة بدل ما يخرج من التطبيق */
+  window.addEventListener('popstate', function(){
+    if(isOpen()){ leave(); pushed=false; }
+  });
+})();
+</script>
 </body>
 </html>
