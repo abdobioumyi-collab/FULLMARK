@@ -3866,7 +3866,7 @@ html.mz-dark .bxf-bar{background:rgba(14,5,34,.6);border-color:rgba(194,87,122,.
       </div>
     </div>
     <div class="bxf-col bxf-brand">
-      <img data-bxlogo alt="BAYOUMI X">
+      <img data-bxlogo alt="FULL MARK">
       <p class="bxf-en">Technology. Education. Innovation.</p>
       <p class="bxf-ar">منصة تعليمية ذكية .. لمستقبل أفضل</p>
     </div>
@@ -3977,7 +3977,7 @@ html.mz-dark .bxf-bar{background:rgba(14,5,34,.6);border-color:rgba(194,87,122,.
     <div id="mzRegBox" style="display:none;">
       <div class="mzr-head">
         <span class="mzr-d a" aria-hidden="true">A+</span><span class="mzr-d b" aria-hidden="true">✎</span><span class="mzr-d c" aria-hidden="true">★</span>
-        <div class="mzr-mark"><img data-bxlogo alt="BayoumiX"></div>
+        <div class="mzr-mark"><img data-bxlogo alt="FULL MARK"></div>
         <h2>أهلاً بيك! خلّينا نجهّز منصتك</h2>
         <div id="mzRegEmail" class="mzr-chip" style="direction:ltr;"></div>
       </div>
@@ -32123,7 +32123,7 @@ function shell(){
   var w=document.createElement('div'); w.className='mzw'; w.id='mzw'; w.dir='rtl';
   var g=['A+','✎','ABC','★','📖','🎓','Aa','✦'], bg='';
   g.forEach(function(t,i){ bg+='<b style="left:'+((i*37+8)%92)+'%;top:'+((i*23+6)%86)+'%;animation-delay:-'+(i*1.7)+'s;font-size:'+(1.6+(i%3)*.8)+'rem">'+t+'</b>'; });
-  w.innerHTML='<div class="mzw-bg">'+bg+'</div><div class="mzw-top"><button class="mzw-back" id="mzwBack" aria-label="رجوع">→</button><div class="mzw-pg"><i id="mzwPg"></i></div><button type="button" class="mzw-em" id="mzwAcct" title="تغيير حساب جوجل" aria-label="تسجيل الخروج من '+esc(S.email)+' وتغيير الحساب"><span class="e">'+esc(S.email)+'</span><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button></div><div class="mzw-brand"><span class="mzw-bl"><img data-bxlogo alt="BAYOUMI X"></span></div><div class="mzw-stage" id="mzwStage"></div>';
+  w.innerHTML='<div class="mzw-bg">'+bg+'</div><div class="mzw-top"><button class="mzw-back" id="mzwBack" aria-label="رجوع">→</button><div class="mzw-pg"><i id="mzwPg"></i></div><button type="button" class="mzw-em" id="mzwAcct" title="تغيير حساب جوجل" aria-label="تسجيل الخروج من '+esc(S.email)+' وتغيير الحساب"><span class="e">'+esc(S.email)+'</span><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button></div><div class="mzw-brand"><span class="mzw-bl"><img data-bxlogo alt="FULL MARK"></span></div><div class="mzw-stage" id="mzwStage"></div>';
   acctCss(); document.body.appendChild(w);
   $('#mzwBack').onclick=function(){ if(busy) return; if(step>0) go(step-1); else askLeave(); };
   w.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('#mzwAcct,[data-act="acct"]'); if(b) askLeave(); });
@@ -32136,7 +32136,7 @@ function go(n){
   if(old){ old.classList.add('out'); setTimeout(function(){old.remove();},200); }
   var c=document.createElement('div'); c.className='mzw-card st-'+STEPS[n]+(STEPS[n]==='classes'?' cls':''); c.innerHTML=render(STEPS[n]); st.appendChild(c);
   if(n>0){ var nv=document.createElement('div'); nv.className='mzw-nav'; nv.innerHTML='<button type="button" class="mzw-nb" data-d="b"><span>→</span> السابق</button>'+((SKIP[STEPS[n]]&&STEPS[n]!=='classes')?'<button type="button" class="mzw-nb sk" data-d="s">تخطّي <span>←</span></button>':'<span></span>'); c.appendChild(nv); nv.onclick=function(ev){ var b=ev.target.closest('.mzw-nb'); if(!b||busy) return; if(b.dataset.d==='b') go(n-1); else go(n+1); }; }
-  var br=$('.mzw-brand'); if(br) br.innerHTML='<span class="mzw-bl"><img data-bxlogo alt="BAYOUMI X"></span>'+(n>0?'<em>الخطوة '+n+' من '+(STEPS.length-1)+'</em>':'');
+  var br=$('.mzw-brand'); if(br) br.innerHTML='<span class="mzw-bl"><img data-bxlogo alt="FULL MARK"></span>'+(n>0?'<em>الخطوة '+n+' من '+(STEPS.length-1)+'</em>':'');
   $('#mzwPg').style.width=Math.round((n+1)/(STEPS.length+1)*100)+'%';
   $('#mzwBack').disabled=false;
   bind(STEPS[n],c); ssv();
@@ -32229,7 +32229,7 @@ async function applyClasses(raw){
     ls('mz_wiz_classes',null);
   }catch(e){ console.warn('wiz classes',e); ls('mz_wiz_classes',null); showT('⚠️ ما قدرناش نضيف الصفوف — ضيفها من «التحكم في الصفوف»'); }
 }
-function H(em,t,s,id){ return '<div class="mzw-hero" id="'+(id||'hero')+'"><div class="mzw-orb mzw-logo"><img data-bxlogo alt="BAYOUMI X"><b class="mzw-badge">'+em+'</b></div><h2>'+t+'</h2><p class="sub">'+s+'</p></div>'; }
+function H(em,t,s,id){ return '<div class="mzw-hero" id="'+(id||'hero')+'"><div class="mzw-orb mzw-logo"><img data-bxlogo alt="FULL MARK"><b class="mzw-badge">'+em+'</b></div><h2>'+t+'</h2><p class="sub">'+s+'</p></div>'; }
 var SUBJ_ICO={'إنجليزي':'🔤','فرنساوي':'🗼','ألماني':'🏰','إيطالي':'🍕','إسباني':'💃','روسي':'🪆','تركي':'🧿','صيني':'🏮','ياباني':'⛩️','عربي':'📚','رياضيات':'➗','حساب':'➗','علوم':'🔬','فيزياء':'⚛️','كيمياء':'🧪','أحياء':'🧬','تاريخ':'🏛️','جغرافيا':'🌍','تاريخ وجغرافيا':'🗺️','برمجة':'💻','حاسب آلي':'🖥️','تربية إسلامية':'🕌','تربية مسيحية':'🕊️','فلسفة ومنطق':'🧠','علم نفس واجتماع':'🧑‍🤝‍🧑','اقتصاد':'📈','محاسبة':'🧾','فنون ورسم':'🎨','موسيقى':'🎵','أخرى':'✨'};
 function SH(x){ return '<div class="mzw-sheet">'+x+'</div>'; }
 
