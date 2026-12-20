@@ -124,7 +124,28 @@
       '@keyframes qSlide{0%{inset-inline-start:-42%}100%{inset-inline-start:100%}}',
       '#mzSg .q-note{margin:14px 0 0;font:800 .78rem Cairo,sans-serif;color:#6F6585;line-height:1.95;text-align:center}',
       '#mzSg .q-close{width:100%;margin-top:18px;height:52px;border-radius:18px;border:1.5px solid #EDE6F9;background:#fff;color:#241049;font:900 .95rem Cairo,sans-serif;cursor:pointer}',
-      '@media (prefers-reduced-motion:reduce){#mzSg .q-ring::after,#mzSg .q-live i,#mzSg .q-bar i{animation:none}}'
+      '@media (prefers-reduced-motion:reduce){#mzSg .q-ring::after,#mzSg .q-live i,#mzSg .q-bar i{animation:none}}',
+      /* ---- the one-page registration form ---- */
+      '#mzSg .fm-lbl{display:block;margin:14px 0 7px;font:800 .78rem Cairo,sans-serif;color:#6F6585}',
+      '#mzSg select{width:100%;height:54px;padding:0 14px;border-radius:16px;border:1.5px solid #EDE6F9;background:#FCFAFF;font:800 .95rem Cairo,sans-serif;color:#241049;box-sizing:border-box;outline:none;cursor:pointer}',
+      '#mzSg .up{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:16px;border:1.5px dashed #D9C9F5;background:#FCFAFF;color:#5B2BB5;font:800 .85rem Cairo,sans-serif;cursor:pointer}',
+      '#mzSg .up.done{border-style:solid;border-color:#BFE6CF;background:#F3FBF6;color:#1F8A5B}',
+      '#mzSg .up img{width:26px;height:26px;border-radius:8px;object-fit:cover}',
+      /* ---- the welcome celebration ---- */
+      '#mzWelcome{position:fixed;inset:0;z-index:2147483500;display:flex;align-items:center;justify-content:center;padding:22px;',
+      '  background:radial-gradient(120% 90% at 50% 0%,rgba(243,233,255,.97),rgba(251,247,255,.99));direction:rtl;font-family:Cairo,system-ui,sans-serif}',
+      '#mzWelcome canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
+      '#mzWelcome .wc-card{position:relative;width:100%;max-width:400px;background:#fff;border-radius:30px;padding:30px 22px 22px;text-align:center;',
+      '  border:1px solid #F1EAFB;box-shadow:0 24px 50px -30px rgba(56,24,120,.45);animation:wcIn .5s cubic-bezier(.2,.8,.25,1) both}',
+      '@keyframes wcIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}',
+      '#mzWelcome .wc-ring{width:78px;height:78px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;',
+      '  background:radial-gradient(circle at 32% 26%,#8B5CF0,#5B2BB5 70%);box-shadow:0 16px 30px -16px rgba(91,43,181,.85)}',
+      '#mzWelcome h2{margin:0 0 8px;font-size:1.26rem;font-weight:900;color:#241049;line-height:1.55}',
+      '#mzWelcome h2 .nm{color:#5B2BB5}',
+      '#mzWelcome p{margin:0 0 20px;font:800 .86rem Cairo,sans-serif;color:#6F6585;line-height:1.95}',
+      '#mzWelcome .wc-go{width:100%;height:54px;border-radius:18px;border:0;background:linear-gradient(135deg,#6A35C9,#4B22A8);color:#fff;font:900 1rem Cairo,sans-serif;cursor:pointer;',
+      '  box-shadow:0 14px 26px -16px rgba(106,53,201,.75)}',
+      '@media (prefers-reduced-motion:reduce){#mzWelcome .wc-card{animation:none}}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -319,6 +340,7 @@
     if (out.status === 'pending' && row) { enter(row.phone, d); return; }
     if (out.status === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
     if (out.status === 'request_pending') {
+      try { ls('mz_pending_' + slug(), (row && row.phone) || ''); } catch (e) {}
       queue({ name: (row && (row.name || row.student_name)) || '',
               contact: (row && (row.email || row.phone)) || signinEmail || '',
               note: 'طلب نقل الجهاز وصل. جهازك القديم شغال لحد ما ' + tname() + ' يوافق.' });
@@ -355,7 +377,7 @@
     var r = null;
     try { r = await c.rpc('student_phone_lookup', { p_slug: slug(), p_phone: phone }); } catch (e) {}
     var out = (r && r.data) || {};
-    if (!out.found) { newStudent(phone); return; }
+    if (!out.found) { registerForm(phone); return; }
     confirmIt(phone, out);
   }
 
@@ -369,7 +391,7 @@
       '<span class="lnk" id="mzSgNotMe">مش حسابي — سجّل حساب جديد</span>' +
       '<div class="err" id="mzSgErr"></div>');
     $('mzSgClaim').onclick = function () { claim(phone); };
-    $('mzSgNotMe').onclick = function () { newStudent(phone); };
+    $('mzSgNotMe').onclick = function () { registerForm(phone); };
   }
 
   async function claim(phone) {
@@ -389,24 +411,81 @@
     err('مش قادر أبعت الطلب — جرّب تاني');
   }
 
-  function newStudent(phone) {
+  /* صفحة واحدة: كل اللي السجل محتاجه، بعد جوجل على طول */
+  function registerForm(phone) {
+    var stages = [];
+    try { if (typeof getGradeStages === 'function') stages = getGradeStages() || []; } catch (e) {}
+    var opts = stages.map(function (st) {
+      return '<option value="' + esc(st.key) + '">' + esc(st.label) + '</option>';
+    }).join('');
     sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
-      '<h2>حساب جديد</h2>' +
-      '<p class="sub">الرقم ده مش مسجل عند <span data-mz-tname>' + esc(tname()) + '</span>. سجّل بياناتك وارفع إيصال التحويل، والطلب هيوصل للمستر للموافقة.</p>' +
-      '<button class="go" id="mzSgReg">سجّل بياناتي</button>');
-    $('mzSgReg').onclick = function () {
-      close();
-      ls('mz_sg_phone_prefill', phone || null);
+      '<div class="sg-eyebrow"><i></i> حساب جديد</div>' +
+      '<h2>سجّل بياناتك</h2>' +
+      '<p class="sub">خطوة واحدة، وطلبك يروح لـ <b>' + esc(tname()) + '</b> على طول. مش هتحتاج تكتب حاجة تاني بعد كده.</p>' +
+      '<label class="fm-lbl" for="mzSgStage">الصف الدراسي</label>' +
+      '<select id="mzSgStage">' + (opts || '<option value="">اختر صفك</option>') + '</select>' +
+      '<label class="fm-lbl" for="mzSgName">الاسم بالكامل</label>' +
+      '<input id="mzSgName" placeholder="الاسم الأول واسم العائلة" autocomplete="name">' +
+      '<label class="fm-lbl" for="mzSgPhone2">رقم الموبايل</label>' +
+      '<input id="mzSgPhone2" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="tel" value="' + esc(phone || '') + '">' +
+      '<label class="fm-lbl">إيصال التحويل</label>' +
+      '<label class="up" id="mzSgUp" for="mzSgFile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg> <span id="mzSgUpTx">ارفع صورة الإيصال</span></label>' +
+      '<input type="file" id="mzSgFile" accept="image/*" style="display:none">' +
+      '<div class="err" id="mzSgErr"></div>' +
+      '<button class="go" id="mzSgSend">ابعت الطلب</button>');
+    var up = { url: '', busy: false };
+    var f = $('mzSgFile');
+    if (f) f.onchange = async function (ev) {
+      var file = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var lab = $('mzSgUp'), tx = $('mzSgUpTx');
       try {
-        var ov = document.getElementById('gateOverlay'); if (ov) ov.classList.add('show');
-        if (typeof showGatePayment === 'function') showGatePayment();
-        setTimeout(function () {
-          var i = document.getElementById('gatePhoneInput');
-          if (i && !i.value) { i.value = phone || ''; try { i.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
-        }, 400);
-      } catch (e) {}
-      watchRegistration();
+        up.busy = true; if (tx) tx.textContent = 'بيرفع...';
+        var r = await compressImageToWebP(file, 1400, 0.86);
+        up.url = await uploadImageToStorage(r.blob, 'receipts', r.ext);
+        up.busy = false;
+        if (lab) lab.classList.add('done');
+        if (tx) tx.textContent = 'الإيصال اترفع ✓';
+      } catch (e) { up.busy = false; if (tx) tx.textContent = 'ارفع صورة الإيصال'; err('مش قادر أرفع الصورة — جرّب تاني'); }
     };
+    var send = $('mzSgSend');
+    if (send) send.onclick = function () { sendForm(phone, up); };
+  }
+  window.mzSgRegister = registerForm;
+
+  async function sendForm(phone0, up) {
+    var b = $('mzSgSend');
+    var name = ($('mzSgName') && $('mzSgName').value || '').trim().replace(/\s+/g, ' ');
+    var phone = norm(($('mzSgPhone2') && $('mzSgPhone2').value) || phone0);
+    var stage = ($('mzSgStage') && $('mzSgStage').value) || '';
+    var okName = true;
+    try { if (typeof isRealName === 'function') okName = isRealName(name); else okName = name.length >= 4; } catch (e) {}
+    if (!okName) { err('اكتب اسمك الحقيقي كامل — اسم واسم عائلة، من غير ألقاب'); return; }
+    if (phone.length < 8) { err('اكتب رقم موبايل صحيح'); return; }
+    if (!stage) { err('اختر صفك الدراسي'); return; }
+    if (up.busy) { err('استنى الصورة تخلص رفع'); return; }
+    if (!up.url) { err('ارفع صورة إيصال التحويل'); return; }
+    if (b) { b.disabled = true; b.textContent = 'بيبعت...'; }
+    var c = sb();
+    var token = dev();
+    var r = null;
+    try {
+      r = await c.rpc('student_register', { p_slug: slug(), p_phone: phone, p_name: name, p_stage: stage, p_device: token, p_screenshot: up.url, p_hash: null });
+    } catch (e) { r = null; }
+    var out = (r && r.data) || {};
+    if (r && r.error) {
+      if (b) { b.disabled = false; b.textContent = 'ابعت الطلب'; }
+      err('مش قادر أبعت الطلب — جرّب تاني');
+      return;
+    }
+    var row = out.row || null;
+    if (row) { try { window.myStudent = row; } catch (e) {} }
+    ls('mz_student_phone', phone);
+    ls('mz_device_token', token);
+    ls('mz_student_tenant', slug());
+    ls('mz_pending_' + slug(), phone);
+    queue({ name: (row && row.name) || name, contact: signinEmail || phone,
+            note: 'طلبك في الطابور عند ' + tname() + '. أول ما يوافق هتقدر تدخل بنفس الحساب من أي جهاز.' });
   }
 
   /* after the existing registration form creates the row, key it to this account */
@@ -429,6 +508,70 @@
       if (tries > 300) clearInterval(iv);   /* ~5 minutes */
     }, 1000);
   }
+
+  /* ===== أول فتحة بعد الموافقة: ترحيب بالطالب مرة واحدة بس ===== */
+  function celebrate() {
+    if (document.getElementById('mzWelcome')) return;
+    var teach = tname();
+    var o = document.createElement('div');
+    o.id = 'mzWelcome';
+    o.innerHTML = '<canvas id="mzWc"></canvas>' +
+      '<div class="wc-card">' +
+        '<div class="wc-ring"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
+        '<h2>مرحبًا بك في منصة <span class="nm">' + esc(teach) + '</span></h2>' +
+        '<p>تم قبولك، وحسابك اتفعّل. كل كورساتك مفتوحة من دلوقتي.</p>' +
+        '<button class="wc-go">يلا نبدأ</button>' +
+      '</div>';
+    document.body.appendChild(o);
+    var btn = o.querySelector('.wc-go');
+    if (btn) btn.onclick = function () { try { o.remove(); } catch (e) {} };
+    var cv = o.querySelector('#mzWc');
+    var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+    if (!ctx) return;
+    var W = cv.width = o.clientWidth || window.innerWidth;
+    var H = cv.height = o.clientHeight || window.innerHeight;
+    var COL = ['#6A35C9', '#8B5CF0', '#E0B53C', '#FF7AB6', '#34C77B', '#5B7BFF'];
+    var ps = [], i;
+    for (i = 0; i < 110; i++) {
+      ps.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.7, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+        vy: 1.5 + Math.random() * 2.4, vx: -0.7 + Math.random() * 1.4, a: Math.random() * Math.PI, va: -0.12 + Math.random() * 0.24,
+        c: COL[(Math.random() * COL.length) | 0] });
+    }
+    var t0 = Date.now();
+    function frame() {
+      var el = Date.now() - t0;
+      ctx.clearRect(0, 0, W, H);
+      for (var k = 0; k < ps.length; k++) {
+        var p = ps[k];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.a += p.va;
+        if (p.y > H + 30) { p.y = -20; p.x = Math.random() * W; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+        ctx.globalAlpha = el > 3400 ? Math.max(0, 1 - (el - 3400) / 600) : 1;
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+      if (el < 4000) requestAnimationFrame(frame);
+      else { try { cv.remove(); } catch (e) {} }
+    }
+    requestAnimationFrame(frame);
+  }
+  window.mzSgCelebrate = celebrate;
+
+  function welcomeCheck() {
+    try {
+      if (!slug()) return;
+      if (document.getElementById('mzWelcome')) return;
+      var phone = ls('mz_student_phone'); if (!phone) return;
+      var key = 'mz_welcomed_' + slug();
+      if (ls(key) === phone) return;
+      if (ls('mz_pending_' + slug()) !== phone) return;
+      var st = '';
+      try { st = (typeof myStudent !== 'undefined' && myStudent && myStudent.status) || ''; } catch (e) {}
+      if (st !== 'active') return;
+      ls(key, phone);
+      celebrate();
+    } catch (e) {}
+  }
+  window.mzSgWelcomeCheck = welcomeCheck;
 
   /* ------------------------------------------------------------- boot */
   function boot() {
@@ -459,6 +602,8 @@
     wrapGates();
     setInterval(refreshName, 900);
     setTimeout(boot, 1200);
+    [1200, 2600, 5000, 9000].forEach(function (ms) { try { setTimeout(welcomeCheck, ms); } catch (e) {} });
+    try { window.addEventListener('load', function () { setTimeout(welcomeCheck, 1800); }); } catch (e) {}
     try { var c = sb(); if (c && c.auth && c.auth.onAuthStateChange) { c.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN') setTimeout(boot, 600); }); } } catch (e) {}
     window.mzStudentDoor = boot;   /* quick menu can call it */
   }
