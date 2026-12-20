@@ -41569,6 +41569,48 @@ document.addEventListener('keydown', function(e){
     if(r === 'owner' || r === 'admin'){ mzClearStudentDoor(); setTimeout(mzClearStudentDoor, 900); setTimeout(mzClearStudentDoor, 2200); }
   });
 
+  /* ===== المساعدين: جوجل على رابط المنصة =====
+     المساعد بيدخل بحسابه جوجل من نفس باب الطالب. لو إيميله في قائمة مساعدي المدرس،
+     بيدخل مساعد بشغله وباسمه اللي المدرس كتبه. لو مش في القائمة، البوابة الطالب زي ما هي. */
+  window.mzAssistantWelcome = function(name){
+    try{
+      var old=document.getElementById('mzAsstHi'); if(old) old.remove();
+      var ov=document.createElement('div'); ov.id='mzAsstHi';
+      ov.setAttribute('style','position:fixed;inset:0;z-index:2147483003;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1A0B3D,#4B24A8 60%,#6C3FE0);color:#fff;direction:rtl;font-family:Cairo,sans-serif;text-align:center;padding:24px');
+      ov.innerHTML='<div style="max-width:420px">'
+        +'<div style="width:76px;height:76px;margin:0 auto 18px;border-radius:24px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:34px">&#127891;</div>'
+        +'<div style="font-size:27px;font-weight:900;line-height:1.7">مرحبا بك يا '+(name||'')+'</div>'
+        +'<div style="margin-top:12px;font-size:15px;opacity:.85">بنجهّز شغلك على المنصة…</div></div>';
+      document.body.appendChild(ov);
+      setTimeout(function(){ try{ ov.style.transition='opacity .5s'; ov.style.opacity='0'; }catch(e){} }, 2200);
+      setTimeout(function(){ try{ ov.remove(); }catch(e){} }, 2900);
+    }catch(e){}
+  };
+
+  window.mzAssistantTry = async function(){
+    try{
+      var sl = window.MZ_TENANT; if(!sl) return false;
+      var s = null; try{ s = await _supabase.auth.getSession(); }catch(e){ s = null; }
+      var u = s && s.data && s.data.session && s.data.session.user; if(!u) return false;
+      var chk = null; try{ chk = await _supabase.rpc('assistant_check', { p_slug: sl }); }catch(e){ return false; }
+      var d = chk && chk.data; if(!d || d.found !== true) return false;
+      var lg = null; try{ lg = await _supabase.rpc('assistant_login', { p_slug: sl }); }catch(e){ return false; }
+      var t = lg && lg.data && lg.data.token; if(!t) return false;
+      try{ localStorage.setItem('mz_admin_token', t); }catch(e){}
+      try{ localStorage.setItem('mz_admin_device','assistant'); }catch(e){}
+      try{ localStorage.setItem('mz_admin_tenant', String(sl).toLowerCase()); }catch(e){}
+      try{ sessionStorage.setItem('mz_admin_here', String(sl).toLowerCase()); }catch(e){}
+      try{ localStorage.setItem('mz_asst_name', String(d.name||'')); }catch(e){}
+      try{ localStorage.setItem('mz_asst_perm', String(d.permission||'students')); }catch(e){}
+      try{ if(typeof window.adminToken !== 'undefined') window.adminToken = t; }catch(e){}
+      mzClearStudentDoor();
+      window.mzAssistantWelcome(d.name || '');
+      setTimeout(mzClearStudentDoor, 900); setTimeout(mzClearStudentDoor, 2200);
+      return true;
+    }catch(e){ return false; }
+  };
+  window.mzAssistantTry();
+
   /* التوجيه: مدرس المنصة نفسها → زي ما هو. مالك → إدارة. أي حد تاني → بوابة الطالب زي ما هي. */
   var oFlow = window.mzTeacherFlow;
   if(typeof oFlow === 'function'){
