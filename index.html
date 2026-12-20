@@ -41514,7 +41514,9 @@ document.addEventListener('keydown', function(e){
      فكل الأوامر (موافقة، رفض، حذف، تعديل…) تشتغل عادي على طلابها. */
   async function mzOwnerTokenToTeacher(){
     try{
-      var tok = null; try{ tok = localStorage.getItem('mz_admin_token'); }catch(e){}
+      /* توكن المالك بيتحفظ لوحده: التوكن العادي بيتبدل بتوكن المنصة المفتوحة،
+         فلو مش محفوظ جانبه، أول منصة يفتحها بتاكل توكن المالك وميقدرش يفتح تانية. */
+      var tok = null; try{ tok = localStorage.getItem('mz_owner_admin_token') || localStorage.getItem('mz_admin_token'); }catch(e){}
       if(!tok) return false;
       var ov = await _supabase.rpc('owner_overview', { p_token: tok });
       if(!ov || ov.error || !ov.data) return false;              /* مش توكن مالك */
@@ -41527,6 +41529,7 @@ document.addEventListener('keydown', function(e){
       var out = (r && !r.error) ? r.data : null;
       var nt = Array.isArray(out) ? (out[0] && out[0].token) : (out && out.token);
       if(!nt) return false;
+      try{ localStorage.setItem('mz_owner_admin_token', tok); }catch(e){}
       try{ localStorage.setItem('mz_admin_token', nt); }catch(e){}
       try{ adminToken = nt; }catch(e){}
       /* منصة الجلسة الحالية: منصة الرابط اللي اتفتح، مش منصة المالك (اللي بتفضل زي ما هي) */
