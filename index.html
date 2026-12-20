@@ -18,6 +18,16 @@
   }catch(e){}
 })();
 </script>
+<script>/* مين جاي من رابط طالب كمالك/مدرس: نتذكرها عشان الرجوع يرجّعه لمنصته هو */
+(function(){try{
+  var hasT=/[?&]t=/.test(String(location.search||''));
+  var own=!!(localStorage.getItem('mz_owner_token')||localStorage.getItem('mz_admin_token')||sessionStorage.getItem('mz_owner_token'));
+  if(hasT && own) sessionStorage.setItem('mz_back_home','1');
+  if(String(location.pathname||'')==='/teacher' && !sessionStorage.getItem('mz_back_home')){
+    var r=sessionStorage.getItem('mz_back_home'); if(r) sessionStorage.setItem('mz_back_home','1');
+  }
+}catch(e){}})();
+</script>
 <script>
 /* ===== منصة المدرسين: تحديد المدرس من الرابط (?t=كود-المدرس) ===== */
 (function(){
@@ -42307,6 +42317,67 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
   window.addEventListener('popstate', function(){
     if(isOpen()){ leave(); pushed=false; }
   });
+})();
+</script>
+<style id="mzBackCss">
+#mzBackBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:10px;z-index:2147483003;
+  display:none;align-items:center;gap:7px;border:1px solid #E4D6FA;background:#fff;color:#5B2BB5;border-radius:14px;
+  padding:9px 14px;font:900 .78rem 'Cairo',sans-serif;cursor:pointer;box-shadow:0 10px 24px -16px rgba(56,24,120,.7)}
+#mzBackBtn.show{display:inline-flex}
+</style>
+<script id="mzBackJs">
+/* ===== رجوع واحد لكل البرنامج: خطوة واحدة لورا ===== */
+(function(){
+  'use strict';
+  function topOverlay(){
+    var ids=['mzRqSheet','allNotifsModalOverlay','notifModalOverlay','receiptLightboxOverlay','dbOv'];
+    for(var i=0;i<ids.length;i++){
+      var e=document.getElementById(ids[i]);
+      if(e && (e.classList.contains('show')||e.id==='mzRqSheet'||e.id==='dbOv')) return e;
+    }
+    var ov=document.getElementById('adminOverlay');
+    if(ov && ov.classList.contains('show')) return ov;
+    return null;
+  }
+  function closeTop(){
+    var e=topOverlay(); if(!e) return false;
+    if(e.id==='mzRqSheet' && window.mzrqSheetClose){ window.mzrqSheetClose(); return true; }
+    if(e.id==='allNotifsModalOverlay' && window.closeAllNotifsModal){ window.closeAllNotifsModal(); return true; }
+    if(e.id==='notifModalOverlay' && window.closeNotifModal){ window.closeNotifModal(); return true; }
+    if(e.id==='dbOv'){ e.remove(); return true; }
+    if(e.id==='adminOverlay'){
+      try{ if(window.mzdLeaveAdmin){ window.mzdLeaveAdmin(); return true; } }catch(x){}
+      e.classList.remove('show'); return true;
+    }
+    e.classList.remove('show'); return true;
+  }
+  function onTeacherPlatform(){
+    return String(location.pathname||'')==='/teacher' || /[?&]t=/.test(String(location.search||''));
+  }
+  window.mzBackOne=function(){
+    if(closeTop()) return;
+    try{
+      if(sessionStorage.getItem('mz_back_home')==='1' && onTeacherPlatform()){
+        sessionStorage.removeItem('mz_back_home');
+        location.replace('/');
+        return;
+      }
+    }catch(e){}
+    if(history.length>1){ history.back(); return; }
+    location.replace('/');
+  };
+  var btn=null;
+  function tick(){
+    var old=document.getElementById('mzAdminBack'); if(old) old.remove();
+    if(!btn){ btn=document.createElement('button'); btn.id='mzBackBtn'; btn.type='button';
+      btn.innerHTML='<i class="fa-solid fa-arrow-right"></i> رجوع';
+      btn.onclick=function(e){ e.preventDefault(); e.stopPropagation(); window.mzBackOne(); };
+      document.body.appendChild(btn); }
+    var show = !!(topOverlay()) || history.length>1 || (function(){ try{ return sessionStorage.getItem('mz_back_home')==='1'; }catch(e){ return false; } })();
+    btn.classList.toggle('show', show);
+  }
+  setInterval(tick, 700); document.addEventListener('DOMContentLoaded', tick);
+  window.addEventListener('popstate', function(){ try{ if(closeTop()) return; }catch(e){} });
 })();
 </script>
 </body>
