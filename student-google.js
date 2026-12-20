@@ -390,89 +390,28 @@
     err('مش قادر أبعت الطلب — جرّب تاني');
   }
 
-  /* صفحة واحدة: كل اللي السجل محتاجه، بعد جوجل على طول */
+  /* نموذج التسجيل اللي هو وافق عليه قبل التصميم الجديد: كارت الدفع الأصلي
+     بتاع المنصة (صورة المدرس، بيانات التحويل، الصف، الاسم، الرقم، الإيصال)
+     في صفحة واحدة. الصف مش متحدد مقدمًا — الطالب بيفتح القايمة ويختار بنفسه. */
   function registerForm(phone) {
-    var stages = [];
-    try { if (typeof getGradeStages === 'function') stages = getGradeStages() || []; } catch (e) {}
-    var opts = stages.map(function (st) {
-      return '<option value="' + esc(st.key) + '">' + esc(st.label) + '</option>';
-    }).join('');
-    sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
-      '<div class="sg-eyebrow"><i></i> حساب جديد</div>' +
-      '<h2>سجّل بياناتك</h2>' +
-      '<p class="sub">خطوة واحدة، وطلبك يروح لـ <b>' + esc(tname()) + '</b> على طول. مش هتحتاج تكتب حاجة تاني بعد كده.</p>' +
-      '<label class="fm-lbl" for="mzSgStage">الصف الدراسي</label>' +
-      '<select id="mzSgStage">' + (opts || '<option value="">اختر صفك</option>') + '</select>' +
-      '<label class="fm-lbl" for="mzSgName">الاسم بالكامل</label>' +
-      '<input id="mzSgName" placeholder="الاسم الأول واسم العائلة" autocomplete="name">' +
-      '<label class="fm-lbl" for="mzSgPhone2">رقم الموبايل</label>' +
-      '<input id="mzSgPhone2" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="tel" value="' + esc(phone || '') + '">' +
-      '<label class="fm-lbl">إيصال التحويل</label>' +
-      '<label class="up" id="mzSgUp" for="mzSgFile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg> <span id="mzSgUpTx">ارفع صورة الإيصال</span></label>' +
-      '<input type="file" id="mzSgFile" accept="image/*" style="display:none">' +
-      '<div class="err" id="mzSgErr"></div>' +
-      '<button class="go" id="mzSgSend">ابعت الطلب</button>');
-    var up = { url: '', busy: false };
-    var f = $('mzSgFile');
-    if (f) f.onchange = async function (ev) {
-      var file = ev && ev.target && ev.target.files && ev.target.files[0];
-      if (!file) return;
-      var lab = $('mzSgUp'), tx = $('mzSgUpTx');
-      try {
-        up.busy = true; if (tx) tx.textContent = 'بيرفع...';
-        var r = await compressImageToWebP(file, 1400, 0.86);
-        up.url = await uploadImageToStorage(r.blob, 'receipts', r.ext);
-        up.busy = false;
-        if (lab) lab.classList.add('done');
-        if (tx) tx.textContent = 'الإيصال اترفع ✓';
-      } catch (e) { up.busy = false; if (tx) tx.textContent = 'ارفع صورة الإيصال'; err('مش قادر أرفع الصورة — جرّب تاني'); }
-    };
-    var send = $('mzSgSend');
-    if (send) send.onclick = function () { sendForm(phone, up); };
+    try {
+      window.__mzSgSignup = true;
+      /* الصف ميتحددش لوحده: بنصفّر أي صف كان مفتوح قبل كده عشان القايمة تبدأ فاضية */
+      try { currentStage = null; } catch (e) {}
+      close();
+      var ov = document.getElementById('gateOverlay');
+      if (ov) ov.classList.add('show');
+      if (typeof showGatePayment === 'function') showGatePayment();
+      setTimeout(function () {
+        var i = document.getElementById('gatePhoneInput');
+        if (i && !i.value && phone) {
+          i.value = phone;
+          try { i.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+        }
+      }, 350);
+    } catch (e) {}
   }
   window.mzSgRegister = registerForm;
-
-  async function sendForm(phone0, up) {
-    var b = $('mzSgSend');
-    var name = ($('mzSgName') && $('mzSgName').value || '').trim().replace(/\s+/g, ' ');
-    var phone = norm(($('mzSgPhone2') && $('mzSgPhone2').value) || phone0);
-    var stage = ($('mzSgStage') && $('mzSgStage').value) || '';
-    var okName = true;
-    try { if (typeof isRealName === 'function') okName = isRealName(name); else okName = name.length >= 4; } catch (e) {}
-    if (!okName) { err('اكتب اسمك الحقيقي كامل — اسم واسم عائلة، من غير ألقاب'); return; }
-    if (phone.length < 8) { err('اكتب رقم موبايل صحيح'); return; }
-    if (!stage) { err('اختر صفك الدراسي'); return; }
-    if (up.busy) { err('استنى الصورة تخلص رفع'); return; }
-    if (!up.url) { err('ارفع صورة إيصال التحويل'); return; }
-    if (b) { b.disabled = true; b.textContent = 'بيبعت...'; }
-    var c = sb();
-    var token = dev();
-    /* الرقم ده لطالب موجود؟ نكمّل من صفحة "ده حسابك؟" ونبعت طلب نقل الجهاز،
-       بدل ما نعمل سجل مكرر. الرقم هنا بيانات تسجيل، مش دخول. */
-    try {
-      var lk = await c.rpc('student_phone_lookup', { p_slug: slug(), p_phone: phone });
-      var lo = (lk && lk.data) || {};
-      if (lo.found) { if (b) { b.disabled = false; b.textContent = 'ابعت الطلب'; } confirmIt(phone, lo); return; }
-    } catch (e) {}
-    var r = null;
-    try {
-      r = await c.rpc('student_register', { p_slug: slug(), p_phone: phone, p_name: name, p_stage: stage, p_device: token, p_screenshot: up.url, p_hash: null });
-    } catch (e) { r = null; }
-    var out = (r && r.data) || {};
-    if (r && r.error) {
-      if (b) { b.disabled = false; b.textContent = 'ابعت الطلب'; }
-      err('مش قادر أبعت الطلب — جرّب تاني');
-      return;
-    }
-    var row = out.row || null;
-    if (row) { try { window.myStudent = row; } catch (e) {} }
-    ls('mz_student_phone', phone);
-    ls('mz_device_token', token);
-    ls('mz_student_tenant', slug());
-    ls('mz_pending_' + slug(), phone);
-    queue({ name: (row && row.name) || name, contact: signinEmail || phone,
-            note: 'طلبك في الطابور عند ' + tname() + '. أول ما يوافق هتقدر تدخل بنفس الحساب من أي جهاز.' });
-  }
 
   /* after the existing registration form creates the row, key it to this account */
   function watchRegistration() {
@@ -573,6 +512,18 @@
       var o = window[fn];
       if (typeof o !== 'function' || o.__mzSgWrapped) return;
       var w = function () {
+        /* تسجيل من الباب: بعد الإرسال نعرض شاشة الطابور بتاعتنا بدل كارت الانتظار القديم */
+        if (fn === 'showGatePending' && window.__mzSgSignup) {
+          window.__mzSgSignup = false;
+          try { if (typeof closeGate === 'function') closeGate(); } catch (e) {}
+          var ph = ls('mz_student_phone') || '';
+          var nm = '';
+          try { nm = (window.myStudent && myStudent.name) || ''; } catch (e) {}
+          if (ph) { try { ls('mz_pending_' + slug(), ph); } catch (e) {} }
+          queue({ name: nm, contact: signinEmail || ph,
+                  note: 'طلبك في الطابور عند ' + tname() + '. أول ما يوافق هتقدر تدخل بنفس الحساب من أي جهاز.' });
+          return;
+        }
         if (userClosed) { userClosed = false; resume(); return; }
         return o.apply(this, arguments);
       };
