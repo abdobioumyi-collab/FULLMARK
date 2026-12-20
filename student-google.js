@@ -283,7 +283,8 @@
         '<span><svg viewBox="0 0 24 24" fill="none" stroke="#8B5CF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/></svg> نفس الحساب على أي جهاز</span>' +
         '<span><svg viewBox="0 0 24 24" fill="none" stroke="#8B5CF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg> من غير باسورد</span>' +
       '</div>' +
-      '<span class="lnk" id="mzSgOld">مش معاك جيميل؟ كلّم <b><span data-mz-tname>' + esc(tname()) + '</span></b></span>');
+      '<span class="lnk" id="mzSgOld">مش معاك جيميل؟ كلّم <b><span data-mz-tname>' + esc(tname()) + '</span></b></span>' +
+      '<a class="lnk" id="mzSgAdmin" href="/" style="display:block;margin-top:6px;text-decoration:none">إنت المدرس أو المالك؟ دخول الإدارة ←</a>');
     var g = $('mzSgGoogle');
     if (g) g.onclick = function () { google(); };
     var t = $('mzSgTg');
@@ -324,6 +325,11 @@
 
   /* --------------------------------------------------- the signed-in path */
   async function resume() {
+    /* مالك أو إدارة على جهاز عليه جلسة: مفيش بوابة طالب ولا سؤال جيميل */
+    try {
+      var role = await (window.mzTenantRole ? window.mzTenantRole() : 'student');
+      if (role === 'owner' || role === 'admin') { close(); return; }
+    } catch (e) {}
     var c = sb(); if (!c) { door(); return; }
     var s = null;
     try { s = await c.auth.getSession(); } catch (e) {}

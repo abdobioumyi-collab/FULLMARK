@@ -41418,6 +41418,33 @@ document.addEventListener('keydown', function(e){
   }
   window.mzTenantOwnerOpen = ownerOpenHere;
 
+  /* ===== دور الزائر على رابط طالب: مالك/إدارة قبل أي بوابة طالب =====
+     لو الجهاز عليه جلسة إدارة للمنصة دي، أو جلسة جوجل بتاعة المالك، بنفتح
+     المنصة بالإدارة على طول — البوابة والدخول بجوجل مالهمش لازمة هنا. */
+  window.mzTenantRole = function(){
+    if(window.__mzRoleP) return window.__mzRoleP;
+    window.__mzRoleP = (async function(){
+      try{
+        if(adminOfThisPlatform()) return 'admin';
+        var ot = null;
+        try{ ot = sessionStorage.getItem('mz_owner_token') || localStorage.getItem('mz_owner_token'); }catch(e){}
+        if(ot){ try{ if(await ownerOpenHere()) return 'owner'; }catch(e){} }
+        var s = null; try{ s = await _supabase.auth.getSession(); }catch(e){ s = null; }
+        var u = s && s.data && s.data.session && s.data.session.user;
+        if(u){ try{ if(await ownerOpenHere()) return 'owner'; }catch(e){} }
+      }catch(e){}
+      return 'student';
+    })();
+    return window.__mzRoleP;
+  };
+  function mzClearStudentDoor(){
+    try{ var d = document.getElementById('mzSg'); if(d) d.remove(); }catch(e){}
+    try{ var g = document.getElementById('gateOverlay'); if(g){ g.classList.remove('show'); g.style.display = 'none'; } }catch(e){}
+  }
+  window.mzTenantRole().then(function(r){
+    if(r === 'owner' || r === 'admin'){ mzClearStudentDoor(); setTimeout(mzClearStudentDoor, 900); setTimeout(mzClearStudentDoor, 2200); }
+  });
+
   /* التوجيه: مدرس المنصة نفسها → زي ما هو. مالك → إدارة. أي حد تاني → بوابة الطالب زي ما هي. */
   var oFlow = window.mzTeacherFlow;
   if(typeof oFlow === 'function'){
