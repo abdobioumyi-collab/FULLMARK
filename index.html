@@ -1349,6 +1349,35 @@ input[type=range]::-moz-range-thumb:hover{transform:scale(1.16);}
   display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;transition:var(--transition);}
 .gate-btn:hover{transform:translateY(-3px);}
 .gate-btn.wa{background:linear-gradient(135deg,#25D366,#128C7E);}
+/* ===== كارت التسجيل/الدفع بلون المنصة البنفسجي — نفس الحقول والنصوص، شكل أهدى ===== */
+.gate-card:has(.pay-box){background:#fff;border-radius:30px;padding:30px 22px 26px;
+  box-shadow:0 26px 60px -34px rgba(56,24,120,.5);}
+.gate-card:has(.pay-box) .gate-photo{box-shadow:0 0 0 4px #fff,0 0 0 5px #EDE4FB,0 12px 26px -16px rgba(91,43,181,.55);}
+.gate-card:has(.pay-box) .gate-protected-badge{background:#F4EEFF;color:#5B2BB5;font-weight:800;}
+.gate-card:has(.pay-box) .gate-title{color:#241049;font-weight:900;font-size:1.24rem;line-height:1.6;}
+.gate-card:has(.pay-box) .gate-title b{color:#5B2BB5;}
+.gate-card:has(.pay-box) .gate-sub{color:#6F6585;font-weight:700;line-height:1.95;margin-bottom:20px;}
+.gate-card:has(.pay-box) .pay-box{background:#FAF6FF;border-radius:22px;padding:16px 18px;margin-bottom:18px;border:0;}
+.gate-card:has(.pay-box) .pay-box .row{font-size:.86rem;padding:6px 0;}
+.gate-card:has(.pay-box) .pay-box .row span:first-child{color:#7A6E8F;font-weight:700;}
+.gate-card:has(.pay-box) .pay-box .row .num{color:#5B2BB5;font-weight:900;}
+.gate-card:has(.pay-box) .gate-input{background:#FBF8FF;border:1.5px solid #EADDFB;border-radius:16px;
+  padding:15px 16px;color:#241049;font-weight:800;font-size:.92rem;}
+.gate-card:has(.pay-box) .gate-input:focus{border-color:#7C4DFF;background:#fff;}
+.gate-card:has(.pay-box) .gate-input.input-invalid{border-color:#D98A84!important;background:#FDF4F3;}
+.gate-card:has(.pay-box) div[style*=".7rem"]{color:#8A7DA3!important;font-weight:700;}
+.gate-card:has(.pay-box) label.gate-input{color:#5B2BB5!important;border-style:dashed!important;border-color:#D9C9F5!important;background:#FAF6FF!important;}
+.gate-card:has(.pay-box) .gate-btn{background:linear-gradient(135deg,#7C4DFF,#5B2BB5);border-radius:18px;padding:16px;
+  font-size:.95rem;font-weight:900;box-shadow:0 14px 30px -20px rgba(91,43,181,.8);}
+.gate-card:has(.pay-box) .gate-btn:hover{transform:none;box-shadow:0 16px 34px -20px rgba(91,43,181,.85);}
+.gate-card:has(.pay-box) .wa-support-btn{background:#F7F2FF;border:1px solid #EADDFB;box-shadow:none;}
+.gate-card:has(.pay-box) .wa-support-btn:hover{transform:none;border-style:solid;box-shadow:none;}
+.gate-card:has(.pay-box) .wa-support-icon{background:#EDE4FB;color:#5B2BB5;}
+.gate-card:has(.pay-box) .wa-support-icon::after{display:none;}
+.gate-card:has(.pay-box) .wa-support-title{color:#3B2A5A;font-weight:800;}
+.gate-card:has(.pay-box) .wa-support-sub{color:#8A7DA3;}
+.gate-card:has(.pay-box) .wa-support-arrow{color:#7C4DFF;}
+.gate-card:has(.pay-box) .gate-error{color:#B3261E;}
 /* ===== WhatsApp support button — distinct pill style for registration/payment screen ===== */
 .wa-support-wrap{margin-top:14px;position:relative;}
 .wa-support-btn{
