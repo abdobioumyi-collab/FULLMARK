@@ -26842,7 +26842,8 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 #mzPushAsk p{margin:0 0 16px;font-size:14px;opacity:.85;line-height:1.7}
 #mzPushAsk button{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:700 15px Cairo,sans-serif;cursor:pointer}
 #mzPushYes{background:var(--primary,#4f46e5);color:#fff;margin-bottom:8px}
-#mzPushNo{background:transparent;color:inherit;opacity:.7}
+#mzPushNo{display:block;margin:0 auto;width:auto;min-width:150px;padding:12px 30px;border-radius:14px;
+  background:color-mix(in srgb,#7C4DFF 14%,transparent);color:#5B2BB5;font:900 15px Cairo,sans-serif;opacity:1}
 </style>
 <div id="mzPushAsk" dir="rtl"><div class="c">
   <div class="i">🔔</div>
@@ -26939,7 +26940,10 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 #mzInstall .d{font-size:13.5px;opacity:.85;line-height:1.8;margin-bottom:12px}
 #mzInstall button{border:0;border-radius:12px;padding:11px 14px;font:700 14px Cairo,sans-serif;cursor:pointer}
 #mzInstYes{background:var(--primary,#4f46e5);color:#fff;width:100%;margin-bottom:6px}
-#mzInstNo{background:transparent;color:inherit;opacity:.7;width:100%}
+/* زر الإغلاق بقى زر حقيقي بلون المنصة بدل نص رمادي */
+#mzInstNo{display:block;margin:2px auto 0;width:auto;min-width:150px;padding:12px 30px;border-radius:14px;
+  background:linear-gradient(135deg,#7C4DFF,#5B7BFF);color:#fff;font:900 15px Cairo,sans-serif;box-shadow:none;opacity:1}
+#mzInstall:not(.only-dismiss) #mzInstNo{background:color-mix(in srgb,#7C4DFF 14%,transparent);color:#5B2BB5}
 html.mz-install-on .gate-overlay{align-items:flex-start!important;padding-top:14px!important;padding-bottom:calc(var(--mz-install-h,180px) + 20px)!important;}
 html.mz-install-on .gate-card{max-height:calc(100vh - var(--mz-install-h,180px) - 44px)!important;}
 html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
@@ -26980,8 +26984,8 @@ html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
       desc.innerHTML = isIOS
         ? 'على الآيفون: اضغط زر <b>المشاركة</b> ⬆️ في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>. الأيقونة اللي حددتها هي اللي هتظهر.'
         : 'افتحه من الشاشة الرئيسية زي أي تطبيق، والأيقونة اللي حددتها هي اللي هتظهر.';
-      if(isIOS){ yes.style.display='none'; no.textContent='تمام، فهمت'; }
-      else { yes.style.display='block'; no.textContent='مش دلوقتي'; }
+      if(isIOS){ yes.style.display='none'; no.textContent='تمام، فهمت'; box.classList.add('only-dismiss'); }
+      else { yes.style.display='block'; no.textContent='مش دلوقتي'; box.classList.remove('only-dismiss'); }
       box.style.display='block'; mzInstPad();
       if(deferred){ try{ deferred.prompt(); }catch(_){} }
       return true;
@@ -27002,10 +27006,10 @@ html.mz-install-on body{padding-bottom:calc(var(--mz-install-h,180px) + 20px);}
     if(tt) tt.textContent = nm ? ('ثبّت تطبيق ' + nm + ' على موبايلك') : 'ثبّت التطبيق على موبايلك';
     if(isIOS){
       desc.innerHTML='على الآيفون: اضغط زر <b>المشاركة</b> ⬆️ في Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>. بعدها افتح المنصة من الأيقونة عشان تظهر الإشعارات.';
-      yes.style.display='none'; no.textContent='تمام، فهمت';
+      yes.style.display='none'; no.textContent='تمام، فهمت'; box.classList.add('only-dismiss');
       box.style.display='block'; mzInstPad();
     }else if(deferred){
-      yes.style.display='block'; box.style.display='block'; mzInstPad();
+      yes.style.display='block'; box.classList.remove('only-dismiss'); box.style.display='block'; mzInstPad();
     }else if(++tries<8){ setTimeout(tryShow,2000); }
   }
   window.addEventListener('beforeinstallprompt',function(){ setTimeout(tryShow,1500); });
