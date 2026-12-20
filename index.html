@@ -41444,11 +41444,41 @@ document.addEventListener('keydown', function(e){
   /* ===== دور الزائر على رابط طالب: مالك/إدارة قبل أي بوابة طالب =====
      لو الجهاز عليه جلسة إدارة للمنصة دي، أو جلسة جوجل بتاعة المالك، بنفتح
      المنصة بالإدارة على طول — البوابة والدخول بجوجل مالهمش لازمة هنا. */
+  /* ===== توكن المالك → توكن المنصة المفتوحة =====
+     المالك لما يفتح منصة مدرس، بنجيب له توكن إدارة بيخص المنصة دي بالذات،
+     فكل الأوامر (موافقة، رفض، حذف، تعديل…) تشتغل عادي على طلابها. */
+  async function mzOwnerTokenToTeacher(){
+    try{
+      var tok = null; try{ tok = localStorage.getItem('mz_admin_token'); }catch(e){}
+      if(!tok) return false;
+      var ov = await _supabase.rpc('owner_overview', { p_token: tok });
+      if(!ov || ov.error || !ov.data) return false;              /* مش توكن مالك */
+      var list = await _supabase.rpc('owner_list_teachers', { p_token: tok });
+      var rows = Array.isArray(list && list.data) ? list.data : ((list && list.data && list.data.teachers) || []);
+      var row = null;
+      for(var i=0;i<rows.length;i++){ if(same(rows[i] && rows[i].slug)){ row = rows[i]; break; } }
+      if(!row || !row.id) return false;
+      var r = await _supabase.rpc('owner_open_teacher', { p_token: tok, p_id: row.id });
+      var out = (r && !r.error) ? r.data : null;
+      var nt = Array.isArray(out) ? (out[0] && out[0].token) : (out && out.token);
+      if(!nt) return false;
+      try{ localStorage.setItem('mz_admin_token', nt); }catch(e){}
+      try{ adminToken = nt; }catch(e){}
+      return true;
+    }catch(e){ return false; }
+  }
+  window.mzOwnerTokenToTeacher = mzOwnerTokenToTeacher;
+
   window.mzTenantRole = function(){
     if(window.__mzRoleP) return window.__mzRoleP;
     window.__mzRoleP = (async function(){
       try{
-        if(adminOfThisPlatform()) return 'admin';
+        if(adminOfThisPlatform()){
+          /* توكن المالك بيخص منصة "master"، فأي شغل على منصة تانية بيترفض.
+             بنستبدله بتوكن المنصة اللي هو فاتحها — الملك يعمل أي حاجة في أي منصة. */
+          try{ await mzOwnerTokenToTeacher(); }catch(e){}
+          return 'admin';
+        }
         var ot = null;
         try{ ot = sessionStorage.getItem('mz_owner_token') || localStorage.getItem('mz_owner_token'); }catch(e){}
         if(ot){ try{ if(await ownerOpenHere()) return 'owner'; }catch(e){} }
