@@ -41999,5 +41999,187 @@ window.MZ_SG_ON = true;
 window.MZ_TG_LOGIN = false;   /* مقفول للطلاب لحد ما المسار يبقى مضمون */
 </script>
 <script src="/student-google.js" defer></script>
+<style id="mzReqV3Css">
+/* ===== الطلبات والإشعارات — بنفسجي، عناصر منفصلة، من غير صناديق جوه بعض ===== */
+#requestsPanel .req-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;max-width:none!important}
+.mzrq-sec{margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.mzrq-sec>b{font-size:.86rem;font-weight:900;color:#3B2A5A}
+.mzrq-sec>i{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:.72rem;background:#F1E9FE;color:#5B2BB5}
+.mzrq-sec>em{font-style:normal;font-size:.68rem;font-weight:800;color:#8A7DA3}
+.mzrq-item{background:#fff;border:1px solid #EFE7FB;border-radius:22px;padding:14px;margin:0 0 12px;
+  box-shadow:0 16px 34px -30px rgba(56,24,120,.6)}
+.mzrq-top{display:flex;gap:12px;align-items:flex-start}
+.mzrq-thumb{width:54px;height:54px;border-radius:16px;object-fit:cover;flex:0 0 54px;background:#F6F1FD;cursor:zoom-in;border:0}
+.mzrq-thumb.e{display:grid;place-items:center;font-size:1.35rem;cursor:default;color:#7C4DFF}
+.mzrq-b{flex:1;min-width:0;text-align:right}
+.mzrq-nm{font-size:.9rem;font-weight:900;color:#241049;line-height:1.5;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mzrq-ph{font-size:.76rem;font-weight:800;color:#5B2BB5;direction:ltr;text-align:right;margin-top:2px}
+.mzrq-tm{font-size:.68rem;font-weight:700;color:#8A7DA3;margin-top:3px}
+.mzrq-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.mzrq-tag{font-size:.66rem;font-weight:800;padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;line-height:1.4;
+  background:#F6F1FD;color:#5B2BB5}
+.mzrq-tag.tr{background:#EDE4FB;color:#4B2AA8}
+.mzrq-tag.wn{background:#FFF4E0;color:#8a5b00}
+.mzrq-tag.no{background:#FBEAE9;color:#A5342B}
+.mzrq-acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.mzrq-ok,.mzrq-no,.mzrq-more{border:0;border-radius:14px;padding:11px 16px;font:900 .78rem 'Cairo',sans-serif;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+.mzrq-ok{flex:1;background:linear-gradient(135deg,#7C4DFF,#5B2BB5);color:#fff;box-shadow:0 12px 24px -14px rgba(91,43,181,.75)}
+.mzrq-no{flex:1;background:#F7F2FE;color:#5B2BB5;border:1px solid #E4D6FA}
+.mzrq-more{background:transparent;color:#8A7DA3;text-decoration:underline;padding:11px 6px}
+.mzrq-empty{background:#fff;border:1px dashed #E4D6FA;border-radius:20px;padding:22px 16px;text-align:center;color:#8A7DA3;font-weight:800;font-size:.8rem}
+/* زرار الإشعارات في البار العلوي */
+.mzrq-bell{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:13px;border:1px solid #E4D6FA;background:#fff;
+  color:#5B2BB5;display:grid;place-items:center;font-size:.95rem;cursor:pointer;margin-inline-start:auto}
+.mzrq-bell b{position:absolute;top:-6px;inset-inline-start:-6px;min-width:19px;height:19px;border-radius:999px;background:#7C4DFF;color:#fff;
+  font:900 .62rem/19px 'Cairo',sans-serif;text-align:center;padding:0 5px;box-shadow:0 0 0 2px #fff}
+.mzrq-bell b.zero{display:none}
+/* الشيت */
+#mzRqSheet{position:fixed;inset:0;z-index:2147483001;display:none;background:rgba(30,16,60,.42);backdrop-filter:blur(2px)}
+#mzRqSheet.show{display:block}
+.mzrq-card{position:absolute;inset-inline:0;bottom:0;max-height:86vh;overflow:auto;background:#FBF8FF;border-radius:26px 26px 0 0;
+  padding:16px 16px 22px;box-shadow:0 -18px 40px -24px rgba(56,24,120,.7);animation:mzrqUp .22s ease-out}
+@keyframes mzrqUp{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.mzrq-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mzrq-h .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#7C4DFF,#5B2BB5);color:#fff;font-size:.95rem}
+.mzrq-h .t{flex:1;min-width:0;text-align:right}
+.mzrq-h .t b{display:block;font-size:1rem;font-weight:900;color:#241049}
+.mzrq-h .t small{font-size:.7rem;font-weight:800;color:#8A7DA3}
+.mzrq-h .x{width:34px;height:34px;border-radius:12px;border:1px solid #E4D6FA;background:#fff;color:#5B2BB5;font-size:1rem;cursor:pointer}
+.mzrq-alert{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #EFE7FB;border-radius:18px;padding:11px 13px;margin-bottom:9px}
+.mzrq-alert .ai{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#F1E9FE;color:#5B2BB5;font-size:.85rem;flex:0 0 34px}
+.mzrq-alert .ab{flex:1;min-width:0;text-align:right}
+.mzrq-alert .ab b{display:block;font-size:.8rem;font-weight:900;color:#241049}
+.mzrq-alert .ab small{font-size:.68rem;font-weight:700;color:#8A7DA3}
+.mzrq-all{width:100%;margin-top:6px;border:1px solid #E4D6FA;background:#fff;color:#5B2BB5;border-radius:16px;padding:13px;
+  font:900 .8rem 'Cairo',sans-serif;cursor:pointer}
+html.mz-dark .mzrq-item,html.mz-dark .mzrq-alert,html.mz-dark .mzrq-all{background:#1d1730;border-color:#332a4d}
+</style>
+<script id="mzReqV3Js">
+/* ===== الطلبات والإشعارات (v3): عناصر منفصلة + زرار في البار العلوي + شيت بأول طلبين ===== */
+(function(){
+  'use strict';
+  function esc(v){ try{ return escapeHtml(v==null?'':String(v)); }catch(e){ return String(v==null?'':v); } }
+  function ago(v){ try{ return timeAgoAr(v); }catch(e){ return ''; } }
+  function stage(k){ try{ return gradeTagHtml(k)||''; }catch(e){ return ''; } }
+  function list(){ try{ return (typeof allStudentsCache!=='undefined'&&allStudentsCache)?allStudentsCache:[]; }catch(e){ return []; } }
+  function rows(){
+    var all=list(), pend=[], tr=[];
+    all.forEach(function(s){
+      if(!s) return;
+      if(s.status==='pending') pend.push(s);
+      else if(s.transfer_requested && s.status!=='kicked') tr.push(s);
+    });
+    var t=function(x){ return new Date(x.created_at||x.transfer_requested_at||0).getTime()||0; };
+    pend.sort(function(a,b){ return t(b)-t(a); });
+    tr.sort(function(a,b){ return t(b)-t(a); });
+    return {pend:pend, tr:tr, total:pend.length+tr.length};
+  }
+  function item(s, kind){
+    var thumb = s.payment_screenshot
+      ? '<img class="mzrq-thumb" src="'+esc(s.payment_screenshot)+'" loading="lazy" alt="" onclick="event.stopPropagation();try{openReceiptLightbox(\''+esc(s.phone)+'\')}catch(e){}">'
+      : '<div class="mzrq-thumb e">'+(kind==='tr'?'⇄':'👤')+'</div>';
+    var tags=[];
+    tags.push('<span class="mzrq-tag '+(kind==='tr'?'tr':'')+'"><i class="fa-solid '+(kind==='tr'?'fa-right-left':'fa-user-plus')+'"></i> '+(kind==='tr'?'طلب نقل جهاز':'طلب اشتراك جديد')+'</span>');
+    if(s.payment_screenshot) tags.push('<span class="mzrq-tag"><i class="fa-solid fa-receipt"></i> الإيصال موجود</span>');
+    else if(kind!=='tr') tags.push('<span class="mzrq-tag no"><i class="fa-solid fa-receipt"></i> مفيش إيصال</span>');
+    if(s.pending_name && s.pending_name!==s.name) tags.push('<span class="mzrq-tag">اسم جديد: '+esc(s.pending_name)+'</span>');
+    if(s.flagged_duplicate) tags.push('<span class="mzrq-tag wn"><i class="fa-solid fa-triangle-exclamation"></i> إيصال مكرر</span>');
+    if(s.phone_change_attempt) tags.push('<span class="mzrq-tag wn"><i class="fa-solid fa-mobile-screen"></i> حاول يغيّر رقمه</span>');
+    return '<div class="mzrq-item">'+
+      '<div class="mzrq-top">'+thumb+'<div class="mzrq-b">'+
+        '<div class="mzrq-nm">'+esc(s.name||'بدون اسم')+' '+stage(s.stage_key)+'</div>'+
+        '<div class="mzrq-ph">'+esc(s.phone||'')+'</div>'+
+        '<div class="mzrq-tm">'+(kind==='tr'?'طلب النقل ':'وصل الطلب ')+(s.created_at?ago(s.created_at):(s.transfer_requested_at?ago(s.transfer_requested_at):'—'))+'</div>'+
+        '<div class="mzrq-tags">'+tags.join('')+'</div>'+
+      '</div></div>'+
+      '<div class="mzrq-acts">'+
+        '<button type="button" class="mzrq-ok" onclick="mzrqDecide(\''+esc(s.phone)+'\',\'active\')"><i class="fa-solid fa-check"></i> موافقة</button>'+
+        '<button type="button" class="mzrq-no" onclick="mzrqDecide(\''+esc(s.phone)+'\',\'kicked\')"><i class="fa-solid fa-xmark"></i> رفض</button>'+
+        '<button type="button" class="mzrq-more" onclick="mzrqOpen(\''+esc(s.phone)+'\')">التفاصيل</button>'+
+      '</div></div>';
+  }
+  window.mzrqDecide=async function(phone,status){
+    try{
+      if(status==='kicked' && !confirm('رفض الطالب '+phone+'؟')) return;
+      if(typeof reqDecide==='function') await reqDecide(phone,status);
+      else if(typeof setStudentStatus==='function') await setStudentStatus(phone,status);
+    }catch(e){}
+    try{ renderPanel(); }catch(e){}
+    try{ sync(); }catch(e){}
+  };
+  window.mzrqOpen=function(phone){
+    closeSheet();
+    try{ if(typeof openStudentDetail==='function'){ openStudentDetail(phone); return; } }catch(e){}
+    try{ openAdmin(); switchAdminTab('students'); }catch(e){}
+  };
+  function section(title,icon,sub,items,kind){
+    if(!items.length) return '';
+    return '<div class="mzrq-sec"><i class="fa-solid '+icon+'"></i><b>'+title+'</b><em>'+items.length+(sub?' · '+sub:'')+'</em></div>'+
+      items.map(function(s){ return item(s,kind); }).join('');
+  }
+  function renderPanel(){
+    var box=document.getElementById('requestsPanel'); if(!box) return;
+    var r=rows();
+    if(!r.total){ box.innerHTML=''; return; }
+    box.innerHTML = section('طلاب جدد','fa-user-plus','مستنيين موافقتك',r.pend,'new')+
+                   section('طلبات نقل جهاز','fa-right-left','',r.tr,'tr');
+  }
+  window.renderRequestsPanel=renderPanel;
+  /* ---- زرار الإشعارات في البار العلوي ---- */
+  function bell(){
+    var bar=document.querySelector('.mzd-bar'); if(!bar) return null;
+    var b=document.getElementById('mzRqBell');
+    if(!b){ b=document.createElement('button'); b.type='button'; b.id='mzRqBell'; b.className='mzrq-bell';
+      b.innerHTML='<i class="fa-solid fa-bell"></i><b class="zero">0</b>'; b.onclick=function(e){ e.stopPropagation(); openSheet(); };
+      bar.appendChild(b); }
+    return b;
+  }
+  function sync(){
+    var r=rows(), b=bell(); if(!b) return;
+    var n=b.querySelector('b'); if(!n) return;
+    n.textContent=String(r.total); n.classList.toggle('zero', r.total===0);
+    try{ b.title='طلبات جديدة: '+r.total; }catch(e){}
+  }
+  /* ---- الشيت ---- */
+  function openSheet(){
+    var r=rows(), old=document.getElementById('mzRqSheet'); if(old) old.remove();
+    var first=r.pend.concat(r.tr).sort(function(a,b){ return new Date(b.created_at||0)-new Date(a.created_at||0); }).slice(0,2);
+    var alerts='';
+    if(r.tr.length) alerts+='<div class="mzrq-alert"><span class="ai"><i class="fa-solid fa-right-left"></i></span><span class="ab"><b>تغيير جهاز</b><small>'+r.tr.length+' طالب طالبين ينقلوا جهازهم</small></span></div>';
+    if(r.pend.length) alerts+='<div class="mzrq-alert"><span class="ai"><i class="fa-solid fa-user-plus"></i></span><span class="ab"><b>طالب جديد على المنصة</b><small>'+r.pend.length+' طلب مستني قرار</small></span></div>';
+    var firstHtml='';
+    if(first.length){
+      firstHtml='<div class="mzrq-sec"><i class="fa-solid fa-bolt"></i><b>أحدث الطلبات</b><em>أول '+first.length+'</em></div>'+
+        first.map(function(s){ return item(s, s.status==='pending'?'new':'tr'); }).join('');
+    } else {
+      firstHtml='<div class="mzrq-empty">مفيش طلبات جديدة دلوقتي</div>';
+    }
+    var d=document.createElement('div'); d.id='mzRqSheet';
+    d.innerHTML='<div class="mzrq-card"><div class="mzrq-h"><span class="ic"><i class="fa-solid fa-bell"></i></span>'+
+      '<span class="t"><b>الطلبات والإشعارات</b><small>'+(r.total?r.total+' مستني قرار':'مفيش جديد')+'</small></span>'+
+      '<button class="x" type="button" aria-label="إغلاق">✕</button></div>'+
+      (alerts?'<div class="mzrq-sec"><i class="fa-solid fa-circle-exclamation"></i><b>مهم</b></div>'+alerts:'')+
+      firstHtml+
+      (r.total? '<button class="mzrq-all" type="button">عرض كل الطلبات ('+r.total+')</button>':'')+
+      '</div>';
+    document.body.appendChild(d);
+    requestAnimationFrame(function(){ d.classList.add('show'); });
+    d.addEventListener('click', function(e){ if(e.target===d) closeSheet(); });
+    var x=d.querySelector('.x'); if(x) x.onclick=closeSheet;
+    var all=d.querySelector('.mzrq-all');
+    if(all) all.onclick=function(){ closeSheet(); try{ openAdmin(); switchAdminTab('students'); }catch(e){} };
+  }
+  function closeSheet(){ var d=document.getElementById('mzRqSheet'); if(d) d.remove(); }
+  window.mzrqSheetOpen=openSheet; window.mzrqSheetClose=closeSheet; window.mzrqSync=sync;
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });
+  /* أول ما الطلاب تتحمّل، أو تتغيّر، البار يتحدّث */
+  setInterval(function(){ try{ sync(); }catch(e){} }, 4000);
+  var _rs=window.renderStudentStats;
+  if(typeof _rs==='function'){ window.renderStudentStats=function(){ var r=_rs.apply(this,arguments); try{ sync(); }catch(e){} return r; }; }
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(sync,1200); });
+  setTimeout(sync,1800);
+})();
+</script>
 </body>
 </html>
