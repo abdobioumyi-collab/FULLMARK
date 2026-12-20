@@ -64,23 +64,66 @@
     var s = document.createElement('style');
     s.id = 'mzSgCss';
     s.textContent = [
-      '#mzSg{position:fixed;inset:0;z-index:2147483400;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(28,18,30,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Cairo,system-ui,sans-serif;direction:rtl}',
-      '#mzSg .c{width:100%;max-width:430px;background:#fff;border-radius:24px;padding:22px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.3);max-height:calc(100vh - 40px);overflow:auto}',
-      '#mzSg h2{margin:0 0 4px;font-size:1.12rem;font-weight:900;color:#2C2230}',
-      '#mzSg p.sub{margin:0 0 16px;font-size:.82rem;font-weight:700;color:#8B8073;line-height:1.9}',
-      '#mzSg .g{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:16px;border:2px solid #e6e1dd;background:#fff;font:900 .98rem Cairo,sans-serif;color:#332B24;cursor:pointer}',
-      '#mzSg .g:active{transform:scale(.99)}',
-      '#mzSg .t{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:16px;border:0;background:#229ED9;color:#fff;font:900 .95rem Cairo,sans-serif;margin-top:10px;cursor:pointer}',
-      '#mzSg .lnk{display:block;text-align:center;margin-top:14px;font:800 .78rem Cairo,sans-serif;color:#8B8073;cursor:pointer;text-decoration:underline}',
-      '#mzSg input{width:100%;padding:13px 14px;border-radius:14px;border:2px solid #e6e1dd;font:800 1rem Cairo,sans-serif;color:#332B24;direction:ltr;text-align:left;box-sizing:border-box}',
-      '#mzSg .go{width:100%;margin-top:12px;padding:14px;border-radius:14px;border:0;background:linear-gradient(135deg,#6a2c91,#c2577a);color:#fff;font:900 1rem Cairo,sans-serif;cursor:pointer}',
-      '#mzSg .go[disabled]{opacity:.55}',
-      '#mzSg .err{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fdecea;color:#96291d;font:800 .8rem Cairo,sans-serif;display:none;line-height:1.8}',
-      '#mzSg .who{margin:14px 0;padding:12px 14px;border-radius:16px;background:#f7f3f0}',
-      '#mzSg .who b{display:block;font-size:1rem;color:#2C2230;margin-bottom:2px}',
-      '#mzSg .who small{font-size:.78rem;font-weight:800;color:#8B8073}',
-      '#mzSg .x{position:absolute;inset-inline-end:14px;top:14px;border:0;background:rgba(0,0,0,.06);width:30px;height:30px;border-radius:50%;font-size:.9rem;cursor:pointer;color:#332B24}',
-      '#mzSg .c{position:relative}'
+      /* ---- the veil: light, soft, the platform still breathing behind it ---- */
+      '#mzSg{position:fixed;inset:0;z-index:2147483400;display:flex;align-items:center;justify-content:center;padding:20px;',
+      '  background:radial-gradient(120% 90% at 100% 0%,rgba(243,233,255,.96) 0%,rgba(251,247,255,.97) 45%,rgba(246,240,255,.97) 100%);',
+      '  -webkit-backdrop-filter:blur(14px) saturate(1.05);backdrop-filter:blur(14px) saturate(1.05);',
+      '  font-family:Cairo,system-ui,sans-serif;direction:rtl}',
+      /* ---- the card ---- */
+      '#mzSg .c{position:relative;width:100%;max-width:430px;background:#fff;border-radius:30px;padding:26px 22px 22px;',
+      '  border:1px solid #F1EAFB;box-shadow:0 22px 50px -28px rgba(56,24,120,.42),0 1px 2px rgba(56,24,120,.04);',
+      '  max-height:calc(100vh - 40px);overflow:auto}',
+      '#mzSg .sg-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:#F5EFFF;color:#5B2BB5;font:800 .72rem Cairo,sans-serif;margin-bottom:14px}',
+      '#mzSg .sg-eyebrow i{width:6px;height:6px;border-radius:50%;background:#E0B53C;display:block}',
+      '#mzSg h2{margin:0 0 6px;font-size:1.34rem;line-height:1.5;font-weight:900;color:#241049;letter-spacing:-.2px}',
+      '#mzSg h2 .nm{color:#5B2BB5}',
+      '#mzSg p.sub{margin:0 0 18px;font-size:.86rem;font-weight:700;color:#6F6585;line-height:1.95}',
+      /* ---- the Google door: a calm white key, not a framed box ---- */
+      '#mzSg .g{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;height:56px;padding:0 16px;',
+      '  border-radius:18px;border:1.5px solid #EDE6F9;background:#fff;font:900 1rem Cairo,sans-serif;color:#241049;cursor:pointer;',
+      '  transition:transform .16s ease,box-shadow .22s ease,border-color .22s ease;box-shadow:0 8px 18px -14px rgba(56,24,120,.55)}',
+      '#mzSg .g:hover{border-color:#D9C9F5;box-shadow:0 14px 26px -18px rgba(56,24,120,.6)}',
+      '#mzSg .g:active{transform:scale(.985)}',
+      '#mzSg .t{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 16px;border-radius:18px;border:0;',
+      '  background:#EAF6FD;color:#1E7FB0;font:900 .95rem Cairo,sans-serif;margin-top:10px;cursor:pointer}',
+      '#mzSg .lnk{display:block;text-align:center;margin-top:16px;font:800 .8rem Cairo,sans-serif;color:#6F6585;cursor:pointer}',
+      '#mzSg .lnk b{color:#5B2BB5}',
+      '#mzSg .sg-trust{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid #F4EEFC;',
+      '  font:800 .72rem Cairo,sans-serif;color:#8B82A0}',
+      '#mzSg .sg-trust span{display:inline-flex;align-items:center;gap:6px}',
+      '#mzSg .sg-trust svg{width:14px;height:14px;opacity:.85}',
+      /* ---- inputs ---- */
+      '#mzSg input{width:100%;height:54px;padding:0 16px;border-radius:16px;border:1.5px solid #EDE6F9;background:#FCFAFF;font:800 1rem Cairo,sans-serif;color:#241049;direction:ltr;text-align:left;box-sizing:border-box;outline:none}',
+      '#mzSg input:focus{border-color:#B79BF0;background:#fff}',
+      '#mzSg .go{width:100%;margin-top:12px;height:54px;border-radius:18px;border:0;background:linear-gradient(135deg,#6A35C9,#4B22A8);color:#fff;font:900 1rem Cairo,sans-serif;cursor:pointer;',
+      '  box-shadow:0 14px 26px -16px rgba(106,53,201,.75);transition:transform .16s ease}',
+      '#mzSg .go:active{transform:scale(.985)}',
+      '#mzSg .go[disabled]{opacity:.55;box-shadow:none}',
+      '#mzSg .err{margin-top:12px;padding:11px 13px;border-radius:14px;background:#FFF1F0;color:#96291d;font:800 .8rem Cairo,sans-serif;display:none;line-height:1.85}',
+      '#mzSg .who{margin:14px 0;padding:14px 16px;border-radius:18px;background:#FCFAFF;border:1px solid #F1EAFB}',
+      '#mzSg .who b{display:block;font-size:1rem;color:#241049;margin-bottom:2px}',
+      '#mzSg .who small{font-size:.78rem;font-weight:800;color:#6F6585}',
+      '#mzSg .x{position:absolute;inset-inline-end:16px;top:16px;border:0;background:#F5F1FB;width:32px;height:32px;border-radius:50%;font-size:.85rem;cursor:pointer;color:#5B4A78;line-height:1}',
+      /* ---- the queue screen ---- */
+      '#mzSg .q-top{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 4px}',
+      '#mzSg .q-ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;position:relative;margin-bottom:16px;',
+      '  background:radial-gradient(circle at 32% 26%,#8B5CF0,#5B2BB5 70%);box-shadow:0 16px 30px -16px rgba(91,43,181,.85)}',
+      '#mzSg .q-ring::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(139,92,240,.35);animation:qPulse 2.6s ease-out infinite}',
+      '#mzSg .q-ring svg{width:34px;height:34px;display:block}',
+      '@keyframes qPulse{0%{transform:scale(.9);opacity:.85}70%{transform:scale(1.16);opacity:0}100%{transform:scale(1.16);opacity:0}}',
+      '#mzSg .q-card{margin:18px 0 16px;border:1px solid #F1EAFB;border-radius:20px;overflow:hidden;background:#FCFAFF}',
+      '#mzSg .q-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 16px;font:800 .84rem Cairo,sans-serif;color:#6F6585}',
+      '#mzSg .q-row+.q-row{border-top:1px solid #F4EEFC}',
+      '#mzSg .q-row b{color:#241049;font-weight:900;max-width:64%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '#mzSg .q-live{display:inline-flex;align-items:center;gap:8px;color:#1F8A5B}',
+      '#mzSg .q-live i{width:8px;height:8px;border-radius:50%;background:#22B573;display:block;animation:qDot 1.9s ease-out infinite}',
+      '@keyframes qDot{0%{box-shadow:0 0 0 0 rgba(34,181,115,.5)}70%{box-shadow:0 0 0 9px rgba(34,181,115,0)}100%{box-shadow:0 0 0 0 rgba(34,181,115,0)}}',
+      '#mzSg .q-bar{position:relative;height:6px;border-radius:99px;background:#F1EAFB;overflow:hidden}',
+      '#mzSg .q-bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:99px;background:linear-gradient(90deg,#8B5CF0,#5B2BB5);animation:qSlide 2.8s cubic-bezier(.45,0,.55,1) infinite}',
+      '@keyframes qSlide{0%{inset-inline-start:-42%}100%{inset-inline-start:100%}}',
+      '#mzSg .q-note{margin:14px 0 0;font:800 .78rem Cairo,sans-serif;color:#6F6585;line-height:1.95;text-align:center}',
+      '#mzSg .q-close{width:100%;margin-top:18px;height:52px;border-radius:18px;border:1.5px solid #EDE6F9;background:#fff;color:#241049;font:900 .95rem Cairo,sans-serif;cursor:pointer}',
+      '@media (prefers-reduced-motion:reduce){#mzSg .q-ring::after,#mzSg .q-live i,#mzSg .q-bar i{animation:none}}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -179,16 +222,46 @@
       '<div class="who"><b data-mz-tname>' + esc(tname()) + '</b><small>هيوصلك ردّه في أقرب وقت</small></div>');
   }
 
+  /* شاشة الانتظار: طلب الطالب في الطابور، ومكتوب فيها بياناته هو */
+  var lastWho = { name: '', contact: '' }, signinEmail = '';
+  function queue(o) {
+    o = o || {};
+    var nm = o.name || lastWho.name || 'طالب جديد';
+    var ct = o.contact || lastWho.contact || signinEmail || '';
+    var teach = tname();
+    var note = o.note || ('طلبك في الطابور عند ' + teach + '. مش محتاج تعمل حاجة دلوقتي.');
+    sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
+      '<div class="q-top">' +
+        '<div class="q-ring"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
+        '<h2>طلبك وصل</h2>' +
+        '<p class="sub" style="margin-bottom:0">سجّلناه باسمك، وفاضل موافقة <b>' + esc(teach) + '</b> عشان تدخل.</p>' +
+      '</div>' +
+      '<div class="q-card">' +
+        '<div class="q-row"><span>الاسم</span><b>' + esc(nm) + '</b></div>' +
+        (ct ? '<div class="q-row"><span>الحساب</span><b dir="ltr">' + esc(ct) + '</b></div>' : '') +
+        '<div class="q-row"><span>الحالة</span><b class="q-live"><i></i> في انتظار الموافقة</b></div>' +
+      '</div>' +
+      '<div class="q-bar"><i></i></div>' +
+      '<p class="q-note">' + esc(note) + '</p>' +
+      '<button class="q-close" onclick="document.getElementById(\'mzSg\').remove()">تمام</button>');
+  }
+  window.mzSgQueue = queue;
+
   /* ------------------------------------------------------------ screens */
   function door() {
     var tg = !!window.MZ_TG_LOGIN;
     sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
-      '<h2>دخول الطالب</h2>' +
-      '<p class="sub">منصة <span data-mz-tname>' + esc(tname()) + '</span>. سجّل دخولك بحسابك، والمنصة تفتكرك على أي جهاز.</p>' +
+      '<div class="sg-eyebrow"><i></i> دخول الطالب</div>' +
+      '<h2>أهلاً بيك في منصة<br><span class="nm" data-mz-tname>' + esc(tname()) + '</span></h2>' +
+      '<p class="sub">سجّل دخولك بحسابك، والمنصة تفتكرك على أي جهاز من غير رقم سري.</p>' +
       '<button class="g" id="mzSgGoogle"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.3l7.8 6.1C12.2 13.4 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.7c-.3 2.1-1.7 5.2-4.8 7.3l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.4z"/><path fill="#FBBC05" d="M10.3 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.7 0 20.2 0 24s.9 7.3 2.5 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.5l-7.5-5.8c-2 1.4-4.7 2.4-7.8 2.4-6.4 0-11.8-3.9-13.7-9.4l-7.8 6.1C6.4 42.6 14.6 48 24 48z"/></svg> المتابعة بحساب جوجل</button>' +
       (tg ? '<button class="t" id="mzSgTg">الدخول بتيليجرام</button>' : '') +
       '<div class="err" id="mzSgErr"></div>' +
-      '<span class="lnk" id="mzSgOld">مش معاك جيميل؟ كلّم <span data-mz-tname>' + esc(tname()) + '</span></span>');
+      '<div class="sg-trust">' +
+        '<span><svg viewBox="0 0 24 24" fill="none" stroke="#8B5CF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/></svg> نفس الحساب على أي جهاز</span>' +
+        '<span><svg viewBox="0 0 24 24" fill="none" stroke="#8B5CF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg> من غير باسورد</span>' +
+      '</div>' +
+      '<span class="lnk" id="mzSgOld">مش معاك جيميل؟ كلّم <b><span data-mz-tname>' + esc(tname()) + '</span></b></span>');
     var g = $('mzSgGoogle');
     if (g) g.onclick = function () { google(); };
     var t = $('mzSgTg');
@@ -234,6 +307,7 @@
     try { s = await c.auth.getSession(); } catch (e) {}
     var u = s && s.data && s.data.session && s.data.session.user;
     if (!u) { door(); return; }
+    signinEmail = u.email || '';
 
     var d = dev(), r = null;
     try { r = await c.rpc('student_google_login', { p_slug: slug(), p_device: d }); } catch (e) {}
@@ -243,7 +317,12 @@
     if (out.status === 'ok' && row) { enter(row.phone, d); return; }
     if (out.status === 'pending' && row) { enter(row.phone, d); return; }
     if (out.status === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + ' لمعرفة السبب.'); return; }
-    if (out.status === 'request_pending') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. جهازك القديم شغال لحد ما يوافق.'); return; }
+    if (out.status === 'request_pending') {
+      queue({ name: (row && (row.name || row.student_name)) || '',
+              contact: (row && (row.email || row.phone)) || signinEmail || '',
+              note: 'طلب نقل الجهاز وصل. جهازك القديم شغال لحد ما ' + tname() + ' يوافق.' });
+      return;
+    }
 
     /* new: who are you? */
     askPhone(u.email || '');
@@ -280,6 +359,7 @@
   }
 
   function confirmIt(phone, out) {
+    lastWho = { name: (out && out.name) || '', contact: (out && out.email) || phone || '' };
     sheet('<button class="x" onclick="document.getElementById(\'mzSg\').remove()">✕</button>' +
       '<h2>ده حسابك؟</h2>' +
       '<div class="who"><b>' + esc(out.name || 'بدون اسم') + '</b><small>' + esc(out.stage || '') + ' · ' + esc(phone) + '</small></div>' +
@@ -297,7 +377,11 @@
     try { r = await c.rpc('student_request_google', { p_slug: slug(), p_phone: phone, p_device: dev() }); } catch (e) {}
     var out = (r && r.data) || {};
     if (out.result === 'bound' || out.result === 'already') { enter(phone, dev()); return; }
-    if (out.result === 'requested') { waiting('طلبك وصل', 'طلبك مستني موافقة ' + tname() + '. جهازك القديم شغال لحد ما يوافق.'); return; }
+    if (out.result === 'requested') {
+      queue({ name: lastWho.name, contact: lastWho.contact || phone,
+              note: 'طلب نقل الجهاز وصل. جهازك القديم شغال لحد ما ' + tname() + ' يوافق.' });
+      return;
+    }
     if (out.result === 'account_taken') { if (b) b.disabled = false; err('الحساب ده مربوط بحساب تاني — كلّم ' + tname()); return; }
     if (out.result === 'kicked') { waiting('حسابك موقوف', 'تواصل مع ' + tname() + '.'); return; }
     if (b) b.disabled = false;
@@ -334,6 +418,11 @@
         clearInterval(iv);
         var c = sb();
         try { await c.rpc('student_bind_after_register', { p_slug: slug(), p_phone: phone, p_device: dev() }); } catch (e) {}
+        var nm = '';
+        try { nm = (window.myStudent && myStudent.name) || localStorage.getItem('mz_student_name') || ''; } catch (e) {}
+        try { if (!nm && window.myStudent && myStudent.name_en) nm = myStudent.name_en; } catch (e) {}
+        queue({ name: nm, contact: signinEmail || phone,
+                note: 'طلبك في الطابور عند ' + tname() + '. أول ما يوافق هتقدر تدخل بنفس الحساب من أي جهاز.' });
         return;
       }
       if (tries > 300) clearInterval(iv);   /* ~5 minutes */
