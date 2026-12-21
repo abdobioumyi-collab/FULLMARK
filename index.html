@@ -42643,20 +42643,24 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
   if(!perm || dev!=='assistant') return;
   var deny=[];
   if(perm==='students'){
-    deny=[/^الاختبارات/,/^بنك الأسئلة/,/^الكلمات والوحدات/,/^التحكم في الوحدات/];
+    deny=['الاختبارات','بنك الأسئلة','الكلمات والوحدات','التحكم في الوحدات'];
   }else if(perm==='exams'){
-    deny=[/^الطلاب والاشتراكات/,/^طلبات الاشتراك/,/^إحصائيات الطلاب/,/^النتائج والشهادات/,/^التقييمات/];
+    deny=['الطلاب والاشتراكات','طلبات الاشتراك','إحصائيات الطلاب','النتائج والشهادات','التقييمات'];
   }else{
     return;
   }
+  function hide(el){
+    if(!el||el.__mzPermHide) return;
+    el.__mzPermHide=1; el.style.display='none';
+  }
   function scrub(){
-    var els=document.querySelectorAll('button,a,[role="button"],li');
+    var els=document.querySelectorAll('button.mzh-tile,.mzh-tile,a,button,li');
     for(var i=0;i<els.length;i++){
       var e=els[i]; if(e.__mzPermHide) continue;
-      var tx=(e.innerText||'').trim(); if(!tx||tx.length>44) continue;
-      for(var j=0;j<deny.length;j++){
-        if(deny[j].test(tx)){ e.__mzPermHide=1; e.style.display='none'; break; }
-      }
+      var lbl=e.querySelector&&e.querySelector('.mzh-tl');
+      var tx=((lbl?lbl.innerText:e.innerText)||'').trim();
+      if(!tx||tx.length>44) continue;
+      for(var j=0;j<deny.length;j++){ if(tx===deny[j]){ hide(e); break; } }
     }
   }
   scrub();
