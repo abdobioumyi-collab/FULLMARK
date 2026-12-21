@@ -10322,14 +10322,9 @@ async function tryAdminLogin(){
   let teamName = null;
   try{
     if(phoneVal){
-      // Individual team-member login: phone + this person's own password,
-      // checked against team_members (team_login DB function). Never the
-      // shared team password — each member has their own account, and
-      // this is what lets every activity-log entry carry a real name.
-      const { data, error } = await _supabase.rpc('team_login', { p_phone: phoneVal, p_password: val });
-      if(error) throw error;
-      const row = Array.isArray(data) ? data[0] : data;
-      if(row && row.token){ level = 'team'; token = row.token; teamName = row.name; }
+      /* المساعدين بقوا يدخلوا بجيميلهم من رابط المنصة — دخول الهاتف وكلمة المرور اتشال خلاص. */
+      errBox.innerText = 'دخول المساعدين بقى بحساب جوجل من رابط المنصة. افتح رابط المدرس وسجّل بجيميلك.';
+      return;
     }else{
       // Master (or legacy shared team password) login — unchanged. The
       // comparison itself runs inside a Supabase database function
@@ -42638,6 +42633,36 @@ body.mz-admin-full .mzd-bar,body:has(#adminOverlay.show) .mzd-bar{display:flex!i
   document.addEventListener('DOMContentLoaded', addEntry);
 })();
 
+</script>
+<script>
+/* ===== المساعدين: الشاشات اللي الصلاحية مش بتغطيها بتختفي =====
+   السيرفر بيرفض الغلط، والسكريبت ده بيمنع المساعد يشوف شاشة مش من شغله. */
+(function(){
+  var perm=null,dev=null;
+  try{ perm=localStorage.getItem('mz_asst_perm'); dev=localStorage.getItem('mz_admin_device'); }catch(e){ return; }
+  if(!perm || dev!=='assistant') return;
+  var deny=[];
+  if(perm==='students'){
+    deny=[/^الاختبارات/,/^بنك الأسئلة/,/^الكلمات والوحدات/,/^التحكم في الوحدات/];
+  }else if(perm==='exams'){
+    deny=[/^الطلاب والاشتراكات/,/^طلبات الاشتراك/,/^إحصائيات الطلاب/,/^النتائج والشهادات/,/^التقييمات/];
+  }else{
+    return;
+  }
+  function scrub(){
+    var els=document.querySelectorAll('button,a,[role="button"],li');
+    for(var i=0;i<els.length;i++){
+      var e=els[i]; if(e.__mzPermHide) continue;
+      var tx=(e.innerText||'').trim(); if(!tx||tx.length>44) continue;
+      for(var j=0;j<deny.length;j++){
+        if(deny[j].test(tx)){ e.__mzPermHide=1; e.style.display='none'; break; }
+      }
+    }
+  }
+  scrub();
+  try{ new MutationObserver(scrub).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  setInterval(scrub,1000);
+})();
 </script>
 </body>
 </html>
